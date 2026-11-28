@@ -38,11 +38,38 @@ const LabData=(()=>{
   const a=stops[Math.max(0,i-1)],b=stops[i],w=i===0?0:Math.min(1,(value-a[0])/(b[0]-a[0]));
   return a.slice(1).map((x,j)=>Math.round(x+(b[j+1]-x)*w)).concat(kind==='wind'?135:175);
  }
- function verification(pairs){
-  const good=pairs.filter(p=>valid(p.forecast)&&valid(p.observed)&&finite(p.issued_at)&&finite(p.start)&&finite(p.end)&&p.issued_at<p.start&&p.end>p.start&&p.end<=Date.now()/1000);
+ function verification(pairs,now=Date.now()/1000){
+  const good=pairs.filter(p=>valid(p.forecast)&&valid(p.observed)&&finite(p.issued_at)&&finite(p.start)&&finite(p.end)&&p.issued_at<p.start&&p.end>p.start&&p.end<=now);
   if(!good.length)return {count:0,mae:null,rmse:null,bias:null};
   const errors=good.map(p=>p.forecast-p.observed);return {count:good.length,mae:errors.reduce((s,x)=>s+Math.abs(x),0)/good.length,rmse:Math.sqrt(errors.reduce((s,x)=>s+x*x,0)/good.length),bias:errors.reduce((s,x)=>s+x,0)/good.length};
  }
- return Object.freeze({validate,frame,accumulate,rain,wind,stats,colour,verification});
+ function parseGaugeCSV(text){
+  if(typeof text!=='string'||text.length>1024*1024)throw Error('CSV ใหญ่เกิน 1 MiB');
+  const lines=text.trim().replace(/^\uFEFF/,'').split(/\r?\n/).map(r=>r.split(',').map(v=>v.trim()));
+  if(lines[0].join(',')!=='latitude,longitude,start,end,observed_mm')throw Error('หัวตาราง CSV ไม่ตรงรูปแบบ');
+  const rows=[];let skipped=0;
+  for(const r of lines.slice(1)){
+   if(r.length!==5||r.some(v=>!v)||!r.slice(2,4).every(t=>/(Z|[+-]\d{2}:\d{2})$/.test(t))){skipped++;continue;}
+   const lat=Number(r[0]),lon=Number(r[1]),start=Date.parse(r[2])/1000,end=Date.parse(r[3])/1000,observed=Number(r[4]),hours=(end-start)/3600;
+   if(!finite(lat)||Math.abs(lat)>90||!finite(lon)||Math.abs(lon)>180||!valid(observed)||!finite(start)||!finite(end)||!Number.isInteger(hours)||hours<1||hours>168){skipped++;continue;}
+   rows.push({lat,lon,start,end,hours,observed});
+  }
+  return {rows,skipped};
+ }
+ function verifyGaugeCSV(models,text,sampler,now=Date.now()/1000){
+  const {rows,skipped}=parseGaugeCSV(text);
+  const metrics=models.map(model=>{
+   const pairs=rows.map(row=>{const total=accumulate(model,row.start,row.hours),forecast=total?sampler(total,model.grid,row.lon,row.lat):null;return {...row,forecast,issued_at:model.collected_at};});
+   return {model_id:model.model_id,name:model.name,...verification(pairs,now)};
+  });
+  return {metrics,skipped};
+ }
+ function parseArchive(text){
+  if(typeof text!=='string'||text.length>8*1024*1024)throw Error('ไฟล์ใหญ่เกิน 8 MiB');
+  const data=JSON.parse(text);
+  if(data.scope!=='lab'||!Array.isArray(data.models)||!data.models.length||data.models.length>4)throw Error('ไม่ใช่พยากรณ์ LAB');
+  return data.models.map(validate);
+ }
+ return Object.freeze({validate,frame,accumulate,rain,wind,stats,colour,verification,parseGaugeCSV,verifyGaugeCSV,parseArchive});
 })();
 if(typeof module!=='undefined')module.exports=LabData;

@@ -35,6 +35,10 @@ The original branding, public model palettes and retired-source exclusions remai
   CSV header: `latitude,longitude,start,end,observed_mm`; timestamps require an
   explicit `Z` or UTC offset. Only complete matching intervals whose collection
   preceded the event are counted. dBZ is never treated as measured millimetres.
+  File selection and pasted CSV/JSON use the same validated parser. Pasting and
+  copying one forecast model provide an Android WebView fallback without a new
+  APK; the original wrapper has no native file-picker handler. Data stays on the
+  device, and pending file reads cannot restore results after logout/refresh.
 - A network-only installable PWA shell, original-logo icons and safe-area layout.
   Neither authenticated data nor login responses enter a service-worker cache.
 
