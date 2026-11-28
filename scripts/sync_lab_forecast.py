@@ -173,7 +173,7 @@ def sync(folder=OUT, force=False, credentials=None):
             continue
         datasets.append(dict(id=model, name=value['name'], file='forecast/'+model+'.json', sha256=hashlib.sha256(raw).hexdigest(),
             collected_at=value['collected_at'], first_time=value['frames'][0]['time'], last_time=value['frames'][-1]['time'],
-            hours=len(value['frames']), status='stale' if time.time()-value['collected_at'] > 86400 else 'ready'))
+            hours=len(value['frames']), status='stale' if time.time()-value['collected_at'] > 86400 or next((s['status'] for s in statuses if s['id']==model),None)=='stale' else 'ready'))
     save(folder/'settings.json', CONFIG)
     try:
         budget = usage(credentials)

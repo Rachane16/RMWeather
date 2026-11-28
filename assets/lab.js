@@ -83,7 +83,7 @@
   el('lab-layer').querySelector('option[value="probability"]').disabled=!probability;
   if(layer==='probability'&&!probability){layer='rain';el('lab-layer').value=layer;}
   const data=models.get(modelID);el('lab-model').value=modelID;
-  for(const option of el('lab-model').options)option.disabled=!models.has(option.value)||(layer==='probability'&&option.value!=='ecmwf_ifs');
+  for(const option of el('lab-model').options){option.disabled=!models.has(option.value)||(layer==='probability'&&option.value!=='ecmwf_ifs');option.textContent=layer==='probability'&&option.value==='ecmwf_ifs'?'ECMWF IFS ENS · 0.25°':names[option.value];}
   if(!data)return;
   if(!LabData.frame(data,validTime))validTime=data.frames.find(f=>f.time>=Date.now()/1000)?.time||data.frames.at(-1).time;
   el('lab-accum-start').replaceChildren(...data.frames.map(f=>{const o=document.createElement('option');o.value=f.start;o.textContent=date(f.start);return o;}));
@@ -114,10 +114,10 @@
   el('lab-rain-option').hidden=layer!=='rain';el('lab-accum-options').hidden=layer!=='accumulation';
   el('lab-slider').max=d.frames.length-1;el('lab-slider').value=d.frames.findIndex(x=>x.time===validTime);
   el('lab-valid-time').textContent=date(validTime)+' น. · '+(Number.isFinite(d.model_run_at)?'Lead +'+((validTime-d.model_run_at)/3600)+' ชม.':'Lead ไม่ทราบ (ต้นทางไม่แจ้งรอบโมเดล)');
-  el('lab-clock-model').textContent=d.name;el('lab-mini-time').textContent=date(validTime);el('lab-mini-time').dateTime=new Date(validTime*1000).toISOString();
+  el('lab-clock-model').textContent=layer==='probability'?'ECMWF IFS ENS · โอกาสฝน':d.name;el('lab-mini-time').textContent=date(validTime);el('lab-mini-time').dateTime=new Date(validTime*1000).toISOString();
   el('lab-interval').textContent=layer==='accumulation'?`${date(accumStart)} – ${date(accumStart+duration*3600)} · สะสม ${duration} ชม.`:layer==='rain'?`${date(validTime-Number(el('lab-rain-hours').value)*3600)} – ${date(validTime)} · อัตราเฉลี่ย ${el('lab-rain-hours').value} ชม.`:layer==='probability'?'ECMWF ENS 0.25° · โอกาส >0.1 mm ในชั่วโมงก่อนหน้า':'ลม 10 เมตร ณ เวลาที่เลือก';
-  const old=Date.now()/1000-d.collected_at>86400;
-  el('lab-model-meta').textContent=`${old?'ข้อมูลเก่า · ':''}เก็บ ${date(d.collected_at)} · ต้นทาง ${d.native_resolution_km} กม. · กริดตัวอย่าง 0.75° ≈ 83 กม. · ${d.frames.length} ชม.\nรอบโมเดล ${date(d.model_run_at)} · API รายชั่วโมง อาจผ่านการแทรกเวลา; การไล่สีไม่เพิ่มความละเอียด`;
+  const old=Date.now()/1000-d.collected_at>86400||manifest.datasets.find(item=>item.id===modelID)?.status==='stale';
+  el('lab-model-meta').textContent=`${old?'ข้อมูลเก่า · ':''}เก็บ ${date(d.collected_at)} · ต้นทาง ${layer==='probability'?'ENS ≈25':d.native_resolution_km} กม. · กริดตัวอย่าง 0.75° ≈ 83 กม. · ${d.frames.length} ชม.\nรอบโมเดล ${date(d.model_run_at)} · API รายชั่วโมง อาจผ่านการแทรกเวลา; การไล่สีไม่เพิ่มความละเอียด`;
   const labels={rain:`ฝนเฉลี่ย ${el('lab-rain-hours').value} ชม. · mm/h`,accumulation:`ฝนสะสม ${duration} ชม. · mm`,probability:'โอกาสฝน >0.1 mm / 1 ชม. · %',wind:'ความเร็วลม 10 ม. · km/h'};
   const ticks={rain:[0,.6,3,12,50,200],accumulation:[0,10,25,50,100,200,400],probability:[0,20,40,60,80,100],wind:[0,10,25,40,60,100]};
   el('lab-legend').replaceChildren(legendRow(labels[layer],layer,ticks[layer]));if(windColour)el('lab-legend').append(legendRow(labels.wind,'wind',ticks.wind));
@@ -137,9 +137,9 @@
   const d=models.get(modelID),f=LabData.frame(d,validTime);if(!d||!f)return;const previous=popup;popup=null;previous?.remove();
   const u=sample(f.u,d),v=sample(f.v,d),speed=Number.isFinite(u)&&Number.isFinite(v)?Math.hypot(u,v)*3.6:null,dir=speed>0?(Math.atan2(-u,-v)*180/Math.PI+360)%360:null;
   const amount=sample(field(),d),unit=layer==='rain'?'mm/h':layer==='accumulation'?'mm':layer==='probability'?'%':'km/h';
-  const node=document.createElement('div');node.className='lab-point';const h=document.createElement('h3');h.textContent=d.name;
+  const node=document.createElement('div');node.className='lab-point';const h=document.createElement('h3');h.textContent=layer==='probability'?'ECMWF IFS ENS · >0.1 mm / 1 ชม.':d.name;
   const p=document.createElement('p');p.textContent=date(validTime)+' น.';const n=document.createElement('strong');n.textContent=value(amount)+' '+unit;
-  const wind=document.createElement('p');wind.textContent=`ลม ${value(speed)} km/h · จากทิศ ${value(dir,0)}°`;
+  const wind=document.createElement('p');wind.textContent=`ลม${layer==='probability'?' HRES':''} ${value(speed)} km/h · จากทิศ ${value(dir,0)}°`;
   node.append(h,p,n,wind);const next=new maplibregl.Popup({maxWidth:'260px',className:'lab-popup'}).setLngLat(point).setDOMContent(node).addTo(labMap.gl);popup=next;next.on('close',()=>{if(popup===next)popup=null;});
  }
  function step(delta){const frames=models.get(modelID)?.frames||[];if(!frames.length)return;const i=frames.findIndex(f=>f.time===validTime);validTime=frames[(i+delta+frames.length)%frames.length].time;if(layer==='accumulation'){accumStart=validTime-3600;el('lab-accum-start').value=accumStart;}render();}
@@ -151,7 +151,7 @@
   const body=document.createElement('tbody'),columns=Array.from({length:5},()=>[]),start=validTime-3600;
   for(const [id,name] of Object.entries(names)){
    const d=models.get(id),f=LabData.frame(d,validTime),values=d?[sample(f?.rain,d),sample(LabData.wind(d,validTime),d),...[24,48,72].map(h=>sample(LabData.accumulate(d,start,h),d))]:Array(5).fill(null);
-   const tr=document.createElement('tr');const label=document.createElement('th');label.textContent=name;tr.append(label);
+   const tr=document.createElement('tr');const label=document.createElement('th');label.textContent=name;if(d){const meta=document.createElement('small');meta.textContent='เก็บ '+date(d.collected_at)+' · รอบ '+date(d.model_run_at);meta.style.display='block';meta.style.fontWeight='400';label.append(meta);}tr.append(label);
    values.forEach((x,k)=>{columns[k].push(x);const td=document.createElement('td');td.textContent=value(x);tr.append(td);});body.append(tr);
   }
   for(const [key,label] of [['mean','เฉลี่ย'],['min','ต่ำสุด'],['max','สูงสุด'],['sd','ส่วนเบี่ยงเบน'],['count','จำนวนโมเดล']]){

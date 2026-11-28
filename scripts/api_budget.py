@@ -42,6 +42,8 @@ def weighted_calls(url):
     locations = len(q.get('latitude', [''])[0].split(','))
     variables = sum(len(q.get(k, [''])[0].split(',')) for k in ('hourly', 'daily', 'current') if q.get(k))
     models = len(q.get('models', ['best_match'])[0].split(','))
+    if 'ensemble-api.open-meteo.com' in urllib.parse.urlsplit(url).netloc and any('ensemble_mean' not in model for model in q.get('models', [''])[0].split(',')):
+        raise BudgetDeferred('Individual ensemble-member weighting is not configured')
     if q.get('start_hour') and q.get('end_hour'):
         hours = (dt.datetime.fromisoformat(q['end_hour'][0])-dt.datetime.fromisoformat(q['start_hour'][0])).total_seconds()/3600+1
         days = hours/24

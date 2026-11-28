@@ -28,5 +28,5 @@ test('all palettes keep physical units separate and no-data transparent at grid 
 test('gauge verification excludes forecasts collected after event start and incomplete data',()=>{
  const pair={forecast:12,observed:10,issued_at:0,start:3600,end:7200};
  const v=Lab.verification([pair,{...pair,forecast:8},{...pair,issued_at:4000},{...pair,forecast:null}]);
- assert.deepEqual(v,{count:2,mae:2,rmse:2,bias:0});assert.equal(Lab.verification([]).count,0);
+ assert.deepEqual(v,{count:2,mae:2,rmse:2,bias:0});assert.equal(Lab.verification([]).count,0);assert.equal(Lab.verification([{...pair,start:Date.now()/1000+3600,end:Date.now()/1000+7200}]).count,0);
 });

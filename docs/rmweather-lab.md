@@ -29,6 +29,8 @@ The original branding, public model palettes and retired-source exclusions remai
   24/48/72-hour accumulation, mean/min/max/population standard deviation and the
   actual count of available models. Missing runs are not matched by frame index.
   The 24-hour graph uses already stored data; spread is not probability/accuracy.
+  Optional cached TMD RadarGIS imagery provides a spatial reference with its own
+  source-colour key and timestamp mismatch label; it is never converted to mm.
 - Gauge verification import, private forecast export/reimport, MAE/RMSE/bias.
   CSV header: `latitude,longitude,start,end,observed_mm`; timestamps require an
   explicit `Z` or UTC offset. Only complete matching intervals whose collection

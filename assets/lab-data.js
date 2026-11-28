@@ -39,7 +39,7 @@ const LabData=(()=>{
   return a.slice(1).map((x,j)=>Math.round(x+(b[j+1]-x)*w)).concat(kind==='wind'?135:175);
  }
  function verification(pairs){
-  const good=pairs.filter(p=>valid(p.forecast)&&valid(p.observed)&&finite(p.issued_at)&&finite(p.start)&&finite(p.end)&&p.issued_at<p.start&&p.end>p.start);
+  const good=pairs.filter(p=>valid(p.forecast)&&valid(p.observed)&&finite(p.issued_at)&&finite(p.start)&&finite(p.end)&&p.issued_at<p.start&&p.end>p.start&&p.end<=Date.now()/1000);
   if(!good.length)return {count:0,mae:null,rmse:null,bias:null};
   const errors=good.map(p=>p.forecast-p.observed);return {count:good.length,mae:errors.reduce((s,x)=>s+Math.abs(x),0)/good.length,rmse:Math.sqrt(errors.reduce((s,x)=>s+x*x,0)/good.length),bias:errors.reduce((s,x)=>s+x,0)/good.length};
  }
