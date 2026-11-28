@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "stage": "small-sample-poc",
+  "flags": {
+    "LAB_V2_ENABLED": false,
+    "ECMWF_GRIB2_ENABLED": false,
+    "NOAA_GFS_GRIB2_ENABLED": false,
+    "WEATHERNEXT3_ENABLED": false,
+    "LAB_SCHEDULE_ENABLED": false,
+    "PUBLIC_INTEGRATION_ENABLED": false
+  },
+  "public_bounds": {"west": 82, "east": 124, "south": -6, "north": 30},
+  "sample_bounds": {"west": 100, "east": 101, "south": 7, "north": 8},
+  "target_forecast_hours": 168,
+  "poc_lead_hours": 3,
+  "models": {
+    "ecmwf_ifs": {"requested_grid_degrees": 0.1, "licence_reviewed": false},
+    "gfs_global": {"requested_grid_degrees": 0.25, "licence_reviewed": false}
+  },
+  "limits": {
+    "requests_per_run": 4,
+    "download_bytes_per_run": 12582912,
+    "decoded_grid_points": 7000000,
+    "private_snapshot_bytes": 2097152,
+    "max_sample_points": 441,
+    "workflow_minutes": 10,
+    "runs_per_day": 2,
+    "daily_download_bytes": 25165824,
+    "storage_bytes": 33554432,
+    "open_meteo_calls": 0
+  }
+}
