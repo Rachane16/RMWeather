@@ -30,3 +30,24 @@ test('gauge verification excludes forecasts collected after event start and inco
  const v=Lab.verification([pair,{...pair,forecast:8},{...pair,issued_at:4000},{...pair,forecast:null}]);
  assert.deepEqual(v,{count:2,mae:2,rmse:2,bias:0});assert.equal(Lab.verification([]).count,0);assert.equal(Lab.verification([{...pair,start:Date.now()/1000+3600,end:Date.now()/1000+7200}]).count,0);
 });
+test('CSV file and pasted text use identical units, UTC intervals and verification results',()=>{
+ const d={...make(),name:'TEST ONLY',collected_at:0};
+ const csv='\uFEFFlatitude,longitude,start,end,observed_mm\r\n7.5,100.5,1970-01-01T08:00:00+07:00,1970-01-01T10:00:00+07:00,3';
+ const parsed=Lab.parseGaugeCSV(csv);assert.equal(parsed.skipped,0);assert.equal(parsed.rows[0].start,3600);assert.equal(parsed.rows[0].end,10800);
+ const result=Lab.verifyGaugeCSV([d],csv,developmentSample,20000);assert.equal(result.metrics[0].count,1);assert.equal(result.metrics[0].mae,1);assert.equal(result.metrics[0].bias,1);
+ assert.equal(Lab.verifyGaugeCSV([d],csv,developmentSample,7200).metrics[0].count,0);
+ d.frames[1].rain[84]=null;assert.equal(Lab.verifyGaugeCSV([d],csv,developmentSample,20000).metrics[0].count,0);
+});
+test('CSV rejects absent units/offsets, missing readings and impossible coordinates',()=>{
+ const header='latitude,longitude,start,end,observed_mm\n';
+ const valid='7.5,100.5,1970-01-01T01:00:00Z,1970-01-01T03:00:00Z,3';
+ const rows=[valid.replace('7.5','NaN'),valid.replace('7.5','91'),valid.replace('100.5','181'),valid.replace('T01:00:00Z','T01:00:00'),valid.replace(',3',',-3'),valid.slice(0,-1)];
+ assert.equal(Lab.parseGaugeCSV(header+rows.join('\n')).skipped,6);
+ assert.throws(()=>Lab.parseGaugeCSV('latitude,longitude,rain_dbz\n7,100,30'),/หัวตาราง/);assert.throws(()=>Lab.parseGaugeCSV('x'.repeat(1048577)),/MiB/);
+});
+test('pasted forecast archives require LAB scope and the same validated schema as file imports',()=>{
+ const d={...make(),name:'TEST ONLY',collected_at:0},raw=JSON.stringify({scope:'lab',models:[d]});
+ assert.equal(Lab.parseArchive(raw)[0].model_id,'ecmwf_ifs');
+ assert.throws(()=>Lab.parseArchive(JSON.stringify({scope:'public',models:[d]})));assert.throws(()=>Lab.parseArchive('{"scope":"lab","models":[]}'));
+ assert.throws(()=>Lab.parseArchive(JSON.stringify({scope:'lab',models:[{...d,rain_unit:'dBZ'}]})));
+});

@@ -167,24 +167,27 @@
   const note=document.createElement('p');note.textContent='ฝนสะสมเริ่มจากต้นชั่วโมงที่เลือก · ช่วงไม่ครบแสดงไม่มีข้อมูล · Model spread ไม่ใช่โอกาสฝนหรือคะแนนความแม่นยำ · เวลาเก็บแต่ละโมเดลอาจต่างกัน รอบจริงไม่เปิดเผย';root.append(note);
  }
  function validation(){
-  const root=el('lab-analysis-content');root.innerHTML='<p>ตรวจฝนสะสมกับสถานีวัดฝนหน่วย mm ในช่วงเวลาเดียวกัน รับเฉพาะพยากรณ์ที่เก็บก่อนเริ่มช่วงตรวจวัด ไม่ใช้ dBZ เป็น mm</p><label>นำเข้า CSV สถานี<input id="lab-gauge-file" type="file" accept=".csv,text/csv"></label><p>คอลัมน์: latitude,longitude,start,end,observed_mm · เวลา ISO 8601 พร้อม Z หรือ +07:00</p><p id="lab-validation-result" role="status"></p><button id="lab-export" type="button">เก็บพยากรณ์รอบนี้เพื่อตรวจย้อนหลัง</button><label>นำเข้าพยากรณ์ LAB ที่เก็บไว้<input id="lab-archive-file" type="file" accept=".json,application/json"></label>';
-  let archives=[...models.values()];
-  el('lab-export').onclick=()=>{const blob=new Blob([JSON.stringify({scope:'lab',exported_at:Date.now()/1000,models:archives})],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='RMWeather-LAB-forecast-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-  el('lab-archive-file').onchange=async e=>{try{const file=e.target.files[0];if(!file||file.size>8*1024*1024)throw Error('ไฟล์ใหญ่เกิน 8 MiB');const data=JSON.parse(await file.text());if(data.scope!=='lab'||!Array.isArray(data.models)||data.models.length>4)throw Error('ไม่ใช่พยากรณ์ LAB');archives=data.models.map(LabData.validate);el('lab-validation-result').textContent='อ่านพยากรณ์ที่เก็บไว้แล้ว เลือก CSV สถานีเพื่อตรวจสอบ';}catch(error){el('lab-validation-result').textContent=error.message;}};
-  el('lab-gauge-file').onchange=async e=>{
-   try{
-    const file=e.target.files[0];if(!file||file.size>1024*1024)throw Error('CSV ใหญ่เกิน 1 MiB');
-    const rows=(await file.text()).trim().replace(/^\uFEFF/,'').split(/\r?\n/).map(r=>r.split(',').map(v=>v.trim()));
-    const keys=['latitude','longitude','start','end','observed_mm'];if(rows[0].join(',')!==keys.join(','))throw Error('หัวตาราง CSV ไม่ตรงรูปแบบ');
-    const pairs=new Map(archives.map(d=>[d.model_id,[]]));let skipped=0;
-    for(const row of rows.slice(1)){
-     if(row.length!==5||row.some(x=>!x)||!row.slice(2,4).every(t=>/(Z|[+-]\d{2}:\d{2})$/.test(t))){skipped++;continue;}
-     const [lat,lon]=row.map(Number),start=Date.parse(row[2])/1000,end=Date.parse(row[3])/1000,observed=Number(row[4]),hours=(end-start)/3600;
-     if(!Number.isFinite(observed)||observed<0||!Number.isInteger(hours)||hours<1||hours>168){skipped++;continue;}
-     for(const d of archives){const total=LabData.accumulate(d,start,hours),forecast=total?developmentSample(total,d.grid,lon,lat):null;pairs.get(d.model_id).push({forecast,observed,issued_at:d.collected_at,start,end});}
-    }
-    el('lab-validation-result').textContent=archives.map(d=>{const s=LabData.verification(pairs.get(d.model_id));return `${d.name}: n=${s.count} · MAE ${value(s.mae)} · RMSE ${value(s.rmse)} · Bias ${value(s.bias)} mm`;}).join('\n')+`\nข้ามแถวรูปแบบผิด ${skipped} · คู่ที่ข้อมูลขาดหรือเก็บหลังเหตุการณ์ไม่นับ`;
-   }catch(error){el('lab-validation-result').textContent=error.message;}
+  const root=el('lab-analysis-content');root.innerHTML=`<p>ตรวจฝนสะสมกับสถานีวัดฝนหน่วย mm ในช่วงเวลาเดียวกัน รับเฉพาะพยากรณ์ที่เก็บก่อนเริ่มช่วงตรวจวัด ไม่ใช้ dBZ เป็น mm</p>
+   <label>นำเข้า CSV สถานี<input id="lab-gauge-file" type="file" accept=".csv,text/csv"></label><p>คอลัมน์: latitude,longitude,start,end,observed_mm · เวลา ISO 8601 พร้อม Z หรือ +07:00</p>
+   <label>หรือวางข้อความ CSV<textarea id="lab-gauge-text" rows="4" maxlength="1048576" spellcheck="false" placeholder="latitude,longitude,start,end,observed_mm"></textarea></label><button id="lab-gauge-check" type="button">ตรวจสอบ CSV ที่วาง</button>
+   <p id="lab-validation-result" role="status"></p><details><summary>เก็บหรือนำเข้าพยากรณ์ย้อนหลัง</summary>
+   <button id="lab-export" type="button">ดาวน์โหลดพยากรณ์รอบนี้</button><label>นำเข้าพยากรณ์ LAB ที่เก็บไว้<input id="lab-archive-file" type="file" accept=".json,application/json"></label>
+   <p>หากแอปเปิดไฟล์ไม่ได้ ใช้การวางข้อความแทน ข้อมูลประมวลผลในเครื่องและไม่ส่งขึ้นเซิร์ฟเวอร์</p><label>วางพยากรณ์ LAB รูปแบบ JSON<textarea id="lab-archive-text" rows="4" maxlength="8388608" spellcheck="false"></textarea></label><button id="lab-archive-read" type="button">อ่านพยากรณ์ที่วาง</button>
+   <label>เก็บพยากรณ์หนึ่งโมเดล<select id="lab-export-model"></select></label><button id="lab-copy-forecast" type="button">คัดลอกพยากรณ์หนึ่งโมเดล</button><label id="lab-copy-fallback" hidden>ข้อความพยากรณ์สำหรับคัดลอก<textarea id="lab-copy-text" rows="4" readonly></textarea></label></details>`;
+  const version=revision,alive=()=>version===revision&&access.current()&&!el('lab-analysis').hidden&&el('lab-analysis').dataset.kind==='validation';
+  const report=message=>{if(alive())el('lab-validation-result').textContent=message;};let archives=[...models.values()];
+  const exportModels=()=>el('lab-export-model').replaceChildren(...archives.map((d,i)=>{const option=document.createElement('option');option.value=i;option.textContent=d.name;return option;}));exportModels();
+  const readArchive=text=>{if(!alive())return;archives=LabData.parseArchive(text);exportModels();report('อ่านพยากรณ์ที่เก็บไว้แล้ว เลือกไฟล์หรือวาง CSV สถานีเพื่อตรวจสอบ');};
+  const checkCSV=text=>{if(!alive())return;const result=LabData.verifyGaugeCSV(archives,text,developmentSample);report(result.metrics.map(s=>`${s.name}: n=${s.count} · MAE ${value(s.mae)} · RMSE ${value(s.rmse)} · Bias ${value(s.bias)} mm`).join('\n')+`\nข้ามแถวรูปแบบผิด ${result.skipped} · ไม่นับคู่ที่ข้อมูลขาด เก็บหลังเริ่มเหตุการณ์ หรือยังไม่สิ้นสุดช่วงตรวจวัด`);};
+  el('lab-export').onclick=()=>{if(!alive())return;const blob=new Blob([JSON.stringify({scope:'lab',exported_at:Date.now()/1000,models:archives})],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='RMWeather-LAB-forecast-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  el('lab-archive-file').onchange=async e=>{try{const file=e.target.files[0];if(!file||file.size>8*1024*1024)throw Error('ไฟล์ใหญ่เกิน 8 MiB');readArchive(await file.text());}catch(error){report(error.message);}};
+  el('lab-gauge-file').onchange=async e=>{try{const file=e.target.files[0];if(!file||file.size>1024*1024)throw Error('CSV ใหญ่เกิน 1 MiB');checkCSV(await file.text());}catch(error){report(error.message);}};
+  el('lab-gauge-check').onclick=()=>{try{checkCSV(el('lab-gauge-text').value);}catch(error){report(error.message);}};
+  el('lab-archive-read').onclick=()=>{try{readArchive(el('lab-archive-text').value);}catch(error){report(error.message);}};
+  el('lab-copy-forecast').onclick=async()=>{
+   if(!alive())return;const d=archives[Number(el('lab-export-model').value)],text=JSON.stringify({scope:'lab',exported_at:Date.now()/1000,models:[d]});
+   try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(text);report('คัดลอกพยากรณ์ '+d.name+' แล้ว บันทึกไว้เพื่อตรวจสอบหลังเหตุการณ์');}
+   catch{if(alive()){el('lab-copy-fallback').hidden=false;el('lab-copy-text').value=text;report('อุปกรณ์ไม่อนุญาตคัดลอกอัตโนมัติ ใช้เมนูเลือกทั้งหมดและคัดลอกในช่องข้อความได้');}}
   };
  }
  entry.addEventListener('click',()=>{if(!dialog.open)dialog.showModal();el('lab-password').value='';if(access.current())loadManifest().catch(e=>status(e.message));else{clearView();status('เข้าสู่ระบบด้วยบัญชี LAB ที่ตั้งค่าไว้');el('lab-username').focus();}});
