@@ -1,0 +1,43 @@
+name: Update private RMWeather LAB forecasts
+on:
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: 'Request a fresh generation (still subject to durable budget)'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '31 20 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: rmweather-lab-forecast
+  cancel-in-progress: false
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LAB_UPLOAD_TOKEN: ${{ secrets.LAB_UPLOAD_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check certifi
+      - name: Validate calculations and private storage rules
+        run: python -m unittest tests.test_lab_forecast tests.test_private_package
+      - name: Restore private last-known-good generation
+        run: python scripts/lab_storage.py --restore
+      - name: Update only when cache and durable budget allow
+        env:
+          FORCE_REFRESH: ${{ inputs.refresh }}
+        shell: bash
+        run: |
+          if [ "$FORCE_REFRESH" = "true" ]; then
+            python scripts/sync_lab_forecast.py --force
+          else
+            python scripts/sync_lab_forecast.py
+          fi
+      - name: Commit an integrity-checked protected snapshot
+        run: python scripts/lab_storage.py

@@ -4,7 +4,8 @@ const rainViewerRasterPalette=typeof require==='function'?require('./rainviewer-
 // One MapLibre camera drives the basemap, terrain, rain and observation layers.
 // Rebuild overlay sources after a style change without changing the camera.
 class WeatherMap {
-  constructor(container) {
+  constructor(container,{isolated=false}={}) {
+    this.isolated=isolated;
     maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile);
     rainViewerRasterPalette.install(maplibregl);
     this.gl = new maplibregl.Map({container, style:{version:8,sources:{},layers:[]},
@@ -28,6 +29,7 @@ class WeatherMap {
     this.gl.on('error',event=>{
       if(event.error?.name==='AbortError'||/(?:AbortError|signal is aborted|operation was aborted)/i.test(event.error?.message||''))return;
       console.warn('Map renderer:',event.error?.message||'source error');
+      if(this.isolated)return;
       const source=event.sourceId;
       if(source?.startsWith('rm-rain-'))document.getElementById('radar-status').textContent='ภาพเฟรมนี้ไม่พร้อม กรุณาเปลี่ยนเวลา';
       if(source==='terrain-dem')document.getElementById('terrain-status').textContent='DEM ยังโหลดไม่ได้ · ลองมุมมอง 2D';
@@ -91,7 +93,7 @@ class WeatherMap {
     this.ensureMapIcons();
     this.syncRain();
     this.groups.forEach((group,id)=>this.syncPoints(id));
-    const credit=document.getElementById('elemnt-credit');if(credit)credit.hidden=this.base!=='natural';
+    const credit=document.getElementById('elemnt-credit');if(credit&&!this.isolated)credit.hidden=this.base!=='natural';
   }
   setRelief(on){this.relief=on;if(this.ready)this.syncRelief();}
   syncRelief(){
@@ -266,7 +268,7 @@ class WindParticles {
   seed(){const p=this.map.unproject([Math.random()*this.width,Math.random()*this.height]);return {lon:p.lng,lat:p.lat,age:Math.random()*70};}
   animate(now) {
     this.raf=requestAnimationFrame(t=>this.animate(t));
-    if(document.hidden||this.map.isMoving()||now-this.frame<40)return;
+    if(document.hidden||this.canvas.hidden||this.map.isMoving()||now-this.frame<40)return;
     const reduced=!this.motion;
     this.canvas.dataset.motion=reduced?'static':'animated';
     if(reduced&&this.staticDrawn)return;

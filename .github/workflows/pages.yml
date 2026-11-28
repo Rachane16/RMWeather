@@ -40,6 +40,8 @@ jobs:
       - run: node --check assets/precipitation-legend.js
       - run: node --check assets/app-update.js
       - run: node --check assets/lab-access.js
+      - run: node --check assets/lab-data.js
+      - run: node --check service-worker.js
       - run: node --check assets/lab.js
       - run: node --test tests/*.test.js
       - name: Check public RadarGIS access from the runner
@@ -101,6 +103,8 @@ jobs:
         if: steps.development_restore.outcome == 'success'
         continue-on-error: true
         run: python scripts/sync_development.py
+        env:
+          DEVELOPMENT_UPLOAD_TOKEN: ${{ secrets.DEVELOPMENT_UPLOAD_TOKEN }}
       - name: Upload forecast datasets using updater credentials
         if: steps.development_sync.outcome == 'success'
         continue-on-error: true
