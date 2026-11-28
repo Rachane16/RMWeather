@@ -121,7 +121,7 @@ function initWorkspaceUI(){
   function pinCatalogue(){if(state.mobile)return;if(!desktopWebsite()||$('layer-catalog').hidden||$('sidebar').hidden)showLayerCatalog();state.setOpen('sidebar',true);render();}
   function desktopWebsite(){return !state.mobile&&!/RMWeatherAndroid\//.test(navigator.userAgent);}
   document.querySelectorAll('.right-launchers>button').forEach(button=>button.addEventListener('click',pinCatalogue));
-  document.querySelectorAll('.category-nav>button').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('.category-nav>button:not(#lab-open)').forEach(button=>button.addEventListener('click',()=>{
     if(!desktopWebsite()){setOpen('sidebar',false);return;}
     if(button.dataset.view){
       if(button.getAttribute('aria-pressed')==='true')setOpen('sidebar',true);

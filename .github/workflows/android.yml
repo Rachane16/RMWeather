@@ -111,7 +111,8 @@ jobs:
           name: RMWeather-Android-device-test
           path: android-smoke/
   publish:
-    if: github.event_name != 'pull_request'
+    # LAB-only work is tested, but a new APK release needs a separate owner request.
+    if: github.event_name != 'pull_request' && !contains(github.event.head_commit.message, '[lab-only]')
     needs: [build, device-test]
     runs-on: ubuntu-latest
     permissions:

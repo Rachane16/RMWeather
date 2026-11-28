@@ -85,3 +85,5 @@ RainViewer uses locally recoloured, unsmoothed Universal Blue rain tiles with th
 All ten forecast models use the original six-stop Windy reference (0 / 0.6 / 3 / 12 / 50 / 200 mm/h) again. Original model values are unchanged; the TMD comparison palette remains inactive in the configuration. See [shared colours and restoration](docs/model-rain-palettes.md).
 
 The desktop model launcher enables ECMWF IFS HRES when no forecast model is active. About the Data includes a direct signed APK download link with the current release version, refreshed whenever the dialog opens. Rain stations use a radius one pixel smaller than national water-level stations while retaining the existing click target.
+
+RMWeather LAB adds an authenticated phase-1 workspace without changing public data or model controls. Sessions stay in memory, protected files use a separate gateway/R2 namespace, and LAB-only commits do not publish a new APK. See [LAB audit, secrets and next stages](docs/rmweather-lab.md).

@@ -7,6 +7,8 @@ _radargis_catalog.json
 _radargis_probe.json
 _development_probe.json
 data/development-fallback/
+data/lab-fallback/
+data/lab-cache/
 android/.gradle/
 android/.kotlin/
 android/**/build/

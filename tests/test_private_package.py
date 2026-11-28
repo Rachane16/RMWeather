@@ -15,7 +15,7 @@ class PrivatePackageTests(unittest.TestCase):
             (root/'assets'/'public.js').write_text('public')
             for name in ('index.html', 'legacy.html'):
                 (root/name).write_text('<html>public</html>')
-            for name in ('live/wind.json', 'live/development/clpp.json', 'development-fallback/stations.json'):
+            for name in ('live/wind.json', 'live/development/clpp.json', 'development-fallback/stations.json', 'live/lab/manifest.json', 'lab-cache/settings.json', 'lab-fallback/forecast/ecmwf_ifs.json'):
                 path = root/'data'/name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('{}')
@@ -23,6 +23,9 @@ class PrivatePackageTests(unittest.TestCase):
             self.assertTrue((root/'output/data/live/wind.json').exists())
             self.assertFalse((root/'output/data/live/development').exists())
             self.assertFalse((root/'output/data/development-fallback').exists())
+            self.assertFalse((root/'output/data/live/lab').exists())
+            self.assertFalse((root/'output/data/lab-cache').exists())
+            self.assertFalse((root/'output/data/lab-fallback').exists())
 
     def test_dirty_output_fails_closed_instead_of_publishing_old_private_files(self):
         with tempfile.TemporaryDirectory() as tmp:
