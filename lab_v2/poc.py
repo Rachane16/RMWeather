@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 
 from .policy import CONFIG, CACHE, Disabled, load, require_enabled, private_output
-from .sources import Fetcher, NoRedirect, download, plan
+from .sources import Fetcher, NoRedirect, download, plan, secure_opener
 
 
 def permit(model, config):
@@ -20,7 +20,7 @@ def permit(model, config):
     body = json.dumps({'model_id': model}).encode()
     request = urllib.request.Request(url.rstrip('/') + '/lab-v2/admin/reserve', data=body,
                                      headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'})
-    with urllib.request.build_opener(NoRedirect).open(request, timeout=15) as response:
+    with secure_opener()(request, timeout=15) as response:
         value = json.loads(response.read(8192))
     if value.get('scope') != 'lab-v2' or value.get('ok') is not True or value.get('model_id') != model or not isinstance(value.get('reservation'), str):
         raise Disabled('Private resource reservation not confirmed')
@@ -31,13 +31,13 @@ def permit(model, config):
     return value
 
 
-def check_permit(reservation):
+def check_permit(reservation,maximum):
     # A disabled gateway/source stops the next request, including index ranges.
     from uuid import UUID
     identity = str(UUID(reservation['reservation']))
-    url = os.environ['LAB_V2_GATEWAY_URL'].rstrip('/') + '/lab-v2/admin/reservations/' + identity
-    request = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + os.environ['LAB_V2_UPLOAD_TOKEN']})
-    with urllib.request.build_opener(NoRedirect).open(request, timeout=15) as response:
+    url = os.environ['LAB_V2_GATEWAY_URL'].rstrip('/') + '/lab-v2/admin/reservations/' + identity + '/request'
+    request = urllib.request.Request(url,data=json.dumps({'max_bytes':maximum}).encode(),headers={'Authorization': 'Bearer ' + os.environ['LAB_V2_UPLOAD_TOKEN'],'Content-Type':'application/json'})
+    with secure_opener()(request, timeout=15) as response:
         value = json.loads(response.read(8192))
     if value.get('ok') is not True or value.get('scope') != 'lab-v2' or value.get('reservation') != identity:
         raise Disabled('V2 resource reservation revoked')
@@ -53,8 +53,7 @@ def execute(config, model, run, output, *, event='manual', grant=permit, fetcher
         from .grib import decode
         decoder = decode
     reservation = grant(model, config)  # Fail closed; never uses the Public ledger.
-    fetcher = fetcher or Fetcher(config['limits'], urllib.request.build_opener(NoRedirect).open,
-                                 before_request=lambda: check_permit(reservation))
+    fetcher = fetcher or Fetcher(config['limits'], secure_opener(),charge=lambda maximum:check_permit(reservation,maximum))
     target.mkdir(parents=True, exist_ok=True)
     raw_path = target / (model + '.grib2.part')
     json_part = target / (model + '.json.part')

@@ -1,6 +1,14 @@
 {
   "schema_version": 1,
   "stage": "small-sample-poc",
+  "cost_policy": {
+    "additional_cost_limit_thb": 0,
+    "cloud_execution_enabled": false,
+    "r2_account_free_tier_verified": false,
+    "github_actions_public_standard_only": true,
+    "paid_services_allowed": false,
+    "codex_credit_purchase_allowed": false
+  },
   "flags": {
     "LAB_V2_ENABLED": false,
     "ECMWF_GRIB2_ENABLED": false,

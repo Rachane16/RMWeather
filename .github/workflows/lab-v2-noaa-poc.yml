@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   poc:
-    if: github.event_name == 'workflow_dispatch' && vars.LAB_V2_ENABLED == 'true' && vars.NOAA_GFS_GRIB2_ENABLED == 'true'
+    if: github.event_name == 'workflow_dispatch' && github.event.repository.private == false && vars.LAB_V2_ENABLED == 'true' && vars.NOAA_GFS_GRIB2_ENABLED == 'true'
     environment: rmweather-lab-v2
     runs-on: ubuntu-latest
     timeout-minutes: 10

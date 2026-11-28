@@ -1,6 +1,7 @@
 """Decode metadata first. Never relabel a coarser grid as 0.1 degrees."""
 import datetime as dt
 import math
+from pathlib import Path
 
 from .sources import run_time
 
@@ -86,24 +87,43 @@ def dataset(fields, config, model, run, collected_at):
                              terms_url='https://www.ecmwf.int/en/forecasts/datasets/open-data' if model=='ecmwf_ifs' else 'https://www.weather.gov/disclaimer'))
 
 
+def messages(raw):
+    """GRIB2 framing in memory avoids ecCodes' cached FILE handles on Windows.
+
+    NOMADS may return an identical APCP message twice when several level
+    selectors match. Deduplicate only byte-identical messages; conflicting
+    metadata/values remain errors, never arbitrarily select the first field.
+    """
+    position=0;count=0;seen=set()
+    while position<len(raw):
+        count+=1
+        if count>8 or raw[position:position+4]!=b'GRIB' or raw[position+7:position+8]!=b'\x02':
+            raise ValueError('Invalid GRIB2 framing')
+        size=int.from_bytes(raw[position+8:position+16],'big')
+        if size<20 or position+size>len(raw) or raw[position+size-4:position+size]!=b'7777':
+            raise ValueError('Truncated GRIB2 message')
+        message=raw[position:position+size];position+=size
+        if message not in seen:
+            seen.add(message);yield message
+
+
 def decode(path, config, model, run, collected_at):
     import eccodes as ec  # Optional and imported only after master/source gates.
     fields = []
     keys = ('edition', 'shortName', 'typeOfLevel', 'level', 'gridType', 'stepUnits',
             'dataDate', 'dataTime', 'validityDate', 'validityTime', 'startStep', 'endStep',
             'stepType', 'units', 'iDirectionIncrementInDegrees', 'jDirectionIncrementInDegrees', 'missingValue')
-    with open(path, 'rb') as stream:
-        while True:
-            handle = ec.codes_grib_new_from_file(stream)
-            if handle is None:
-                break
-            try:
-                if len(fields) >= 3 or ec.codes_get(handle, 'numberOfPoints') > config['limits']['decoded_grid_points']:
-                    raise ValueError('Unexpected or oversized GRIB message')
-                meta = {key: ec.codes_get(handle, key) for key in keys}
-                meta['uvRelativeToGrid'] = ec.codes_get(handle, 'uvRelativeToGrid')
-                fields.append(normalise_field(meta, ec.codes_get_array(handle, 'latitudes'),
-                                              ec.codes_get_array(handle, 'longitudes'), ec.codes_get_values(handle), config, model, run))
-            finally:
-                ec.codes_release(handle)
+    if Path(path).stat().st_size>config['limits']['download_bytes_per_run']:
+        raise ValueError('Cached GRIB exceeds transfer cap')
+    for message in messages(Path(path).read_bytes()):
+        handle=ec.codes_new_from_message(message)
+        try:
+            if len(fields) >= 3 or ec.codes_get(handle, 'numberOfPoints') > config['limits']['decoded_grid_points']:
+                raise ValueError('Unexpected or oversized GRIB message')
+            meta = {key: ec.codes_get(handle, key) for key in keys}
+            meta['uvRelativeToGrid'] = ec.codes_get(handle, 'uvRelativeToGrid')
+            fields.append(normalise_field(meta, ec.codes_get_array(handle, 'latitudes'),
+                                          ec.codes_get_array(handle, 'longitudes'), ec.codes_get_values(handle), config, model, run))
+        finally:
+            ec.codes_release(handle)
     return dataset(fields, config, model, run, collected_at)

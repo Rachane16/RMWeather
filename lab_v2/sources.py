@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import re
+import ssl
 import urllib.parse
 import urllib.request
 
@@ -11,6 +12,20 @@ HOSTS = {'data.ecmwf.int', 'nomads.ncep.noaa.gov'}
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         raise RuntimeError('Redirects are disabled for LAB V2')
+
+
+def secure_opener():
+    try:
+        import truststore
+        context=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    except ImportError:
+        context=ssl.create_default_context()
+    try:
+        import certifi
+        context.load_verify_locations(cafile=certifi.where())
+    except ImportError:
+        pass
+    return urllib.request.build_opener(NoRedirect,urllib.request.HTTPSHandler(context=context)).open
 
 
 def run_time(text):
@@ -25,9 +40,9 @@ def run_time(text):
 def plan(config, model, run):
     t = run_time(run)
     if model == 'ecmwf_ifs':
-        # Requested 0p1 is deliberately not replaced by 0p25. Availability is
-        # unverified until a real provider index and GRIB metadata agree.
-        base = f'https://data.ecmwf.int/forecasts/{t:%Y%m%d}/{t:%H}z/ifs/0p1/oper/{t:%Y%m%d%H}0000-3h-oper-fc'
+        # Official 0p1 surface files have a -sfc suffix (20 October 2026).
+        # A real provider index and GRIB metadata must still agree.
+        base = f'https://data.ecmwf.int/forecasts/{t:%Y%m%d}/{t:%H}z/ifs/0p1/oper/{t:%Y%m%d%H}0000-3h-oper-fc-sfc'
         return {'source': model, 'run': run, 'grid_degrees': .1, 'index_url': base + '.index',
                 'grib_url': base + '.grib2', 'parameters': ['tp', '10u', '10v'], 'status': 'requested-product-unverified'}
     if model != 'gfs_global':
@@ -43,9 +58,10 @@ def plan(config, model, run):
 
 
 class Fetcher:
-    def __init__(self, limits, opener=None, before_request=lambda: None):
-        self.limits, self.opener, self.requests, self.bytes = limits, opener or urllib.request.build_opener(NoRedirect).open, 0, 0
+    def __init__(self, limits, opener=None, before_request=lambda: None, charge=lambda maximum:None):
+        self.limits, self.opener, self.requests, self.bytes = limits, opener or secure_opener(), 0, 0
         self.before_request = before_request
+        self.charge=charge
 
     def get(self, url, byte_range=None, max_bytes=None):
         parsed = urllib.parse.urlsplit(url)
@@ -66,6 +82,7 @@ class Fetcher:
         if byte_range:
             headers['Range'] = f'bytes={first}-{last}'
         self.before_request()  # Server kill switch checked before every download.
+        self.charge(cap)  # Conservatively reserve every attempt, including TLS failures.
         self.requests += 1  # Failed requests count too; no automatic retries.
         with self.opener(urllib.request.Request(url, headers=headers), timeout=25) as response:
             final = urllib.parse.urlsplit(response.geturl())
@@ -104,7 +121,13 @@ def download(config, model, run, fetcher):
         ranges = ecmwf_ranges(fetcher.get(p['index_url'], max_bytes=512 * 1024))
         if sum(last-first+1 for first,last in ranges.values()) > config['limits']['download_bytes_per_run']-fetcher.bytes:
             raise RuntimeError('Indexed global fields exceed PoC transfer cap; no field downloaded')
-        bodies = [fetcher.get(p['grib_url'], ranges[param]) for param in ('tp', '10u', '10v')]
+        # Adjacent selected fields share one range; no unselected messages are
+        # included. This reduces requests without inflating transferred bytes.
+        groups=[]
+        for first,last in sorted(ranges.values()):
+            if groups and groups[-1][1]+1==first:groups[-1]=(groups[-1][0],last)
+            else:groups.append((first,last))
+        bodies = [fetcher.get(p['grib_url'], group) for group in groups]
         body = b''.join(bodies)
     else:
         body = fetcher.get(p['grib_url'])

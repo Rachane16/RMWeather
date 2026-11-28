@@ -20,6 +20,9 @@ def load(path=CONFIG):
     value = json.loads(Path(path).read_text(encoding='utf-8'))
     if value.get('schema_version') != 1 or value.get('stage') != 'small-sample-poc':
         raise ValueError('Only the bounded PoC stage is supported')
+    cost=value.get('cost_policy',{})
+    if cost!={'additional_cost_limit_thb':0,'cloud_execution_enabled':False,'r2_account_free_tier_verified':False,'github_actions_public_standard_only':True,'paid_services_allowed':False,'codex_credit_purchase_allowed':False}:
+        raise ValueError('Zero-cost policy is locked; cloud/account-wide costs are not verified')
     flags = value.get('flags', {})
     if set(flags) != FLAGS or any(type(v) is not bool for v in flags.values()):
         raise ValueError('Explicit boolean flags required')
@@ -54,6 +57,8 @@ def require_enabled(config, model, event='manual'):
         raise Disabled('Unsupported model; WeatherNext 3 is deferred')
     if event not in ('manual', 'workflow_dispatch'):
         raise Disabled('Only explicit manual runs are permitted')
+    if event=='workflow_dispatch' and (not config['cost_policy']['cloud_execution_enabled'] or not config['cost_policy']['r2_account_free_tier_verified']):
+        raise Disabled('Cloud execution stopped until account-wide zero additional cost can be verified')
     if not config['flags']['LAB_V2_ENABLED'] or not config['flags'][MODEL_FLAG[model]]:
         raise Disabled('LAB V2 or source is disabled; no network or storage work performed')
     if not config['models'][model]['licence_reviewed']:

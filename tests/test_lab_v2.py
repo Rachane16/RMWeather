@@ -7,11 +7,13 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from lab_v2.policy import CONFIG, ROOT, CACHE, Disabled, load, require_enabled, private_output
 from lab_v2.sources import Fetcher, plan, ecmwf_ranges, download
-from lab_v2.grib import normalise_field, dataset
+from lab_v2.grib import normalise_field, dataset, messages
 from lab_v2.poc import execute, NoRedirect
+from lab_v2.local_poc import LocalBudget
 from scripts.package_public import package
 
 
@@ -51,13 +53,15 @@ class LabV2Tests(unittest.TestCase):
             # Git blob hashing normalises working-tree line endings consistently.
             actual = subprocess.check_output(['git', 'hash-object', '--path='+name, str(path)], cwd=ROOT, text=True).strip()
             self.assertEqual(actual, blob, name)
-        self.assertFalse(baseline['remote_verified_this_audit'])
+        self.assertIs(type(baseline['remote_verified_this_audit']),bool)
 
     def test_flags_bounds_and_zero_api_budget_are_explicit(self):
         c = load()
         self.assertFalse(any(c['flags'].values()))
         self.assertEqual(c['public_bounds'], dict(west=82,east=124,south=-6,north=30))
         self.assertEqual(c['limits']['open_meteo_calls'], 0)
+        self.assertEqual(c['cost_policy']['additional_cost_limit_thb'],0)
+        self.assertFalse(c['cost_policy']['cloud_execution_enabled'])
         for model in c['models']:
             with self.assertRaises(Disabled): require_enabled(c, model)
 
@@ -65,6 +69,29 @@ class LabV2Tests(unittest.TestCase):
         def forbidden(*args): raise AssertionError('Attempted work while disabled')
         with self.assertRaises(Disabled):
             execute(load(), 'gfs_global', '2026112800', CACHE, grant=forbidden, decoder=forbidden)
+
+    def test_local_budget_is_durable_and_ecmwf_exception_is_exactly_one_run(self):
+        CACHE.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
+            c=enabled('ecmwf_ifs');b=LocalBudget(tmp)
+            first=b.reserve('ecmwf_ifs',c);b.reserve('ecmwf_ifs',c)
+            with self.assertRaises(Disabled):LocalBudget(tmp).reserve('ecmwf_ifs',c)
+            with patch('lab_v2.local_poc.bangkok_today',return_value='2099-01-01'):
+                with self.assertRaises(Disabled):b.reserve('ecmwf_ifs',c,one_off_ecmwf=True)
+            with patch('lab_v2.local_poc.bangkok_today',return_value='2026-11-29'):
+                grant=LocalBudget(tmp).reserve('ecmwf_ifs',c,one_off_ecmwf=True)
+            with self.assertRaises(Disabled):b.reserve('ecmwf_ifs',c,one_off_ecmwf=True)
+            for _ in range(4):b.charge(grant,100,c)
+            with self.assertRaises(Disabled):b.charge(grant,100,c)
+            b.finish(grant,True);state=json.loads(b.path.read_text())
+            self.assertTrue(all(not v['active'] and v['restored_daily_limit']==2 for v in state['one_off_ecmwf'].values()))
+            self.assertEqual(load()['limits']['runs_per_day'],2)
+
+    def test_zero_cost_policy_stops_unverified_cloud_before_secrets_or_network(self):
+        with self.assertRaises(Disabled):require_enabled(enabled(),'gfs_global','workflow_dispatch')
+        with tempfile.TemporaryDirectory() as tmp:
+            c=load();c['cost_policy']['paid_services_allowed']=True;p=Path(tmp)/'c.json';p.write_text(json.dumps(c))
+            with self.assertRaises(ValueError):load(p)
 
     def test_schedule_public_weather_next_and_unreviewed_source_fail_closed(self):
         c = enabled()
@@ -131,6 +158,10 @@ class LabV2Tests(unittest.TestCase):
         class Bad:
             def get(self,*a,**k):return b'<html>unavailable</html>'
         with self.assertRaises(ValueError):download(load(),'gfs_global','2026112800',Bad())
+        raw=b'GRIB000\x02'+(21).to_bytes(8,'big')+b'x7777'
+        self.assertEqual(list(messages(raw+raw)),[raw])
+        for invalid in (raw[:-1],raw+b'bad',b'<html>'):
+            with self.assertRaises(ValueError):list(messages(invalid))
 
     def test_native_grib_metadata_units_grid_orientation_and_missing_values(self):
         c=load();meta=metadata();args=([7,7,7.25,7.25],[100,100.25,100,100.25],[1,0,9999,3])
@@ -168,6 +199,8 @@ class LabV2Tests(unittest.TestCase):
         for name in ('ecmwf','noaa'):
             content=(ROOT/f'.github/workflows/lab-v2-{name}-poc.yml').read_text()
             self.assertIn('workflow_dispatch:',content);self.assertIn('environment: rmweather-lab-v2',content)
+            self.assertIn('github.event.repository.private == false',content)
+            self.assertIn('runs-on: ubuntu-latest',content)
             for forbidden in ('schedule:', 'pages: write', 'id-token:', 'contents: write', 'uses: actions/upload-artifact', 'secrets.DEVELOPMENT_UPLOAD_TOKEN','secrets.LAB_UPLOAD_TOKEN','publish-apk'):
                 self.assertNotIn(forbidden,content)
             self.assertIn('secrets.LAB_V2_UPLOAD_TOKEN',content)

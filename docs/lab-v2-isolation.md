@@ -1,6 +1,9 @@
 # RMWeather LAB V2 — isolation audit and bounded GRIB2 PoC
 
-Status: **local, disabled, not deployed; live GRIB2 PoC blocked**. Recorded
+Historical initial audit. Current results and the Zero Additional Cost policy are
+in [the updated status report](lab-v2-status-2026-11-29.md).
+
+Initial status: **local, disabled, not deployed; live GRIB2 PoC blocked**. Recorded
 29 November 2026, Asia/Bangkok. This work supersedes any earlier automatic Public
 integration plan. Tests passing do not authorise a Production merge.
 

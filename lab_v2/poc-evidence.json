@@ -1,0 +1,63 @@
+{
+  "scope": "lab-v2-audit-summary-only",
+  "date_bangkok": "2026-11-29",
+  "production_commit": "718fb7a17c298244da6f92862212ad3d13dc26fc",
+  "remote_fetched_and_verified": true,
+  "tls": {
+    "certificate_verification": "CERT_REQUIRED",
+    "hostname_verification": true,
+    "trust_sources": [
+      "Windows OS trust store",
+      "certifi 2026.11.20"
+    ],
+    "handshake_protocol": "TLSv1.2"
+  },
+  "ecmwf_extra_run": {
+    "outcome": "decoded_real_GRIB2",
+    "requests": 4,
+    "transferred_bytes": 8602222,
+    "download_cap_bytes": 12582912,
+    "daily_limit_restored": 2,
+    "exception_active": false
+  },
+  "open_meteo_calls_added": 0,
+  "cloud_dataset_uploads": 0,
+  "deployments": 0,
+  "billing_changes": 0,
+  "cloud_costs_account_wide_verified": false,
+  "cloud_execution": "blocked",
+  "models": [
+    {
+      "model_id": "ecmwf_ifs",
+      "run_utc_epoch": 1795824000,
+      "grid": {
+        "west": 100.0,
+        "north": 8.0,
+        "step": 0.1,
+        "nx": 11,
+        "ny": 11
+      },
+      "frames": 1,
+      "interval_hours": 3,
+      "source_grib_sha256": "24b6471a7310fe6abdc677e4df7e1703166bc0ada4d46c5f9275cdf8ecc1adb4",
+      "decoded_json_bytes": 4276,
+      "licence_reviewed_for_private_poc": true
+    },
+    {
+      "model_id": "gfs_global",
+      "run_utc_epoch": 1795824000,
+      "grid": {
+        "west": 100.0,
+        "north": 8.0,
+        "step": 0.25,
+        "nx": 5,
+        "ny": 5
+      },
+      "frames": 1,
+      "interval_hours": 3,
+      "source_grib_sha256": "3d9680d6edf8d530f560d344be8ee72b288ced65e4d053e6012c7c49edb90c8d",
+      "decoded_json_bytes": 1757,
+      "licence_reviewed_for_private_poc": true
+    }
+  ]
+}
