@@ -9,6 +9,7 @@ _development_probe.json
 data/development-fallback/
 data/lab-fallback/
 data/lab-cache/
+data/lab/
 android/.gradle/
 android/.kotlin/
 android/**/build/
