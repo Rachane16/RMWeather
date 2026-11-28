@@ -56,7 +56,7 @@ function setEnabled(name,on){ const wasOn=enabled[name];enabled[name]=on;if(on&&
 }
 document.querySelectorAll('[data-layer]').forEach(el=>el.addEventListener('change',()=>setEnabled(el.dataset.layer,el.checked)));
 function setActiveCategory(next){
- document.querySelectorAll('.category-nav .nav-item').forEach(button=>{const active=(button.dataset.view||button.dataset.tool)===(next==='windycams'?'cameras':next);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+ document.querySelectorAll('.category-nav .nav-item:not(#lab-open)').forEach(button=>{const active=(button.dataset.view||button.dataset.tool)===(next==='windycams'?'cameras':next);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
 }
 function applyCategoryLayers(next){
  const points=next==='overview'?['cameras','water','weather']:next==='water'?['water']:['cameras','weather','wind'].includes(next)?[next]:[];

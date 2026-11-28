@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def private_path(relative):
-    return any(part in {'development', 'development-fallback'} for part in relative.parts)
+    return any(part in {'development', 'development-fallback', 'lab', 'lab-cache', 'lab-fallback'} for part in relative.parts)
 
 
 def package(source=ROOT, output=None):

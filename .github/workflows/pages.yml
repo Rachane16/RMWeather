@@ -39,6 +39,8 @@ jobs:
       - run: node --check assets/workspace-ui.js
       - run: node --check assets/precipitation-legend.js
       - run: node --check assets/app-update.js
+      - run: node --check assets/lab-access.js
+      - run: node --check assets/lab.js
       - run: node --test tests/*.test.js
       - name: Check public RadarGIS access from the runner
         if: github.event_name == 'pull_request'
