@@ -14,6 +14,9 @@ def package(source=ROOT, output=None):
     output.mkdir(parents=True, exist_ok=True)
     for name in ('index.html', 'legacy.html'):
         shutil.copy2(source/name, output/name)
+    for name in ('manifest.webmanifest', 'service-worker.js'):
+        if (source/name).exists():
+            shutil.copy2(source/name, output/name)
     shutil.copytree(source/'assets', output/'assets', dirs_exist_ok=True)
     for path in (source/'data').rglob('*'):
         relative = path.relative_to(source/'data')

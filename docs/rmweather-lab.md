@@ -1,114 +1,153 @@
-# RMWeather LAB — phases 0 and 1
+# RMWeather LAB
 
-LAB is an authenticated test workspace inside the existing RMWeather website.
-Public forecasts, radar, CCTV, water, model colours and map settings stay public
-and independent. Enter with **LAB** at the end of the category bar. The login uses
-the gateway's existing configured account; no password is embedded in the site.
-The 30-minute session lives in memory only. Reloading the page requires login.
-**Exit LAB and return to Public** revokes the server session and clears private
-DOM content, pending reads and in-memory data. Closing the dialog only hides it.
+RMWeather LAB is the private experimental workspace in the existing website.
+Open **LAB**, sign in with the gateway's owner-configured account, then use the
+independent regional map. Returning to Public logs out and restores the public
+screen without changing its enabled overlays, selected model, camera or basemap.
+The original branding, public model palettes and retired-source exclusions remain.
 
-## Verified baseline (29 November 2026)
+## Implemented scope
 
-Repository baseline: `51184a8e4fbc02c535f07266b77bed379a10c0e6`.
-Gateway baseline: `54d47ea979c85dc1c122a1eb78f742df0b3f100c`.
-Before changes, 77 JavaScript tests, 31 Python tests and 8 gateway tests passed.
-The remote main branch matched this checkout. The audit checked index/app,
-development rendering/data/access, model palettes, precipitation legend,
-workspace controls, map engine, updater, public packaging, both workflows,
-forecast collection/transfer, Android wrapper and gateway source/tests.
+- Shared 0.75° geographic sampling grid: 96–105E, 4.5–12N; 13 × 11 = 143 points.
+- ECMWF IFS HRES, NOAA GFS, DWD ICON and Google WeatherNext 3 ensemble mean.
+- Up to 168 hourly intervals per complete model collection. Actual availability
+  governs the horizon; missing values stay null. No fabricated future frames.
+- Hourly or preceding-three-hour mean rain rate, using the existing forecast
+  palette. Stored precipitation is the preceding-hour amount in mm.
+- Accumulation over 3/6/12/24/48/72/168 hours, calculated from complete contiguous
+  hourly amounts in one stored model dataset. No extra upstream request.
+- Official ECMWF IFS ENS 0.25° precipitation probability: >0.1 mm in the preceding
+  hour. It is not HRES deterministic confidence, a daily probability, or an average
+  of hourly probabilities. Other three models do not expose this LAB layer.
+- Model-specific animated 10 m wind, optional speed shading, and point values.
+  Vectors use meteorological FROM direction, U=-s sin(d), V=-s cos(d), in m/s;
+  speed shading/readout is km/h. Public GFS wind is independent.
+- Timeline with valid-time selection, play/pause, previous/next, current interval,
+  speed and a compact mode retaining date/time. Accumulation playback advances
+  its start time; incomplete trailing windows are explicitly unavailable.
+- Four-model point comparison at the same valid time: hourly rain, wind,
+  24/48/72-hour accumulation, mean/min/max/population standard deviation and the
+  actual count of available models. Missing runs are not matched by frame index.
+  The 24-hour graph uses already stored data; spread is not probability/accuracy.
+- Gauge verification import, private forecast export/reimport, MAE/RMSE/bias.
+  CSV header: `latitude,longitude,start,end,observed_mm`; timestamps require an
+  explicit `Z` or UTC offset. Only complete matching intervals whose collection
+  preceded the event are counted. dBZ is never treated as measured millimetres.
+- A network-only installable PWA shell, original-logo icons and safe-area layout.
+  Neither authenticated data nor login responses enter a service-worker cache.
 
-- Ten public models; Open-Meteo `precipitation`, 10 m wind speed and direction.
-- Preceding three-hour mean rain in mm/h; U/V mean wind in m/s is already stored.
-  `developmentWind` and `WindParticles` exist, but public model wind is not wired
-  to the model clock. The independent public GFS wind remains unchanged.
-- Forecast download window: 99 hourly inputs, aggregated to 33 three-hour frames
-  when data exists. This is not a stored 168-hour hourly forecast.
-- Two 1.2-degree grids have 1,116 positions each; eight 3-degree grids have 195
-  each. Total 3,792 positions per full cycle; cache TTL 12 hours. Multiplying by
-  two gives 7,584 positions/day, **not measured or guaranteed weighted API calls**.
-- Public envelope is 82–124E / 6S–30N; native resolution differs from sampling.
-- Pages workflow runs every five minutes; the model cache decides upstream reads.
-- The public forecast gateway uses anonymous GET on an exact file allowlist.
-  Authenticated reads and independent uploader-token writes already existed.
-- JSON/base64 snapshot transfer is bounded to 8 MiB (encoded payload, not 8 MiB
-  of raw forecasts); larger LAB grids/horizons need sizing and chunking first.
-- Existing credentials are salted PBKDF2-SHA256 verifiers in gateway secrets.
-  No secret values were changed for LAB. Anonymous protected reads return 401;
-  public health returns 200 and CORS permits the production origin only.
-- There is no PWA manifest or service worker in this baseline. This phase keeps
-  Safari-compatible standard fetch/dialog UI but does not claim a new installable
-  iOS PWA or a completed physical-iOS authentication test.
-- The old CLPP/province description in `next-development.md` was stale; those
-  retired sources stay removed.
+## Sources and temporal interpretation
 
-## Isolation and authentication
+Official documentation checked 29 November 2026:
+[ECMWF](https://open-meteo.com/en/docs/ecmwf-api),
+[GFS](https://open-meteo.com/en/docs/gfs-api),
+[ICON](https://open-meteo.com/en/docs/dwd-api),
+[WeatherNext 3](https://open-meteo.com/en/docs/google-weathernext3-api),
+[Ensemble Mean](https://open-meteo.com/en/docs/ensemble-mean-api).
 
-| Path | Permission | Storage |
+The three physical models use `/v1/forecast`; WeatherNext 3 uses
+`ensemble-api.open-meteo.com/v1/ensemble` with its ensemble-mean model ID and
+summary variable names. Probability is requested with ECMWF in the same batch;
+no individual ensemble-member download is necessary for that official product.
+
+Native resolution is distinct from RMWeather's 83 km sampling: HRES 9 km, GFS
+surface fields approximately 13 km (the newer docs distinguish 25 km pressure
+fields), ICON approximately 11 km, WeatherNext rain/wind approximately 11 km.
+Open-Meteo interpolates coarser native time steps to hourly API output. IFS
+switches from hourly to 3-hourly after +90h, then 6-hourly after +144h; GFS after
++120h and ICON after +78h use 3-hourly native intervals. This interpolation is
+labelled; neither bilinear rendering nor canvas size adds actual resolution.
+Nearest source cells and `elevation=nan` avoid land-preference sampling at sea.
+Returned source-cell coordinates are retained and checked for ordering.
+
+All stored epoch times are UTC; all user-facing times use `Asia/Bangkok`.
+`frames[].start/time` are the interval start/end and valid time. `model_run_at`
+remains null when not returned by the actual forecast response. Collection time
+is never relabelled as model initialisation; lead time remains unknown then.
+A collection uses a frozen time window and rejects misaligned batches. Because
+latest-forecast responses do not identify their exact runs, this is not a claim
+of a pinned single-run archive; run attribution is explicitly unknown.
+
+## Authentication and storage
+
+Existing salted PBKDF2-SHA256 authentication is reused. Owner password settings
+remain in the gateway Secrets, never in HTML, JS, Git, APK, logs or storage.
+The 30-minute LAB bearer session is held in memory, with abort/expiry/generation
+checks. Reload requires login. Logout clears private data, DOM, map, popups,
+wind loops and pending requests, and revokes the server session. Secret rotation
+invalidates LAB sessions. CORS permits only `https://rachane16.github.io`;
+requests omit cookies and protected responses use `private, no-store`.
+
+| Route | Permission | Namespace |
 | --- | --- | --- |
-| `/public/data/…` | Anonymous, GET-only | Existing `current.json`, `snapshots/…` |
-| `/auth/…`, `/data/…` | Existing session | Existing `sessions/…` |
-| `/admin/snapshot` | Existing `UPLOAD_TOKEN` | Existing public-model snapshot |
-| `/lab/auth/login` | Exact username/password, rate limited | `lab/attempts/…`, `lab/sessions/…` |
-| `/lab/auth/session`, `/lab/auth/logout` | LAB bearer session | LAB sessions only |
-| `/lab/data/manifest.json` | LAB bearer session | Empty setup manifest until a LAB snapshot exists |
-| `/lab/data/…` | LAB bearer session, exact allowlist | `lab/current.json`, `lab/snapshots/…` |
-| `/lab/admin/snapshot` | Separate `LAB_UPLOAD_TOKEN` | LAB snapshot only |
+| `/public/data/…` | Anonymous GET | Existing public snapshots |
+| `/auth/…`, `/data/…`, `/admin/snapshot` | Existing account/uploader | Existing storage |
+| `/lab/auth/…`, `/lab/data/…` | LAB user session | `lab/sessions/`, `lab/snapshots/` |
+| `/lab/admin/snapshot` | Separate `LAB_UPLOAD_TOKEN` | LAB snapshots only |
+| `/admin/budget` | Public or LAB uploader, never user session | Shared `usage/YYYY-MM.json` |
 
-The old and LAB session tokens cannot cross namespaces. LAB sessions expire after
-30 minutes, revoke on logout, and are invalidated when the password verifier/salt
-changes. Five login attempts per IP per 15-minute window use R2 conditional writes;
-LAB counters are independent. Protected responses have `Cache-Control: no-store,
-private`. Requests omit cookies and attach Authorization explicitly, so Safari and
-Android need no third-party-cookie exception. CORS never uses `*` or credentials.
-Cookie-based CSRF is inapplicable; cross-origin requests from other origins fail.
+`LAB_UPLOAD_TOKEN` is separately configured in Sites Secrets and GitHub Actions
+Secrets. Public uploader tokens and user sessions cannot upload LAB snapshots,
+and LAB uploaders cannot overwrite public snapshots. Password Secrets are
+unchanged. No token is printed or packaged.
 
-The client never uses localStorage/sessionStorage for credentials. Its form uses
-`method="dialog"`, so script failure cannot submit a password into a GET URL.
-Late responses are discarded after logout, and pending fetches are aborted.
-This phase does not introduce a service worker. Future workers must exclude all
-LAB/auth responses and any URLs carrying credentials from cache handling.
+Manifest schema 1 enumerates model schema 2 files with SHA-256 hashes. Uploads
+validate integrity, schema, exact filenames and the encoded 8 MiB payload limit
+before an atomic conditional pointer update. Readers pin manifest generations;
+current/previous are supported, older requests fail instead of mixing snapshots.
+Immutable LAB generations are retained for 30 days for retrospective work.
+Paginated delayed GC keeps current/previous and never deletes an in-flight
+upload. Local private caches are ignored and excluded from Pages artifacts.
 
-## Owner-managed secrets
+## Budget and updates
 
-Keep `AUTH_USERNAME` (owner account `rachane`), `AUTH_PASSWORD_SALT`,
-`AUTH_PASSWORD_HASH`, `AUTH_RATE_PEPPER`, `UPLOAD_TOKEN` and `ALLOWED_ORIGIN` in
-the existing gateway environment. Set or change the password only through the
-owner's gateway secret workflow, updating salt and its PBKDF2-SHA256 verifier
-together. Do not put the plaintext password in chat, files, Git, workflow inputs
-or client code. Existing configured values are reused; there is no demo login.
+The shared durable gateway ledger reserves weighted calls before every upstream
+attempt. It includes both the public grid collector and LAB collector, counts
+locations × models × variable/time weighting, rounds up, and never refunds failed
+requests. Concurrent runners share conditional R2 writes. This is conservative
+application accounting, **not a provider-metered usage dashboard**.
 
-Before enabling a LAB uploader in a later phase, the owner must configure a new
-`LAB_UPLOAD_TOKEN` distinct from `UPLOAD_TOKEN` and store its matching value in the
-dedicated workflow secret. Without it, LAB uploads are rejected; normal login and
-the setup manifest remain available. User sessions can never upload snapshots.
-Public updater secrets are neither reused for LAB uploads nor exposed to readers.
+Limits: 500/min, 4,500/hour, 8,500/day and 255,000/month. LAB is additionally
+limited to 916/day, reserving capacity for the previous public estimate of
+7,584/day. Earlier days in the first ledger month are conservatively reserved at
+8,500/day. Counters start at deployment; previous-day estimates are not measured
+history. Browser point forecasts originate from visitor devices and are not
+included in the runner ledger. No claim is made to meter other clients/IPs.
+A provider 429 stops that intake; rate-window retries back off and reserve again.
+Budget/service failures retain dated complete datasets and expose stale status.
+No alternate IPs/accounts, paid services or quota bypass are introduced.
 
-LAB snapshots require their own schema-1 manifest (`scope: lab`, datasets array)
-and health JSON. Allowed forecast filenames are the four planned model IDs.
-Uploads retain current/previous LAB snapshots and never read public data as a
-fallback. No LAB snapshots have been seeded and no new forecast calls are made
-by this phase. Public packaging excludes `lab`, `lab-cache`, `lab-fallback`, and
-the existing private-development folders at every depth.
+[`scripts/lab_config.json`](../scripts/lab_config.json) owns grid/model/cache
+settings. Intake refuses finer grids until the budget policy is deliberately
+changed. Four 143-point summary forecasts cost an estimated 572 base calls per
+normal cycle with the current variable selection, plus conservatively accounted
+retries. Ensembling individual members would require a different estimator.
 
-## Next stages — deliberately not enabled yet
+The isolated **Update private RMWeather LAB forecasts** workflow supports manual
+refresh, a 24-hour cache, daily 03:31 Bangkok schedule, concurrency and a 20-minute
+timeout. It restores the protected snapshot, validates data, reserves budget,
+updates complete models and commits a protected snapshot. A failed LAB run does
+not stop the public five-minute workflow. Manual force refresh still obeys caps.
 
-Start with cached/mock data, then a common 0.75-degree regional grid (143 points)
-for 96–105E / 4.5–12N and the four requested models. Before downloading, implement
-persistent weighted-usage accounting and a public-first budget guard. Open-Meteo's
-[pricing](https://open-meteo.com/en/pricing) and [terms](https://open-meteo.com/en/terms)
-still describe a non-commercial free tier and limits; position counts alone do
-not prove remaining quota. There is no new upstream request, schedule or paid
-backend in this phase. Budget/429 behaviour, common valid times, complete
-accumulation windows and probability definitions must precede real data intake.
+## Verification and delivery boundaries
 
-The current [WeatherNext 3 docs](https://open-meteo.com/en/docs/google-weathernext3-api)
-describe ensemble mean/percentiles; the current collector chooses Ensemble API
-for that model. Recheck its exact model ID, endpoint and hourly schema in phase 3,
-independently of deterministic models. A deterministic mean is not rain probability.
+Python/Node/gateway tests cover UTC/Bangkok boundaries, physical units, shared
+coastal grid, nulls and continuity, all accumulation durations, wind vectors,
+probability bounds, same-valid-time comparison, pre-event verification,
+concurrent accounting, private namespace and package integrity.
+Browser QA uses clearly labelled synthetic fixtures before real intake, checks
+desktop/phone controls and preserves the public map after logout.
 
-No experimental feature is promoted to the public model menu. Promotion needs
-validation and an explicit owner request. `[lab-only]` commits still run Android
-build/device checks, but skip the APK release publishing job; existing installed
-Android wrappers receive web UI changes without a new APK. A later APK release
-also requires the owner's request. Native app ID and signing setup are untouched.
+The verification tool is ready for real gauge observations. It does not claim
+calibrated forecast skill: forecasts must first be stored before the event and
+then matched to observed accumulation intervals. TMD radar is a spatial reference
+in Public Mode, not a quantitative dBZ-to-mm verification shortcut.
+
+Android uses the existing live website, application ID and signing system.
+`[lab-only]` commits build/device-check the wrapper without publishing a new APK.
+The existing APK sees web features on reopening. The network-only PWA requires
+connectivity; physical iOS installation and standalone WebKit behaviour must not
+be claimed tested unless a physical-device check was actually performed.
+
+Higher-resolution experiments and promotion of private LAB datasets into Public
+Mode remain owner decisions after budget and observational validation.

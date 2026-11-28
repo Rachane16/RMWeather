@@ -37,7 +37,7 @@ function createLabAccess({fetcher=(...args)=>fetch(...args),base='https://rmweat
  }
  return Object.freeze({login,logout,current,clear,
   async validate(){const value=await request('auth/session');if(value.scope!=='lab'||value.username!==user?.username){clear('expired');throw failure('เซสชัน LAB ไม่ถูกต้อง',401);}return current();},
-  async json(file){if(!files.test(file))throw failure('ชื่อข้อมูล LAB ไม่ถูกต้อง',0);return request('data/'+file);},
+  async json(file,snapshot){if(!files.test(file)||snapshot&&!/^[a-f0-9-]{36}$/i.test(snapshot))throw failure('ชื่อข้อมูล LAB ไม่ถูกต้อง',0);return request('data/'+file+(snapshot?'?snapshot='+snapshot:''));},
   onChange(fn){listeners.add(fn);return ()=>listeners.delete(fn);}
  });
 }

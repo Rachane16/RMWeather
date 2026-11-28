@@ -38,3 +38,9 @@ test('missing login configuration, invalid session data and offline logout never
  let offline=false;const f=fixture(async url=>{if(offline)throw Error('offline');return {ok:true,json:async()=>({token,scope:'lab',username:'lab-test',expires:stamp+1800000})};});
  await f.access.login('lab-test','test-only-password');offline=true;await assert.rejects(f.access.logout(),/ยืนยัน/);assert.equal(f.access.current(),null);
 });
+
+test('LAB model requests pin an exact snapshot and reject query injection',async()=>{
+ const f=fixture();await f.access.login('lab-test','test-only-password');const id='00000000-0000-4000-8000-000000000001';
+ await f.access.json('forecast/ecmwf_ifs.json',id);assert.ok(f.calls.at(-1).url.endsWith('?snapshot='+id));
+ await assert.rejects(f.access.json('forecast/ecmwf_ifs.json','../private?x=1'));
+});

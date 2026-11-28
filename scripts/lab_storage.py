@@ -1,0 +1,99 @@
+"""Bounded, integrity checked transfer of LAB snapshots; never public artifacts."""
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import ssl
+import sys
+import urllib.error
+import urllib.request
+try:
+    from .sync_lab_forecast import OUT, validate as validate_model
+except ImportError:
+    from sync_lab_forecast import OUT, validate as validate_model
+
+PATTERN = re.compile(r'(?:manifest|health|settings|forecast/(?:ecmwf_ifs|gfs_global|icon_global|google_weathernext3_ensemble_mean))\.json')
+LIMIT = 8*1024*1024
+
+
+def validate(files):
+    decoded = {}
+    for name, item in files.items():
+        if not PATTERN.fullmatch(name):
+            raise ValueError('Unexpected LAB filename')
+        raw = base64.b64decode(item['data'], validate=True)
+        if item.get('sha256') and hashlib.sha256(raw).hexdigest() != item['sha256']:
+            raise ValueError('LAB integrity mismatch')
+        value = json.loads(raw)
+        if name.startswith('forecast/'):
+            validate_model(value)
+        decoded[name] = raw
+    if not {'manifest.json', 'health.json'}.issubset(decoded):
+        raise ValueError('Incomplete LAB snapshot')
+    manifest = json.loads(decoded['manifest.json'])
+    if manifest.get('scope') != 'lab' or manifest.get('schema_version') != 1:
+        raise ValueError('Invalid LAB manifest')
+    for dataset in manifest['datasets']:
+        raw = decoded.get(dataset['file'])
+        if raw is None or hashlib.sha256(raw).hexdigest() != dataset['sha256']:
+            raise ValueError('Missing or inconsistent model generation')
+    return decoded
+
+
+def transfer(folder=OUT, restore=False, config=None):
+    config = config or os.environ
+    origin = config.get('DEVELOPMENT_ACCESS_URL', 'https://rmweather-development-access.rachane-16.chatgpt.site').rstrip('/')
+    token = config.get('LAB_UPLOAD_TOKEN')
+    if not origin.startswith('https://') or not token:
+        raise ValueError('Separate HTTPS LAB uploader required')
+    headers = {'Authorization': 'Bearer '+token, 'Content-Type': 'application/json',
+               'User-Agent': 'Mozilla/5.0 (compatible; RMWeather/1.0; +https://rachane16.github.io/RMWeather/)'}
+    body = None
+    if not restore:
+        files = {}
+        for path in folder.rglob('*.json'):
+            name = path.relative_to(folder).as_posix()
+            if PATTERN.fullmatch(name):
+                raw = path.read_bytes(); files[name] = dict(data=base64.b64encode(raw).decode('ascii'), sha256=hashlib.sha256(raw).hexdigest())
+        validate(files)
+        body = json.dumps({'files': files}, separators=(',', ':')).encode()
+        if len(body) > LIMIT:
+            raise ValueError('LAB encoded snapshot exceeds 8 MiB; do not upload')
+    request = urllib.request.Request(origin+'/lab/admin/snapshot', headers=headers, data=body)
+    context = ssl.create_default_context()
+    try:
+        import certifi
+        context.load_verify_locations(cafile=certifi.where())
+    except ImportError:
+        pass
+    try:
+        with urllib.request.urlopen(request, timeout=90, context=context) as response:
+            raw = response.read(LIMIT+1)
+    except urllib.error.HTTPError as error:
+        if restore and error.code == 404:
+            print('LAB has no previous snapshot yet'); return False
+        raise
+    if len(raw) > LIMIT:
+        raise ValueError('LAB response too large')
+    payload = json.loads(raw)
+    if restore:
+        decoded = validate(payload['files'])
+        for name, value in decoded.items():
+            target = folder/name; target.parent.mkdir(parents=True, exist_ok=True)
+            temp = target.with_suffix('.tmp'); temp.write_bytes(value); temp.replace(target)
+        print('Restored private LAB snapshot:', len(decoded), 'files')
+    elif not payload.get('ok'):
+        raise ValueError('LAB snapshot not committed')
+    else:
+        print('Uploaded private LAB snapshot:', payload.get('files'), 'files, encoded bytes:', len(body))
+    return True
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(); parser.add_argument('--restore', action='store_true')
+    parser.add_argument('--folder', type=Path, default=OUT); parser.add_argument('--stdin-config', action='store_true')
+    args = parser.parse_args(); config = json.loads(sys.stdin.readline()) if args.stdin_config else None
+    transfer(args.folder, args.restore, config)

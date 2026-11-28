@@ -13,6 +13,10 @@ import ssl
 import time
 import urllib.parse
 import urllib.request
+try:
+    from .api_budget import reserve
+except ImportError:
+    from api_budget import reserve
 
 ROOT = Path(__file__).resolve().parents[1]
 # Practical display order, not an asserted skill/popularity ranking.
@@ -117,6 +121,7 @@ def fetch_model(model):
         })
         endpoint = ('https://ensemble-api.open-meteo.com/v1/ensemble' if model.startswith('google_')
                     else 'https://api.open-meteo.com/v1/forecast')
+        reserve(endpoint + '?' + query)
         response = read_url(endpoint + '?' + query)
         if not isinstance(response, list) or len(response) != len(batch):
             raise ValueError('Unexpected Open-Meteo grid response')
