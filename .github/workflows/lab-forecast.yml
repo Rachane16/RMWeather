@@ -41,6 +41,8 @@ jobs:
           print(json.dumps(ledger, sort_keys=True))
           print('Public future capacity reserved:', ensure_full_run_budget(ledger))
           PY
+      - name: Audit protected forecast metadata without provider downloads
+        run: python scripts/lab_audit.py
   lab:
     if: github.event_name == 'workflow_dispatch' && inputs.operation == 'update' && vars.LAB_SIMPLIFIED_DOWNLOADS_ENABLED == 'true' && github.event.repository.private == false
     runs-on: ubuntu-latest
