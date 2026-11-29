@@ -6,6 +6,8 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 if(!process.argv.includes('--fixture-auth'))throw Error('Explicit disposable preview authentication required');
 if(process.env.GITHUB_ACTIONS)throw Error('No preview server in hosted workflows');
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),origin='http://127.0.0.1:8766';
+const finalConfig=JSON.parse(await readFile(resolve(root,'lab_v2/operational_config.json'),'utf8'));
+if(finalConfig.forecast_hours!==120||finalConfig.enabled||finalConfig.cloud_execution_enabled||finalConfig.scheduled_updates_enabled||finalConfig.public_integration_enabled)throw Error('Disabled final configuration required');
 const {default:old,passwordHash}=await import(pathToFileURL(resolve(root,'../RMWeather-access/worker/access.js')));
 const {default:v2}=await import(pathToFileURL(resolve(root,'../RMWeather-access/worker/lab-v2.js')));
 class Bucket{
@@ -49,7 +51,7 @@ const server=createServer(async(req,res)=>{
   let bytes=await readFile(filename);
   if(relative==='index.html')bytes=Buffer.from(bytes.toString().replace('</head>','<link rel="stylesheet" href="/lab-v2/static/ui.css"><script defer src="/lab-v2/static/data.js"></script><script defer src="/lab-v2/static/access.js"></script><script defer src="/lab-v2/static/ui.js"></script></head>'));
   if(relative==='assets/lab-access.js')bytes=Buffer.from(bytes.toString().replaceAll('https://rmweather-development-access.rachane-16.chatgpt.site',origin).replace('return Object.freeze({login,logout,current,clear,',`return Object.freeze({login,logout,current,clear,async v2Request(path,options){if(!current()||!path.startsWith('/lab-v2/'))throw Error('LAB session required');return fetch(base+path,{...options,headers:{Authorization:'Bearer '+token}});},`));
-  if(relative==='assets/lab.js')bytes=Buffer.from(bytes.toString().replace(/\}\)\(\);\s*$/,`window.addEventListener('rmweather-v2-ready',()=>installV2Lab({session:access,host:dashboard,getParentMap:()=>labMap,request:(path,options)=>access.v2Request(path,options)}),{once:true});\n})();`));
+  if(relative==='assets/lab.js')bytes=Buffer.from(bytes.toString().replace(/\}\)\(\);\s*$/,`window.addEventListener('rmweather-v2-ready',()=>installV2Lab({session:access,host:dashboard,getParentMap:()=>labMap,request:(path,options)=>access.v2Request(path,options),finalConfig:${JSON.stringify(finalConfig)}}),{once:true});\n})();`));
   res.writeHead(200,{'Content-Type':types[extname(filename)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);
  }catch{res.writeHead(404,{'Cache-Control':'no-store'});res.end('Not found');}
 });

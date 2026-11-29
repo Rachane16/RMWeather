@@ -37,7 +37,7 @@ def load(path=CONFIG):
         raise ValueError('Sample must lie within Public domain')
     if b['east'] - b['west'] > 2 or b['north'] - b['south'] > 2 or value.get('poc_lead_hours') != 3:
         raise ValueError('PoC is limited to a 2-degree box and one +3h interval')
-    if value.get('target_forecast_hours') != 168 or set(value.get('models', {})) != set(MODEL_FLAG):
+    if value.get('target_forecast_hours') != 120 or value.get('operational_plan') != 'lab_v2/operational_config.json' or set(value.get('models', {})) != set(MODEL_FLAG):
         raise ValueError('Unexpected model configuration')
     for model, spacing in [('ecmwf_ifs', .1), ('gfs_global', .25)]:
         if value['models'][model].get('requested_grid_degrees') != spacing or type(value['models'][model].get('licence_reviewed')) is not bool:

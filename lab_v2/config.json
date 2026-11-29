@@ -19,7 +19,8 @@
   },
   "public_bounds": {"west": 82, "east": 124, "south": -6, "north": 30},
   "sample_bounds": {"west": 100, "east": 101, "south": 7, "north": 8},
-  "target_forecast_hours": 168,
+  "target_forecast_hours": 120,
+  "operational_plan": "lab_v2/operational_config.json",
   "poc_lead_hours": 3,
   "models": {
     "ecmwf_ifs": {"requested_grid_degrees": 0.1, "licence_reviewed": false},

@@ -1,5 +1,12 @@
 # RMWeather LAB V2 — verified small-sample results and zero-cost stop
 
+Latest continuation: [120-hour configuration, cached Local Preview and resource/cost review](lab-v2-120h-resource-plan.md).
+The final LAB V2 target is now **120 hours / 5 days**, superseding the earlier
+168-hour target. Operational design is **4 runs/day**, separate from the
+unchanged **2-run/day PoC**; all cloud/schedule/Public integration gates remain off.
+The local preview is left running for the owner's requested UI review.
+The test/result narrative below records the preceding PoC checkpoint.
+
 Updated 29 November 2026, Asia/Bangkok. Work remains on `codex/lab-forecast-v2`
 in both repositories. No Public push, merge, pipeline change, dataset upload,
 deployment or APK release was performed.
@@ -85,7 +92,7 @@ Verified on desktop and a 390 × 844 viewport:
 - Probability is visibly unavailable. Playback is disabled for the single
   available interval instead of fabricating additional frames.
 - Data are explicitly labelled historical PoC output, not current monitoring or
-  a full seven-day forecast. Outside the crop there is no model extrapolation.
+  a full operational forecast. Outside the crop there is no model extrapolation.
 - Private modal focus/keyboard controls, UI above the wind canvas, return to LAB
   V1 and logout back to the unchanged two-layer Public map.
 - Private cache paths return 404. With V2 master disabled, V2 returned 503 while
@@ -106,7 +113,7 @@ node lab_v2/preview.mjs --fixture-auth
 It binds **127.0.0.1:8766 only**, uses cached datasets, and uses disposable
 `lab-test` / `preview-only-pass` authentication. It never reads the Production
 password or downloads a forecast. This test credential is not deployed and must
-not be used as cloud authentication. The owned QA server is stopped at teardown.
+not be used as cloud authentication. It can be stopped after the owner's local review.
 
 ## Zero Additional Cost: enforced stop for cloud work
 
@@ -166,7 +173,7 @@ report; additionally remove the new V2 UI/preview modules and local caches only.
 ## Work deliberately not represented as complete
 
 - No cloud V2 deployment or live owner-account cloud integration test.
-- No full-domain native-grid 168-hour collection/storage implementation.
+- No full-domain native-grid 120-hour collection/storage implementation.
 - No quantitative ensemble probability input or forecast-skill calibration.
 - No Production integration/promotion, default-branch workflow merge, new APK,
   or physical Android/iOS device test.
