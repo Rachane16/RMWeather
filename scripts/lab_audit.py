@@ -3,13 +3,12 @@ import hashlib
 import json
 import urllib.error
 import urllib.request
-from pathlib import Path
 try:
-    from .api_budget import ORIGIN, ssl_context
+    from .api_budget import ORIGIN, AGENT, ssl_context
     from .lab_storage import transfer
     from .sync_lab_forecast import OUT, validate
 except ImportError:
-    from api_budget import ORIGIN, ssl_context
+    from api_budget import ORIGIN, AGENT, ssl_context
     from lab_storage import transfer
     from sync_lab_forecast import OUT, validate
 
@@ -35,13 +34,15 @@ def audit():
     if report['provenance']!='provider-response':
         raise SystemExit('Online LAB must contain real provider data')
     try:
-        urllib.request.urlopen(ORIGIN+'/lab/data/forecast/ecmwf_ifs.json', timeout=30, context=ssl_context())
+        request=urllib.request.Request(ORIGIN+'/lab/data/forecast/ecmwf_ifs.json',headers={'User-Agent':AGENT,'Origin':'https://rachane16.github.io'})
+        urllib.request.urlopen(request, timeout=30, context=ssl_context())
         raise SystemExit('Anonymous LAB access unexpectedly succeeded')
     except urllib.error.HTTPError as error:
         if error.code != 401:
             raise
         report['anonymous_lab_status']=401
-    with urllib.request.urlopen(ORIGIN+'/public/data/manifest.json', timeout=30, context=ssl_context()) as response:
+    request=urllib.request.Request(ORIGIN+'/public/data/manifest.json',headers={'User-Agent':AGENT,'Origin':'https://rachane16.github.io'})
+    with urllib.request.urlopen(request, timeout=30, context=ssl_context()) as response:
         public=json.load(response)
         report['public_manifest_status']=response.status
         report['public_available_models']=len(public.get('models',[]))
