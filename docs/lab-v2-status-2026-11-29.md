@@ -1,5 +1,9 @@
 # RMWeather LAB V2 — verified small-sample results and zero-cost stop
 
+Next-stage proposal: [Operational resource budget and phased Manual Cloud Test](lab-v2-manual-cloud-readiness.md).
+Planning only; no execution flags, active quotas, workflows or gateway source changed.
+Cloud remains blocked pending owner billing evidence and explicit phase approval.
+
 Current offline checkpoint: [chunk/retention and protected-request efficiency](lab-v2-offline-efficiency.md)
 with **199 passing tests**. No cloud execution, deployment, new forecast download
 or Public/LAB V1 source changes. Earlier numeric test checkpoints below are historical.
