@@ -1,8 +1,8 @@
 {
   "schema_version": 2, "scope": "lab",
-  "downloads_enabled": false, "cloud_transfers_enabled": false,
-  "scheduled_updates_enabled": false, "gateway_schema_verified": false,
-  "budget_priority_guard_verified": false, "account_free_tier_verified": false,
+  "downloads_enabled": true, "cloud_transfers_enabled": true,
+  "scheduled_updates_enabled": false, "gateway_schema_verified": true,
+  "budget_priority_guard_verified": true, "account_free_tier_verified": true,
   "bounds": {"west": 97.5, "east": 103.0, "south": 5.5, "north": 10.5},
   "grid_columns": 22, "grid_rows": 20, "target_grid_spacing": 0.27,
   "forecast_hours": 72, "cache_hours": 12, "freshness_hours": 18,

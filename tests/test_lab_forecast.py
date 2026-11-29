@@ -51,10 +51,11 @@ class LabForecastTests(unittest.TestCase):
         self.assertEqual(q['cell_selection'],['nearest']);self.assertEqual(q['start_hour'],['1970-01-01T01:00']);self.assertEqual(q['end_hour'],['1970-01-04T00:00'])
 
     def test_network_and_upload_remain_disabled_even_with_force(self):
-        with patch('scripts.sync_lab_forecast.usage',side_effect=AssertionError('network')):
+        switches={k:False for k in ('downloads_enabled','cloud_transfers_enabled','gateway_schema_verified','budget_priority_guard_verified','account_free_tier_verified')}
+        with patch.dict(CONFIG,switches), patch('scripts.sync_lab_forecast.usage',side_effect=AssertionError('network')):
             with self.assertRaises(BudgetDeferred):fetch_model()
             with self.assertRaises(BudgetDeferred):sync(force=True)
-        with self.assertRaises(ValueError):transfer()
+            with self.assertRaises(ValueError):transfer()
 
     def test_complete_run_budget_protects_public_future_month_and_skips_31_day_overrun(self):
         s={'day':'2026-11-01','month_calls':0,'prior_days_reserved':0,'public':0,'lab':0}
