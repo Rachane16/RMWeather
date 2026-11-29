@@ -17,6 +17,13 @@ test('LAB login, reads and logout use scoped bearer requests without storage or 
  await access.logout();assert.equal(access.current(),null);assert.ok(calls.at(-1).url.endsWith('/lab/auth/logout'));assert.equal(calls.at(-1).options.headers.Authorization,'Bearer '+token);
  await assert.rejects(access.json('manifest.json'),e=>e.status===401);
 });
+
+test('pinned LAB data validates the exact response SHA-256 before parsing',async()=>{
+ const raw='{"scope":"lab","zero":0}',sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),b=>b.toString(16).padStart(2,'0')).join('');
+ const f=fixture(async url=>url.endsWith('/login')?{ok:true,json:async()=>({token,scope:'lab',username:'lab-test',expires:stamp+1800000})}:new Response(raw));
+ await f.access.login('lab-test','test-only-password');assert.deepEqual(await f.access.json('forecast/ecmwf_ifs.json',undefined,sha),{scope:'lab',zero:0});
+ await assert.rejects(f.access.json('forecast/ecmwf_ifs.json',undefined,'0'.repeat(64)),/SHA-256/);
+});
 test('local expiry and server rejection clear the private session immediately',async()=>{
  const f=fixture();await f.access.login('lab-test','test-only-password');f.advance(1800001);assert.equal(f.access.current(),null);
  let rejected=false;

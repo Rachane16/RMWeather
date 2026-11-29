@@ -1,17 +1,15 @@
 {
-  "schema_version": 1,
-  "scope": "lab",
-  "bounds": {"west": 96, "east": 105, "south": 4.5, "north": 12},
-  "grid_spacing": 0.75,
-  "forecast_hours": 168,
-  "cache_hours": 24,
-  "batch_size": 20,
-  "models": {
-    "ecmwf_ifs": {"name": "ECMWF IFS HRES", "native_resolution_km": 9, "native_timestep": "1h to +90h, 3h to +144h, then 6h; API interpolates hourly", "probability": true},
-    "gfs_global": {"name": "NOAA GFS", "native_resolution_km": 13, "native_timestep": "1h to +120h, then 3h; API interpolates hourly"},
-    "icon_global": {"name": "DWD ICON", "native_resolution_km": 11, "native_timestep": "1h to +78h, then 3h; API interpolates hourly"},
-    "google_weathernext3_ensemble_mean": {"name": "Google WeatherNext 3 · Ensemble mean", "native_resolution_km": 11, "native_timestep": "1h; ensemble mean, not individual members", "ensemble_mean": true}
-  },
-  "sources_checked_at": "2026-11-29",
+  "schema_version": 2, "scope": "lab",
+  "downloads_enabled": false, "cloud_transfers_enabled": false,
+  "scheduled_updates_enabled": false, "gateway_schema_verified": false,
+  "budget_priority_guard_verified": false, "account_free_tier_verified": false,
+  "bounds": {"west": 97.5, "east": 103.0, "south": 5.5, "north": 10.5},
+  "grid_columns": 22, "grid_rows": 20, "target_grid_spacing": 0.27,
+  "forecast_hours": 72, "cache_hours": 12, "freshness_hours": 18,
+  "updates_per_day": 2, "batch_size": 20,
+  "models": {"ecmwf_ifs": {"name": "ECMWF IFS HRES", "native_resolution_km": 9, "probability": true}},
+  "source_endpoint": "https://api.open-meteo.com/v1/forecast",
+  "hourly_variables": ["precipitation", "precipitation_probability"],
+  "cell_selection": "nearest", "elevation": "nan", "sources_checked_at": "2026-11-29",
   "usage": {"daily_limit": 8500, "monthly_limit": 255000, "lab_daily_limit": 916, "public_reserved_daily": 7584}
 }

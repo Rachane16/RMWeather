@@ -15,7 +15,7 @@ try:
 except ImportError:
     from sync_lab_forecast import OUT, validate as validate_model
 
-PATTERN = re.compile(r'(?:manifest|health|settings|forecast/(?:ecmwf_ifs|gfs_global|icon_global|google_weathernext3_ensemble_mean))\.json')
+PATTERN = re.compile(r'(?:manifest|health|settings|forecast/ecmwf_ifs)\.json')
 LIMIT = 8*1024*1024
 
 
@@ -36,6 +36,8 @@ def validate(files):
     manifest = json.loads(decoded['manifest.json'])
     if manifest.get('scope') != 'lab' or manifest.get('schema_version') != 1:
         raise ValueError('Invalid LAB manifest')
+    if len(manifest.get('datasets', [])) != 1 or manifest['datasets'][0].get('id') != 'ecmwf_ifs' or manifest['datasets'][0].get('file') != 'forecast/ecmwf_ifs.json':
+        raise ValueError('A complete single ECMWF generation is required')
     for dataset in manifest['datasets']:
         raw = decoded.get(dataset['file'])
         if raw is None or hashlib.sha256(raw).hexdigest() != dataset['sha256']:
@@ -44,6 +46,12 @@ def validate(files):
 
 
 def transfer(folder=OUT, restore=False, config=None):
+    try:
+        from .sync_lab_forecast import CONFIG
+    except ImportError:
+        from sync_lab_forecast import CONFIG
+    if not CONFIG['cloud_transfers_enabled']:
+        raise ValueError('LAB cloud transfers disabled pending owner approval')
     config = config or os.environ
     origin = config.get('DEVELOPMENT_ACCESS_URL', 'https://rmweather-development-access.rachane-16.chatgpt.site').rstrip('/')
     token = config.get('LAB_UPLOAD_TOKEN')

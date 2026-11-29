@@ -6,8 +6,6 @@ on:
         description: 'Request a fresh generation (still subject to durable budget)'
         type: boolean
         default: false
-  schedule:
-    - cron: '31 20 * * *'
 permissions:
   contents: read
 concurrency:
@@ -15,6 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   lab:
+    if: github.event_name == 'workflow_dispatch' && vars.LAB_SIMPLIFIED_DOWNLOADS_ENABLED == 'true' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

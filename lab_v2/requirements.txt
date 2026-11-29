@@ -1,4 +1,0 @@
-# LAB V2 only. Do not add to the Public pipeline or Android build.
-eccodes>=2.43,<3
-certifi>=2026.11.20
-truststore>=0.10,<1
