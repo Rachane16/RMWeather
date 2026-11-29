@@ -1,5 +1,11 @@
 # RMWeather LAB — Simplified ECMWF Forecast: Local/Offline checkpoint
 
+**Historical checkpoint:** this document records the earlier offline stage.
+Deployment was subsequently authorized and completed using the existing service.
+For current online data, enabled flags, workflow status and rollback, see
+[Online LAB report](lab-online-status.md). Statements below about pending approval,
+disabled cloud transfers or uninspected remote schedules describe that earlier stage.
+
 29 พ.ย. 2026 (Asia/Bangkok). ข้อกำหนด Simplified LAB แทนแผน V2/GRIB2/Zarr/Operational Budget เดิม
 ทำเฉพาะ Local/Offline ไม่มี push, merge, force push/reset, cloud mutation, source forecast download,
 new hosting/bucket/Worker/DB, billing/subscription/credit purchase, deployment หรือ scheduled update ใหม่

@@ -4,6 +4,7 @@ import calendar
 import datetime as dt
 import hashlib
 import json
+import os
 from pathlib import Path
 import time
 import urllib.parse
@@ -103,15 +104,18 @@ def fetch_model(model='ecmwf_ifs',config=CONFIG,credentials=None,fetch=read_url,
     for offset in range(0,440,config['batch_size']):
         batch=positions[offset:offset+config['batch_size']];result=fetch(query_url(batch,start,config))
         if not isinstance(result,list) or len(result)!=len(batch):raise ValueError('Incomplete batch')
-        rows.extend(result);sleeper(3)
+        rows.extend(result);sleeper(config.get('batch_pause_seconds',15))
     return hourly_dataset(rows,model,int(time.time()),config,window_start=start)
 
 def sync(folder=OUT,force=False,credentials=None):
     if not CONFIG['downloads_enabled']:raise BudgetDeferred('LAB source downloads disabled')
+    if os.environ.get('LAB_SCHEDULED_RUN')=='true' and not CONFIG['scheduled_updates_enabled']:raise BudgetDeferred('LAB schedule disabled')
     path=folder/'forecast/ecmwf_ifs.json';old=None
     try:old=validate(json.loads(path.read_text()))
     except (OSError,ValueError,KeyError):pass
-    if old and not force and time.time()-old['collected_at']<43200:return [dict(id='ecmwf_ifs',status='cached')]
+    # One generation per UTC half-day. Completion-time jitter must not cause
+    # alternating scheduled runs to be skipped, or duplicate the same slot.
+    if old and not force and old['forecast_window_start']//43200==int(time.time())//43200:return [dict(id='ecmwf_ifs',status='cached')]
     try:d=fetch_model(credentials=credentials)
     except Exception:
         if old:return [dict(id='ecmwf_ifs',status='stale')]
@@ -125,7 +129,7 @@ def sync(folder=OUT,force=False,credentials=None):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--force',action='store_true');parser.add_argument('--plan',action='store_true');args=parser.parse_args()
-    if args.plan:print(json.dumps(dict(scope='lab',models=['ecmwf_ifs'],points=440,frames=72,weighted_per_run=440,downloads_enabled=False)))
+    if args.plan:print(json.dumps(dict(scope='lab',models=['ecmwf_ifs'],points=440,frames=72,weighted_per_run=440,downloads_enabled=CONFIG['downloads_enabled'],scheduled_updates_enabled=CONFIG['scheduled_updates_enabled'])))
     else:
         try:sync(force=args.force)
         except BudgetDeferred as e:print(str(e));raise SystemExit(2)

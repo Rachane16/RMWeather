@@ -1,5 +1,7 @@
 name: Update private RMWeather LAB forecasts
 on:
+  schedule:
+    - cron: '31 8,20 * * *'
   workflow_dispatch:
     inputs:
       operation:
@@ -44,11 +46,12 @@ jobs:
       - name: Audit protected forecast metadata without provider downloads
         run: python scripts/lab_audit.py
   lab:
-    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'update' && vars.LAB_SIMPLIFIED_DOWNLOADS_ENABLED == 'true' && github.event.repository.private == false
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'update')) && vars.LAB_SIMPLIFIED_DOWNLOADS_ENABLED == 'true' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       LAB_UPLOAD_TOKEN: ${{ secrets.LAB_UPLOAD_TOKEN }}
+      LAB_SCHEDULED_RUN: ${{ github.event_name == 'schedule' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

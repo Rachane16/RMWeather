@@ -2,9 +2,11 @@ import base64
 import copy
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
+import re
 import unittest
 from unittest.mock import patch
 import urllib.parse
@@ -65,6 +67,20 @@ class LabForecastTests(unittest.TestCase):
         s.update(day='2026-11-01',month_calls=0,lab=500)
         with self.assertRaises(BudgetDeferred):ensure_full_run_budget(s)
 
+    def test_half_day_slots_avoid_duplicate_downloads_and_completion_jitter(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(CONFIG,downloads_enabled=True):
+            root=Path(tmp);path=root/'forecast/ecmwf_ifs.json';path.parent.mkdir()
+            original=json.dumps(fixture(3600));path.write_text(original)
+            with patch('scripts.sync_lab_forecast.time.time',return_value=43100), patch('scripts.sync_lab_forecast.fetch_model',side_effect=BudgetDeferred('cap')) as fetched:
+                self.assertEqual(sync(root)[0]['status'],'cached');fetched.assert_not_called()
+            with patch('scripts.sync_lab_forecast.time.time',return_value=43500), patch('scripts.sync_lab_forecast.fetch_model',side_effect=BudgetDeferred('cap')) as fetched:
+                self.assertEqual(sync(root)[0]['status'],'stale');fetched.assert_called_once()
+                self.assertEqual(path.read_text(),original)
+
+    def test_schedule_kill_switch_stops_source_before_any_network(self):
+        with patch.dict(CONFIG,downloads_enabled=True,scheduled_updates_enabled=False), patch.dict(os.environ,LAB_SCHEDULED_RUN='true'), patch('scripts.sync_lab_forecast.fetch_model',side_effect=AssertionError('network')):
+            with self.assertRaises(BudgetDeferred):sync()
+
     def test_snapshot_integrity_and_encoded_size_fit_existing_limit(self):
         payload=files(fixture(0));self.assertEqual(len(snapshot(payload)),4)
         self.assertLess(len(json.dumps({'files':payload}).encode()),8*1024*1024)
@@ -95,7 +111,11 @@ class LabForecastTests(unittest.TestCase):
         for name,blob in baseline['protected_files'].items():
             if name not in allowed:self.assertEqual(subprocess.check_output(['git','hash-object','--path='+name,name],text=True).strip(),blob,name)
         workflow=Path('.github/workflows/lab-forecast.yml').read_text()
-        self.assertNotIn('cron:',workflow);self.assertIn('LAB_SIMPLIFIED_DOWNLOADS_ENABLED',workflow)
+        if CONFIG['scheduled_updates_enabled']:
+            self.assertEqual(re.findall(r"cron: '([^']+)'",workflow),['31 8,20 * * *'])
+            self.assertIn('LAB_SCHEDULED_RUN',workflow)
+        else:self.assertNotIn('cron:',workflow)
+        self.assertIn('LAB_SIMPLIFIED_DOWNLOADS_ENABLED',workflow)
         self.assertFalse(Path('lab_v2/poc.py').exists())
 
 if __name__=='__main__':unittest.main()
