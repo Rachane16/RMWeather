@@ -1,0 +1,134 @@
+{
+  "scope": "lab-v2-m0-readiness",
+  "phase": "M0-local-review-complete",
+  "cloud_execution_enabled": false,
+  "network_requests": 0,
+  "new_forecast_download_bytes": 0,
+  "framework_approved": true,
+  "framework_runtime_activated": false,
+  "poc_runs_per_day": 2,
+  "operational_target_runs_per_day": 4,
+  "existing_server_poc_read_cap_per_day": 120,
+  "existing_server_minute_cap_is_global": true,
+  "performance_method": "Offline geometry/byte-bounded request traces, not device FPS or a cloud integration test",
+  "assumptions": [
+    "One uninterrupted pass over explicit 40/120 frame endpoints; no inferred real data",
+    "Chunk-demand events use an unimplemented future chunk adapter, not the current single-frame PoC",
+    "Rain and U/V share chunks; animated wind reuses the fetched field with no requests per animation frame",
+    "1.01 compression expansion, 4096 bytes/chunk metadata, 64KiB response framing reserve",
+    "No network latency, retries, cache eviction, panning or packet loss; real demand can be worse",
+    "Minute peak uses a rolling window, more conservative than current fixed-minute gateway counter"
+  ],
+  "scenarios": {
+    "ecmwf_ifs_naive_1s_full": {
+      "model": "ecmwf_ifs",
+      "seconds_per_frame": 1,
+      "spatial_tiles": 4,
+      "frames": 40,
+      "requests_per_temporal_group": 4,
+      "bounded_batch_proposed_not_implemented": false,
+      "protected_requests": 81,
+      "peak_rolling_minute": 81,
+      "exceeds_10_per_minute": true
+    },
+    "ecmwf_ifs_bounded_batch_1s_full": {
+      "model": "ecmwf_ifs",
+      "seconds_per_frame": 1,
+      "spatial_tiles": 4,
+      "frames": 40,
+      "requests_per_temporal_group": 2,
+      "bounded_batch_proposed_not_implemented": true,
+      "protected_requests": 41,
+      "peak_rolling_minute": 41,
+      "exceeds_10_per_minute": true
+    },
+    "ecmwf_ifs_buffered_8s_full": {
+      "model": "ecmwf_ifs",
+      "seconds_per_frame": 8,
+      "spatial_tiles": 4,
+      "frames": 40,
+      "requests_per_temporal_group": 2,
+      "bounded_batch_proposed_not_implemented": true,
+      "protected_requests": 46,
+      "peak_rolling_minute": 9,
+      "exceeds_10_per_minute": false
+    },
+    "ecmwf_ifs_buffered_8s_one_tile": {
+      "model": "ecmwf_ifs",
+      "seconds_per_frame": 8,
+      "spatial_tiles": 1,
+      "frames": 40,
+      "requests_per_temporal_group": 1,
+      "bounded_batch_proposed_not_implemented": true,
+      "protected_requests": 26,
+      "peak_rolling_minute": 5,
+      "exceeds_10_per_minute": false
+    },
+    "gfs_global_naive_1s_full": {
+      "model": "gfs_global",
+      "seconds_per_frame": 1,
+      "spatial_tiles": 1,
+      "frames": 120,
+      "requests_per_temporal_group": 1,
+      "bounded_batch_proposed_not_implemented": false,
+      "protected_requests": 32,
+      "peak_rolling_minute": 16,
+      "exceeds_10_per_minute": true
+    },
+    "gfs_global_bounded_batch_1s_full": {
+      "model": "gfs_global",
+      "seconds_per_frame": 1,
+      "spatial_tiles": 1,
+      "frames": 120,
+      "requests_per_temporal_group": 1,
+      "bounded_batch_proposed_not_implemented": true,
+      "protected_requests": 32,
+      "peak_rolling_minute": 16,
+      "exceeds_10_per_minute": true
+    },
+    "gfs_global_buffered_8s_full": {
+      "model": "gfs_global",
+      "seconds_per_frame": 8,
+      "spatial_tiles": 1,
+      "frames": 120,
+      "requests_per_temporal_group": 1,
+      "bounded_batch_proposed_not_implemented": true,
+      "protected_requests": 46,
+      "peak_rolling_minute": 3,
+      "exceeds_10_per_minute": false
+    },
+    "gfs_global_buffered_8s_one_tile": {
+      "model": "gfs_global",
+      "seconds_per_frame": 8,
+      "spatial_tiles": 1,
+      "frames": 120,
+      "requests_per_temporal_group": 1,
+      "bounded_batch_proposed_not_implemented": true,
+      "protected_requests": 46,
+      "peak_rolling_minute": 3,
+      "exceeds_10_per_minute": false
+    },
+    "two_simultaneous_full_ecmwf_8s": {
+      "peak_rolling_minute": 18,
+      "exceeds_10_per_minute": true
+    },
+    "12_model_switches_in_first_minute": {
+      "peak_rolling_minute": 13,
+      "exceeds_10_per_minute": true
+    }
+  },
+  "m1_admission": "BLOCKED_NOT_AUTHORIZED_AND_NO_ACCOUNT_BILLING_EVIDENCE",
+  "blockers": [
+    "Account-wide R2/Workers/GitHub billing and existing private bindings not verified",
+    "No authorization for M1, cloud execution, downloads, resources or schedules",
+    "Operational quota enforcement/chunk adapter/fenced cleanup not connected to R2",
+    "Global 10/min can bottleneck rapid scrubbing, repeated switching and concurrent sessions",
+    "Mobile device memory/FPS, Worker CPU and runner runtime remain unmeasured"
+  ],
+  "required_before_operational": [
+    "Global-budget-aware admission; reserve heartbeat/control capacity",
+    "Bounded request queue/coalescing and byte-bounded chunk batching",
+    "Memory-bounded prefetch/LRU, buffered playback and honest buffering state",
+    "429 Retry-After handling without auth bypass or automatic quota enlargement"
+  ]
+}

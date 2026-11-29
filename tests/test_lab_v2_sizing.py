@@ -16,7 +16,9 @@ class SizingTests(unittest.TestCase):
         self.assertEqual(p['budget']['runs_per_day_total'],4)
         self.assertNotEqual(p['budget']['namespace'],'local-budget')
         for k in ('enabled','cloud_execution_enabled','scheduled_updates_enabled','public_integration_enabled','weathernext3_enabled'):self.assertFalse(p[k])
-        self.assertFalse(p['budget']['resource_limits_approved'])
+        self.assertTrue(p['budget']['resource_framework_approved'])
+        self.assertFalse(p['budget']['resource_limits_activated'])
+        self.assertFalse(p['budget']['cloud_execution_authorized'])
 
     def test_native_inclusive_geometry_uses_40_and_120_interval_endpoints(self):
         p=load_plan();e=geometry(p,'ecmwf_ifs');g=geometry(p,'gfs_global')
@@ -36,7 +38,7 @@ class SizingTests(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text()),d)
 
     def test_planning_cannot_enable_execution_or_change_final_cadence(self):
-        for mutate in (lambda p:p.update(enabled=True),lambda p:p.update(forecast_hours=168),lambda p:p['models']['gfs_global'].update(step_hours=3)):
+        for mutate in (lambda p:p.update(enabled=True),lambda p:p.update(forecast_hours=168),lambda p:p['models']['gfs_global'].update(step_hours=3),lambda p:p['budget'].update(resource_limits_activated=True),lambda p:p['budget'].update(cloud_execution_authorized=True),lambda p:p['budget'].update(account_wide_headroom_verified=True)):
             p=copy.deepcopy(load_plan());mutate(p)
             with tempfile.TemporaryDirectory() as tmp:
                 path=Path(tmp)/'p.json';path.write_text(json.dumps(p))

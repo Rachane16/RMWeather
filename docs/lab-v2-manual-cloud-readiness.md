@@ -1,5 +1,9 @@
 # RMWeather LAB V2 — Operational Budget และ Manual Cloud Test Proposal
 
+สถานะใหม่: เจ้าของอนุมัติ resource framework และแผนในหลักการแล้ว โดยให้เริ่ม M0 เท่านั้น
+ดู [M0 readiness review](lab-v2-m0-readiness.md) สำหรับผลตรวจ 10/min และ gate ล่าสุด
+เอกสารนี้คงรายละเอียดข้อเสนอเดิมไว้; ไม่มีสิทธิ์ Cloud/M1 หรือ schedule เกิดจากการอนุมัติกรอบ
+
 29 พ.ย. 2026, Asia/Bangkok. ต่อยอดจาก main LAB commit `432b064` และ
 undeployed V2 gateway commit `3b6b7b5`; Offline architecture ผ่านเบื้องต้น 199 tests
 เอกสารและ `lab_v2/resource-budget-proposal.json` เป็น **ข้อเสนอเท่านั้น**

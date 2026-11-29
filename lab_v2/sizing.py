@@ -21,8 +21,11 @@ def load_plan(path=PLAN):
         raise ValueError('Final Configuration mismatch')
     if any(p[k] for k in ('enabled','cloud_execution_enabled','scheduled_updates_enabled','public_integration_enabled','weathernext3_enabled')):
         raise ValueError('Operational execution remains disabled')
-    if p['budget']['runs_per_day_total']!=4 or p['budget']['namespace']!='lab-v2-operational' or p['budget']['resource_limits_approved'] or p['budget']['additional_cost_limit_thb']!=0 or p['budget']['open_meteo_calls']!=0:
-        raise ValueError('Operational budget requires a separate approval')
+    b=p['budget']
+    if b['runs_per_day_total']!=4 or b['namespace']!='lab-v2-operational' or b.get('resource_framework_approved') is not True or any(b.get(k) is not False for k in ('resource_limits_activated','cloud_execution_authorized','account_wide_headroom_verified')) or b['additional_cost_limit_thb']!=0 or b['open_meteo_calls']!=0:
+        raise ValueError('Framework approval does not authorize execution')
+    if b.get('framework_file')!='lab_v2/resource-budget-proposal.json' or b.get('download_bytes_per_run')!={'ecmwf_ifs':1073741824,'gfs_global':268435456} or b.get('storage_bytes')!=536870912:
+        raise ValueError('Approved resource framework mismatch')
     for model,resolution,step in [('ecmwf_ifs',.1,3),('gfs_global',.25,1)]:
         m=p['models'][model]
         if m!={'grid_degrees':resolution,'step_hours':step,'runs_per_day':2,'forecast_frames':120//step}:

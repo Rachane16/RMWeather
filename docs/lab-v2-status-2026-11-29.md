@@ -1,5 +1,10 @@
 # RMWeather LAB V2 — verified small-sample results and zero-cost stop
 
+Current checkpoint: [M0 local readiness and 10/minute playback review](lab-v2-m0-readiness.md).
+Owner approved the Operational framework and 20% account reserve, not execution.
+M0 local checks complete; Billing/private bindings and M1 authorization still missing.
+Latest regression checkpoint: **203 tests passed**. No cloud execution or Public changes.
+
 Next-stage proposal: [Operational resource budget and phased Manual Cloud Test](lab-v2-manual-cloud-readiness.md).
 Planning only; no execution flags, active quotas, workflows or gateway source changed.
 Cloud remains blocked pending owner billing evidence and explicit phase approval.

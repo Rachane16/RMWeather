@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
-  "scope": "lab-v2-budget-proposal-only",
-  "status": "pending-owner-approval-and-account-wide-headroom",
+  "scope": "lab-v2-approved-resource-framework",
+  "status": "framework-approved-execution-not-authorized",
+  "approval": {"operational_framework_approved": true, "manual_test_plan_approved_in_principle": true, "authorized_phase": "M0-offline-readiness-only", "cloud_execution_authorized": false, "account_wide_headroom_verified": false, "safety_reserve_percent": 20},
   "consumed_by_runtime": false,
   "cloud_execution_enabled": false,
   "scheduled_updates_enabled": false,
