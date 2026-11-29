@@ -45,7 +45,7 @@ def validate(files):
     return decoded
 
 
-def transfer(folder=OUT, restore=False, config=None):
+def transfer(folder=OUT, restore=False, config=None, allow_legacy_migration=False):
     try:
         from .sync_lab_forecast import CONFIG
     except ImportError:
@@ -88,6 +88,19 @@ def transfer(folder=OUT, restore=False, config=None):
         raise ValueError('LAB response too large')
     payload = json.loads(raw)
     if restore:
+        if allow_legacy_migration:
+            # First schema-3 intake only. Leave the remote last-known-good data
+            # and pointer intact; never restore schema-2 arrays as schema 3.
+            try:
+                old = json.loads(base64.b64decode(payload['files']['forecast/ecmwf_ifs.json']['data'], validate=True))
+            except (KeyError, ValueError, TypeError):
+                old = None
+            if (isinstance(old, dict) and old.get('scope') == 'lab'
+                    and old.get('schema_version') == 2 and old.get('model_id') == 'ecmwf_ifs'
+                    and old.get('grid', {}).get('nx') == 13 and old['grid'].get('ny') == 11
+                    and old['grid'].get('step') == .75):
+                print('Legacy LAB retained remotely; first complete schema-3 generation required')
+                return False
         decoded = validate(payload['files'])
         for name, value in decoded.items():
             target = folder/name; target.parent.mkdir(parents=True, exist_ok=True)
@@ -103,5 +116,6 @@ def transfer(folder=OUT, restore=False, config=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(); parser.add_argument('--restore', action='store_true')
     parser.add_argument('--folder', type=Path, default=OUT); parser.add_argument('--stdin-config', action='store_true')
+    parser.add_argument('--allow-legacy-migration', action='store_true', help='Skip restoring known schema-2 data without changing its remote snapshot')
     args = parser.parse_args(); config = json.loads(sys.stdin.readline()) if args.stdin_config else None
-    transfer(args.folder, args.restore, config)
+    transfer(args.folder, args.restore, config, args.allow_legacy_migration)

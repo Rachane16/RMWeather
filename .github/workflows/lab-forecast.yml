@@ -2,6 +2,11 @@ name: Update private RMWeather LAB forecasts
 on:
   workflow_dispatch:
     inputs:
+      operation:
+        description: 'Read readiness only, or update after deployment/cost gates pass'
+        type: choice
+        options: [readiness, update]
+        default: readiness
       refresh:
         description: 'Request a fresh generation (still subject to durable budget)'
         type: boolean
@@ -12,8 +17,32 @@ concurrency:
   group: rmweather-lab-forecast
   cancel-in-progress: false
 jobs:
+  readiness:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'readiness' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LAB_UPLOAD_TOKEN: ${{ secrets.LAB_UPLOAD_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check certifi
+      - name: Read shared reservation ledger without reserving calls or downloading forecasts
+        run: |
+          python - <<'PY'
+          import json
+          from scripts.api_budget import usage
+          from scripts.sync_lab_forecast import ensure_full_run_budget
+          ledger = usage()
+          if ledger is None:
+              raise SystemExit('Separate LAB updater credential is missing')
+          print(json.dumps(ledger, sort_keys=True))
+          print('Public future capacity reserved:', ensure_full_run_budget(ledger))
+          PY
   lab:
-    if: github.event_name == 'workflow_dispatch' && vars.LAB_SIMPLIFIED_DOWNLOADS_ENABLED == 'true' && github.event.repository.private == false
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'update' && vars.LAB_SIMPLIFIED_DOWNLOADS_ENABLED == 'true' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -27,7 +56,7 @@ jobs:
       - name: Validate calculations and private storage rules
         run: python -m unittest tests.test_lab_forecast tests.test_private_package
       - name: Restore private last-known-good generation
-        run: python scripts/lab_storage.py --restore
+        run: python scripts/lab_storage.py --restore --allow-legacy-migration
       - name: Update only when cache and durable budget allow
         env:
           FORCE_REFRESH: ${{ inputs.refresh }}

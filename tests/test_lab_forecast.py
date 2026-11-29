@@ -1,5 +1,6 @@
 import base64
 import copy
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -70,6 +71,22 @@ class LabForecastTests(unittest.TestCase):
         with self.assertRaises(ValueError):snapshot(payload)
         payload=files(fixture(0));payload['forecast/gfs_global.json']=payload['forecast/ecmwf_ifs.json']
         with self.assertRaises(ValueError):snapshot(payload)
+
+    def test_first_schema3_restore_can_skip_legacy_without_replacing_local_or_remote_data(self):
+        old={'scope':'lab','schema_version':2,'model_id':'ecmwf_ifs','grid':{'nx':13,'ny':11,'step':.75}}
+        payload={'files':{'forecast/ecmwf_ifs.json':{'data':base64.b64encode(json.dumps(old).encode()).decode()}}}
+        raw=json.dumps(payload).encode()
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(CONFIG,cloud_transfers_enabled=True):
+            root=Path(tmp);sentinel=root/'keep.txt';sentinel.write_text('unchanged')
+            with patch('scripts.lab_storage.urllib.request.urlopen',return_value=io.BytesIO(raw)) as opened:
+                self.assertFalse(transfer(root,restore=True,config={'LAB_UPLOAD_TOKEN':'test-only'},allow_legacy_migration=True))
+                self.assertIsNone(opened.call_args.args[0].data)
+                self.assertEqual(list(root.iterdir()),[sentinel]);self.assertEqual(sentinel.read_text(),'unchanged')
+            with patch('scripts.lab_storage.urllib.request.urlopen',return_value=io.BytesIO(raw)):
+                with self.assertRaises(ValueError):transfer(root,restore=True,config={'LAB_UPLOAD_TOKEN':'test-only'})
+            payload['files']['forecast/ecmwf_ifs.json']['data']=base64.b64encode(json.dumps({'schema_version':3,'invalid':True}).encode()).decode()
+            with patch('scripts.lab_storage.urllib.request.urlopen',return_value=io.BytesIO(json.dumps(payload).encode())):
+                with self.assertRaises(ValueError):transfer(root,restore=True,config={'LAB_UPLOAD_TOKEN':'test-only'},allow_legacy_migration=True)
 
     def test_public_baseline_except_explicit_lab_files_is_identical(self):
         baseline=json.loads(Path('tests/public-baseline.json').read_text(encoding='utf-8-sig'))
