@@ -9,6 +9,13 @@
   "bounds": {"west": 82, "east": 124, "south": -6, "north": 30},
   "forecast_hours": 120,
   "include_initial_time_frame": false,
+  "retention_policy": {
+    "runs_per_model": 2,
+    "promotion_requires_full_validation_and_readback": true,
+    "delete_evicted_only_after_atomic_promotion": true,
+    "archive_global_raw_grib": false,
+    "implementation": "offline simulator only; cloud disabled"
+  },
   "models": {
     "ecmwf_ifs": {"grid_degrees": 0.1, "step_hours": 3, "runs_per_day": 2, "forecast_frames": 40},
     "gfs_global": {"grid_degrees": 0.25, "step_hours": 1, "runs_per_day": 2, "forecast_frames": 120}

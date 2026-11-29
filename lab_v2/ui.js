@@ -5,16 +5,22 @@ function installV2Lab({session,host,getParentMap,request,finalConfig}){
  if(finalConfig?.forecast_hours!==120||finalConfig.enabled!==false||finalConfig.budget?.runs_per_day_total!==4)throw Error('Disabled 120-hour Operational plan required');
  const entry=document.createElement('button');entry.type='button';entry.textContent='Forecast V2 · PoC';
  host.querySelector('.lab-top-actions').prepend(entry);
- let root=null,view=null,popup=null,revision=0,models=new Map(),selected='gfs_global',kind='rain',wind=true,poll=null,inertSiblings=[],parentWindHidden=false;
+ let root=null,view=null,popup=null,revision=0,models=new Map(),manifest=null,selected='ecmwf_ifs',kind='rain',wind=true,inertSiblings=[],parentWindHidden=false;
  const dates=t=>new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(t*1000));
  const name=id=>id==='ecmwf_ifs'?'ECMWF IFS · GRIB2 0.1°':'NOAA GFS · GRIB2 0.25°';
  const api=createV2Access({request,onClear:()=>close('V2 ถูกปิด เซสชันหมดอายุ หรือบริการไม่พร้อม')});
+ const heartbeat=createV2Heartbeat({validate:()=>api.capabilities(),clear:()=>api.clear()});
  function close(message){
-  ++revision;clearInterval(poll);poll=null;popup?.remove();popup=null;view?.setExperimentalWind(null);view?.wind?.destroy();view?.gl.remove();view=null;models.clear();root?.remove();root=null;
+  const hadRoot=Boolean(root);++revision;heartbeat.stop();popup?.remove();popup=null;view?.setExperimentalWind(null);view?.wind?.destroy();view?.gl.remove();view=null;models.clear();manifest=null;root?.remove();root=null;
   inertSiblings.forEach(([n,previous])=>n.inert=previous);inertSiblings=[];
-  const parent=getParentMap();if(parent?.wind)parent.wind.canvas.hidden=parentWindHidden;
+  const parent=getParentMap();if(hadRoot&&parent?.wind)parent.wind.canvas.hidden=parentWindHidden;
   if(!host.hidden)entry.focus();
   if(message&&session.current()){const status=host.querySelector('#lab-map-status');if(status)status.textContent=message;}
+ }
+ function checkSelection(bundle){
+  const m=bundle.manifest;
+  if(!Array.isArray(m.datasets)||!m.datasets.length||m.datasets.length>2||new Set(m.datasets.map(x=>x.id)).size!==m.datasets.length||m.datasets.some(x=>!['ecmwf_ifs','gfs_global'].includes(x.id))||!m.datasets.some(x=>x.id===bundle.dataset.model_id))throw Error('Invalid V2 model inventory');
+  validateV2(bundle.dataset);return bundle;
  }
  function sample(values,g,lng,lat){
   const x=(lng-g.west)/g.step,y=(g.north-lat)/g.step;if(x<0||y<0||x>g.nx-1||y>g.ny-1)return null;
@@ -58,10 +64,9 @@ function installV2Lab({session,host,getParentMap,request,finalConfig}){
   if(root){api.clear();return;}
   const version=++revision;
   try{
-   await api.capabilities();const manifest=await api.manifest();
-   if(manifest.scope!=='lab-v2'||!Array.isArray(manifest.datasets)||manifest.datasets.length>2)throw Error('Invalid V2 manifest');
-   const loaded=new Map();for(const item of manifest.datasets){const d=await api.json(item.id,manifest.snapshot);validateV2(d);if(d.model_id!==item.id)throw Error('V2 model mismatch');loaded.set(item.id,d);}
-   if(version!==revision||!session.current())return;if(!loaded.size)throw Error('ยังไม่มีข้อมูล GRIB2 ทดลอง');models=loaded;selected=models.has('ecmwf_ifs')?'ecmwf_ifs':models.keys().next().value;
+   const bundle=checkSelection(await api.select('ecmwf_ifs'));
+   if(version!==revision||!session.current()||document.hidden)return;
+   manifest=bundle.manifest;models=new Map([['ecmwf_ifs',bundle.dataset]]);selected='ecmwf_ifs';kind='rain';
    root=document.createElement('section');root.id='lab-v2-workspace';root.setAttribute('aria-label','RMWeather LAB V2');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.tabIndex=-1;
    root.innerHTML='<div id="lab-v2-map"></div><header><strong>RMWeather LAB <em>V2</em></strong><button type="button" data-v2-exit>กลับ LAB</button></header><aside><h2>GRIB2 Forecast</h2><p>พื้นที่ทดลองส่วนตัว · แคชเดิมเท่านั้น</p><p data-v2-target class="v2-target"></p><small>Operational 4 รัน/วัน · แยกจาก PoC 2 รัน/วัน · ยังไม่เปิดใช้งาน</small><label>แบบจำลอง<select data-v2-model></select></label><label>ข้อมูลตัวอย่างจริง<select data-v2-layer><option value="rain">ฝนเฉลี่ย 3 ชั่วโมง</option><option value="accumulation">ฝนสะสม 3 ชั่วโมง</option><option disabled>โอกาสฝน · ยังไม่มี Ensemble</option></select></label><label class="v2-check"><input type="checkbox" checked data-v2-wind>ลมเคลื่อนไหว · 10 เมตร</label><p data-v2-meta></p><p data-v2-status role="status"></p><button type="button" data-v2-area>ดูพื้นที่ข้อมูลทดลอง</button><button type="button" data-v2-domain>ขอบเขต 82–124°E / 6°S–30°N</button><small>Cloud / Schedule / Public Integration: Disabled</small><small>แผนที่ไม่มีข้อมูลนอกกริด PoC; การไล่สีไม่เพิ่มความละเอียด</small></aside><footer><time data-v2-time></time><div class="v2-playback"><button disabled title="PoC มีเพียงเฟรมเดียว">▶</button><input type="range" min="0" max="0" value="0" disabled aria-label="เวลา GRIB2 PoC"><span>1 / 1 เฟรม</span></div><div class="v2-key"><span data-v2-unit></span><div data-v2-bar></div><div data-v2-ticks></div></div><small data-v2-credit></small></footer>';
    inertSiblings=[...host.children].map(n=>[n,n.inert]);inertSiblings.forEach(([n])=>n.inert=true);
@@ -69,19 +74,27 @@ function installV2Lab({session,host,getParentMap,request,finalConfig}){
    view=new WeatherMap('lab-v2-map',{isolated:true});const style=JSON.parse(JSON.stringify(parent.gl.getStyle()));style.layers=style.layers.filter(l=>!l.id.startsWith('rm-'));for(const id of Object.keys(style.sources))if(id.startsWith('rm-'))delete style.sources[id];delete style.terrain;view.gl.setStyle(style);
    const fit=()=>{const g=models.get(selected).grid;view.gl.fitBounds([[g.west,g.north-(g.ny-1)*g.step],[g.west+(g.nx-1)*g.step,g.north]],{padding:innerWidth<700?{top:110,bottom:170,left:25,right:25}:{top:90,bottom:160,left:330,right:80},duration:0});};
    view.gl.on('style.load',()=>{fit();render();});view.onMapClick=point;
-   for(const id of ['ecmwf_ifs','gfs_global']){const o=document.createElement('option');o.value=id;o.textContent=name(id)+(models.has(id)?'':' · ยังไม่พร้อม');o.disabled=!models.has(id);q('[data-v2-model]').append(o);}q('[data-v2-model]').value=selected;
-   q('[data-v2-model]').onchange=e=>{selected=e.target.value;popup?.remove();popup=null;fit();render();};q('[data-v2-layer]').onchange=e=>{kind=e.target.value;render();};q('[data-v2-wind]').onchange=e=>{wind=e.target.checked;render();};q('[data-v2-area]').onclick=fit;
+   for(const id of ['ecmwf_ifs','gfs_global']){const available=manifest.datasets.some(item=>item.id===id),o=document.createElement('option');o.value=id;o.textContent=name(id)+(available?'':' · ยังไม่พร้อม');o.disabled=!available;q('[data-v2-model]').append(o);}q('[data-v2-model]').value=selected;
+   q('[data-v2-model]').onchange=async e=>{
+    const model=e.target.value,current=revision;e.target.disabled=true;
+    try{
+     if(models.has(model))await api.capabilities();
+     else {const next=checkSelection(await api.select(model,manifest.snapshot));if(current!==revision||!session.current())return;models.set(model,next.dataset);}
+     if(current!==revision||!session.current())return;
+     selected=model;popup?.remove();popup=null;heartbeat.validated();fit();render();
+    }catch{api.clear();}finally{if(root&&current===revision)q('[data-v2-model]').disabled=false;}
+   };q('[data-v2-layer]').onchange=e=>{kind=e.target.value;render();};q('[data-v2-wind]').onchange=e=>{wind=e.target.checked;render();};q('[data-v2-area]').onclick=fit;
    q('[data-v2-domain]').onclick=()=>view.gl.fitBounds([[82,-6],[124,30]],{padding:35});q('[data-v2-exit]').onclick=()=>api.clear();
    root.addEventListener('keydown',event=>{
     if(event.key==='Escape'){event.stopPropagation();api.clear();return;}
     if(event.key==='Tab'){event.stopPropagation();const buttons=[...root.querySelectorAll('button,input,select')].filter(n=>!n.disabled&&n.getClientRects().length);if(event.shiftKey&&document.activeElement===buttons[0]){event.preventDefault();buttons.at(-1).focus();}else if(!event.shiftKey&&document.activeElement===buttons.at(-1)){event.preventDefault();buttons[0].focus();}}
    });
-   q('[data-v2-exit]').focus();poll=setInterval(()=>api.capabilities().catch(()=>{}),60000);render();
-  }catch(error){close(error.message);}
+   q('[data-v2-exit]').focus();heartbeat.validated();render();
+  }catch{api.clear();}
  }
  entry.onclick=open;
  session.onChange(identity=>{if(!identity)api.clear();});
- document.addEventListener('visibilitychange',()=>{if(view){if(document.hidden)view.setExperimentalWind(null);else api.capabilities().then(render).catch(()=>{});}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)api.clear();else heartbeat.visibilityChanged();});
  window.addEventListener('pagehide',()=>api.clear());
  return Object.freeze({open,close:()=>api.clear()});
 }

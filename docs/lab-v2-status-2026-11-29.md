@@ -1,5 +1,9 @@
 # RMWeather LAB V2 — verified small-sample results and zero-cost stop
 
+Current offline checkpoint: [chunk/retention and protected-request efficiency](lab-v2-offline-efficiency.md)
+with **199 passing tests**. No cloud execution, deployment, new forecast download
+or Public/LAB V1 source changes. Earlier numeric test checkpoints below are historical.
+
 Latest continuation: [120-hour configuration, cached Local Preview and resource/cost review](lab-v2-120h-resource-plan.md).
 The final LAB V2 target is now **120 hours / 5 days**, superseding the earlier
 168-hour target. Operational design is **4 runs/day**, separate from the
