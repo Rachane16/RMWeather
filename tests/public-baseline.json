@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "47edf007d6ee8284e7b469727a8710188946592c",
+    "index.html": "e615ec37a9ca84c2d25d85f269faa979befac0e5",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -214,5 +214,12 @@
     "tests/windy-location.test.js": "cdbe2b93ea0e20c3b0405512105dc4b8bf614d4f",
     "tests/workspace-ui.test.js": "8631d0bf70251d37a6899f931b3a3540673bd574"
   },
-  "remote_verified_date_bangkok": "2026-11-29"
+  "remote_verified_date_bangkok": "2026-11-29",
+  "approved_public_ui_changes": {
+    "index.html": {
+      "previous_blob": "47edf007d6ee8284e7b469727a8710188946592c",
+      "approved_blob": "e615ec37a9ca84c2d25d85f269faa979befac0e5",
+      "reason": "Owner requested Split Panel Map in the rain/wind gallery on 2026-11-30; only two head asset references added. Public application/pipelines/datasets remain protected."
+    }
+  }
 }
