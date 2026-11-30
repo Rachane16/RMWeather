@@ -32,21 +32,21 @@ if(typeof document!=='undefined')(()=>{
  group.append(card);
  const entry=byId('split-panel-open'),dialog=document.createElement('dialog');dialog.id='split-panel-dialog';dialog.className='split-panel-dialog';dialog.setAttribute('aria-labelledby','split-panel-title');
  dialog.innerHTML=`<header class="split-panel-toolbar"><div><p>RMWEATHER · COMPARE</p><h2 id="split-panel-title">Split Panel Map</h2></div><div class="split-panel-actions"><button id="split-panel-sync">เทียบตำแหน่งอีกครั้ง</button><button id="split-panel-layout" aria-label="สลับรูปแบบเปรียบเทียบ">แยกแผนที่</button><button id="split-panel-close" aria-label="ปิด Split Panel Map">×</button></div></header>
- <p id="split-panel-position" class="split-panel-position" role="status">ลากเส้นแบ่งเพื่อเทียบภาพ · Windy ปรับตำแหน่งหลังหยุดเลื่อนหรือซูม</p>
  <div class="split-panel-stage" aria-label="กรอบเปรียบเทียบเรดาร์แบบแถบเลื่อน">
   <section class="split-panel-windy-layer" aria-label="เรดาร์ฝน Windy"><iframe id="split-panel-windy-radar" title="Windy เรดาร์ฝนตรวจวัด" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></section>
   <div id="split-panel-map" aria-label="เลื่อนและซูมพื้นที่เปรียบเทียบ RainViewer และ Windy"></div>
-  <div class="split-panel-map-badges"><strong>RainViewer · เรดาร์ + ลม</strong><a id="split-panel-windy-link" href="https://www.windy.com/" target="_blank" rel="noopener">Windy · เรดาร์ ↗</a></div>
+  <div class="split-panel-map-badges"><strong id="split-panel-rain-label">RainViewer · เรดาร์ + ลม</strong><a id="split-panel-windy-link" href="https://www.windy.com/" target="_blank" rel="noopener">Windy · เรดาร์ ↗</a></div>
   <div class="split-panel-zoom"><button id="split-panel-reset" title="กลับตำแหน่งเริ่มต้น" aria-label="กลับตำแหน่งเริ่มต้น">⌂</button><button id="split-panel-zoom-in" aria-label="ขยายแผนที่เปรียบเทียบ">+</button><button id="split-panel-zoom-out" aria-label="ย่อแผนที่เปรียบเทียบ">−</button></div>
   <p id="split-panel-map-error" role="status" hidden></p><p id="split-panel-windy-status" role="status" hidden></p>
   <div id="split-panel-divider" class="split-panel-divider" role="slider" tabindex="0" aria-label="เลื่อนแบ่งภาพ RainViewer และ Windy" aria-orientation="horizontal" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50"><span>‹ ›</span></div>
  </div>
  <footer class="split-panel-footer">
+  <section id="split-panel-clock" class="split-panel-clock">
+   <button id="split-panel-clock-toggle" aria-expanded="false" aria-controls="split-panel-clock-details" aria-label="เปิดแถบเวลา RainViewer"><strong>RainViewer</strong><time id="split-panel-mini-time">กำลังโหลด</time></button>
+   <div id="split-panel-clock-details" hidden><header><strong>RainViewer · เรดาร์</strong><button id="split-panel-clock-min" aria-label="ย่อแถบเวลา RainViewer">−</button></header></div>
    <div class="split-panel-player"><button id="split-panel-prev" aria-label="เรดาร์เฟรมก่อนหน้า">‹</button><button id="split-panel-play" aria-label="เล่นเรดาร์ RainViewer">▶</button><button id="split-panel-next" aria-label="เรดาร์เฟรมถัดไป">›</button><input id="split-panel-slider" type="range" min="0" max="0" value="0" aria-label="เวลาเรดาร์ RainViewer"><time id="split-panel-time">กำลังโหลด</time></div>
+  </section>
    <div class="split-panel-legend"><span>RainViewer · สีเทียบเกณฑ์ TMD</span><div id="split-panel-gradient"></div><div class="split-panel-ticks"><span>ฝนอ่อน</span><span>ปานกลาง</span><span>ฝนหนัก</span><span>หนักมาก</span></div></div>
-   <p id="split-panel-radar-status" class="split-panel-source-time" role="status">ภาพตรวจวัดย้อนหลัง · เวลาไทย</p>
-   <p id="split-panel-wind-time" class="split-panel-source-time">กำลังอ่านลมพยากรณ์ NOAA GFS · 10 เมตร</p>
-   <p class="split-panel-source-time split-panel-time-note">ภาพสองแหล่งใช้เวลาของตนเอง · แถบเล่นนี้ควบคุมเฉพาะ RainViewer · เลือก “แยกแผนที่” เพื่อใช้ปุ่มใน Windy</p>
  </footer>`;
  document.body.append(dialog);
  let compareMap=null,frames=[],index=0,timer=null,revision=0,controller=null,observer=null,initial=null,mainWind=null,mainWindHidden=false,resumeRadar=false,resizeFrame=0,syncTimer=null,windyTimer=null;
@@ -56,8 +56,10 @@ if(typeof document!=='undefined')(()=>{
  function showFrame(n){
   if(!frames.length)return;index=(n+frames.length)%frames.length;const f=frames[index];compareMap?.setRain(f,'rainviewer');
   byId('split-panel-slider').value=index;byId('split-panel-time').textContent=bangkokTime(f.frame_time);byId('split-panel-time').dateTime=f.frame_time;
+  byId('split-panel-mini-time').textContent=bangkokTime(f.frame_time);byId('split-panel-mini-time').dateTime=f.frame_time;
   const old=Date.now()-Date.parse(frames.at(-1).frame_time)>2*3600000;
-  byId('split-panel-radar-status').textContent=(old?'ข้อมูลเรดาร์เก่า · ':'')+`ตรวจวัด · เฟรม ${index+1}/${frames.length} · เวลาไทย`;
+  byId('split-panel-clock-toggle').setAttribute('aria-label',`เปิดแถบเวลา RainViewer · ${bangkokTime(f.frame_time)}${old?' · ข้อมูลเรดาร์เก่า':''}`);
+  if(old)byId('split-panel-rain-label').textContent='RainViewer · ข้อมูลเรดาร์เก่า';
  }
  function syncWindy(force=false){
   if(!compareMap)return;const center=compareMap.getCenter(),point=SplitPanelTools.point(center.lat,center.lng),zoom=SplitPanelTools.windyZoom(compareMap.gl.getZoom());
@@ -68,7 +70,6 @@ if(typeof document!=='undefined')(()=>{
    byId('split-panel-windy-status').hidden=false;byId('split-panel-windy-status').textContent='Windy กำลังโหลดตำแหน่งใหม่…';
    frame.src=source;clearTimeout(windyTimer);windyTimer=setTimeout(()=>{if(dialog.open){byId('split-panel-windy-status').hidden=false;byId('split-panel-windy-status').textContent='Windy ใช้เวลาโหลดนาน · กดเทียบตำแหน่งอีกครั้ง หรือเปิด Windy ↗';}},25000);
   }else{delete dialog.dataset.windyLoading;byId('split-panel-windy-status').hidden=true;}
-  byId('split-panel-position').textContent=`${point.lat.toFixed(4)}°, ${point.lon.toFixed(4)}° · ${dialog.dataset.layout==='swipe'?'ลากเส้นแบ่งเทียบภาพ · Windy ปรับหลังหยุดเลื่อน/ซูม':'เลื่อนแต่ละฝั่งอิสระ · กดเทียบตำแหน่งอีกครั้งได้'}`;
   byId('split-panel-windy-link').href=`https://www.windy.com/?radar,${point.lat.toFixed(4)},${point.lon.toFixed(4)},${zoom}`;
  }
  async function readJSON(url,signal){const bounded=typeof AbortSignal.any==='function'?AbortSignal.any([signal,AbortSignal.timeout(25000)]):signal;const response=await fetch(url,{signal:bounded,cache:'no-cache',credentials:'omit'});if(!response.ok)throw Error('HTTP '+response.status);return response.json();}
@@ -86,9 +87,9 @@ if(typeof document!=='undefined')(()=>{
    if(version!==revision||!dialog.open)return;if(!data?.records?.length)throw Error('No wind data');
    compareMap.setWind(data.records);compareMap.setWindContrast(windMedia.matches?2:3);
    const stamp=Date.parse(data.validTime),old=data.stale||!Number.isFinite(stamp)||Date.now()-stamp>6*3600000;
-   byId('split-panel-wind-time').textContent=`ลมพยากรณ์ NOAA GFS · 10 ม. · ${bangkokTime(data.validTime)}${old?' · ข้อมูลเก่าหรือไม่ทราบเวลา':''}`;
+   if(old)byId('split-panel-rain-label').textContent='RainViewer · เรดาร์ + ลมข้อมูลเก่า';
   };
-  await Promise.all([rainfall().catch(()=>{if(version===revision&&dialog.open)byId('split-panel-radar-status').textContent='RainViewer ยังไม่พร้อม · ปิดแล้วเปิดใหม่เพื่อลองอีกครั้ง';}),wind().catch(()=>{if(version===revision&&dialog.open)byId('split-panel-wind-time').textContent='ข้อมูลลม GFS ยังไม่พร้อม · ไม่แสดงลมแทนด้วยข้อมูลจำลอง';})]);
+  await Promise.all([rainfall().catch(()=>{if(version===revision&&dialog.open){byId('split-panel-map-error').hidden=false;byId('split-panel-map-error').textContent='RainViewer ยังไม่พร้อม';}}),wind().catch(()=>{if(version===revision&&dialog.open)byId('split-panel-rain-label').textContent='RainViewer · เรดาร์';})]);
  }
  function setLayout(layout){
   dialog.dataset.layout=layout;byId('split-panel-layout').textContent=layout==='swipe'?'แยกแผนที่':'แถบเลื่อน';clearTimeout(syncTimer);
@@ -105,7 +106,7 @@ if(typeof document!=='undefined')(()=>{
  function open(){
   if(dialog.open)return;const version=++revision;controller=new AbortController();frames=[];index=0;stop();
   ['play','prev','next','slider'].forEach(key=>byId('split-panel-'+key).disabled=true);
-  byId('split-panel-time').textContent='กำลังโหลด';byId('split-panel-radar-status').textContent='กำลังอ่านภาพเรดาร์ล่าสุด';byId('split-panel-wind-time').textContent='กำลังอ่านลมพยากรณ์ NOAA GFS · 10 เมตร';byId('split-panel-map-error').hidden=true;
+  byId('split-panel-time').textContent='กำลังโหลด';byId('split-panel-mini-time').textContent='กำลังโหลด';byId('split-panel-rain-label').textContent='RainViewer · เรดาร์ + ลม';byId('split-panel-map-error').hidden=true;expandClock(false);
   dialog.showModal();card.classList.add('is-active');setLayout('swipe');width(50);
   try{
    const center=map.getCenter();initial={center:[center.lng,center.lat],zoom:Math.round(Math.max(2,Math.min(10,map.gl.getZoom()))),pitch:0,bearing:0};
@@ -133,6 +134,8 @@ if(typeof document!=='undefined')(()=>{
  dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();dialog.close();}});
  byId('split-panel-sync').onclick=()=>{clearTimeout(syncTimer);syncWindy(true);byId('split-panel-sync').classList.remove('needs-sync');};
  byId('split-panel-layout').onclick=()=>setLayout(dialog.dataset.layout==='swipe'?'columns':'swipe');
+ function expandClock(on){byId('split-panel-clock').classList.toggle('is-expanded',on);byId('split-panel-clock-details').hidden=!on;byId('split-panel-clock-toggle').setAttribute('aria-expanded',String(on));}
+ byId('split-panel-clock-toggle').onclick=()=>expandClock(true);byId('split-panel-clock-min').onclick=()=>expandClock(false);
  byId('split-panel-windy-radar').onload=()=>{if(!dialog.open)return;clearTimeout(windyTimer);delete dialog.dataset.windyLoading;byId('split-panel-windy-status').hidden=true;};
  byId('split-panel-reset').onclick=()=>{compareMap?.gl.jumpTo(initial);syncWindy();};
  byId('split-panel-zoom-in').onclick=()=>compareMap?.gl.zoomIn();byId('split-panel-zoom-out').onclick=()=>compareMap?.gl.zoomOut();

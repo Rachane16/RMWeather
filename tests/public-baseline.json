@@ -60,8 +60,8 @@
     "assets/interface-v14.css": "23bd3296e59479290336635ba7ed442c03a163ae",
     "assets/lab-access.js": "632d0e705cc0b7fd0ec52db5a7c47b42cdde2c44",
     "assets/lab-data.js": "8b80252b1e8f096c2f0df98b0a7022b5a20f43ed",
-    "assets/lab.css": "980f8c8f5106341851d22cb84fa39201d461d25e",
-    "assets/lab.js": "3e65bd29866bcb6597f186887cc79884de632ea8",
+    "assets/lab.css": "278dc4da11c6e7d32e6c4d7af3a014b17a2a40ef",
+    "assets/lab.js": "dcdd5c809bac11cda708124b238f65e924e47fb5",
     "assets/layer-refresh.css": "47d13598e6c6e1cccf20b02b2eb2209ce50260f2",
     "assets/layers.css": "b92888f9f2bf0dceec16fb94746e4b0bc5c2ec39",
     "assets/layers.js": "f733427b573e1cb5571f84a124edecbddb3f3c60",
@@ -86,7 +86,7 @@
     "assets/windy-embed.js": "8c44b2641705304f089342eb8d2e0bbe765fe6bd",
     "assets/windy-widget.css": "b7148d25f9fd7a892ea79a23951a7794ffd53e6a",
     "assets/workspace-ui.css": "6eebdcca3f153dda4c005a1c2d37a1f2d295a64e",
-    "assets/workspace-ui.js": "fbc3f93109ef8d8c490a1b20897e47868747c958",
+    "assets/workspace-ui.js": "43280b4f2cce87d66b59f81cb415d2bcbfee9ba1",
     "data/config/model-rain-palettes.json": "8ce63d446a0efb2e2251f96df70ac75129991fb5",
     "data/radargis-fallback/05b682ef6d1adb98362b90af.png": "17f54cba9f67168093f86f59a93f0f5bd535790b",
     "data/radargis-fallback/14c28c87adf16742366ebe1f.png": "6f9adfacd59ae36d73c8ca5f70b19429a43b7f1c",
@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "e615ec37a9ca84c2d25d85f269faa979befac0e5",
+    "index.html": "29263e769b6d9940b7eb2f117a89deb368562802",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -218,8 +218,23 @@
   "approved_public_ui_changes": {
     "index.html": {
       "previous_blob": "47edf007d6ee8284e7b469727a8710188946592c",
-      "approved_blob": "e615ec37a9ca84c2d25d85f269faa979befac0e5",
-      "reason": "Owner requested Split Panel Map in the rain/wind gallery on 2026-11-30; only two head asset references added. Public application/pipelines/datasets remain protected."
+      "approved_blob": "29263e769b6d9940b7eb2f117a89deb368562802",
+      "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
+    },
+    "assets/workspace-ui.js": {
+      "previous_blob": "fbc3f93109ef8d8c490a1b20897e47868747c958",
+      "approved_blob": "43280b4f2cce87d66b59f81cb415d2bcbfee9ba1",
+      "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
+    },
+    "assets/lab.js": {
+      "previous_blob": "3e65bd29866bcb6597f186887cc79884de632ea8",
+      "approved_blob": "dcdd5c809bac11cda708124b238f65e924e47fb5",
+      "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
+    },
+    "assets/lab.css": {
+      "previous_blob": "980f8c8f5106341851d22cb84fa39201d461d25e",
+      "approved_blob": "278dc4da11c6e7d32e6c4d7af3a014b17a2a40ef",
+      "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
     }
   }
 }

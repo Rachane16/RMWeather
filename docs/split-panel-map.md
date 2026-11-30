@@ -29,6 +29,12 @@ reference camera. **เทียบตำแหน่งอีกครั้ง
 supports mouse/touch and Left/Right/Home/End keys, with 5–95% limits to keep its
 handle reachable. The two sources' imagery/times and basemap labels can differ.
 
+The time control and TMD colour legend float at the bottom of the map. The compact
+clock shows the RainViewer time and previous/play/next buttons; click its heading
+to expand the slider, then use the minus button to collapse it. Routine coordinate,
+wind timestamp and explanatory paragraphs are omitted from the map UI. Loading
+and failure notices remain available, as do stale-data labels when relevant.
+
 ## Scope and lifecycle
 
 - Baseline before this feature: `5e31a2670c2b6ee3b42906ebd9f796c56704c0d2`.
@@ -36,7 +42,10 @@ handle reachable. The two sources' imagery/times and basemap labels can differ.
   index blob is explicitly recorded in `tests/public-baseline.json`; all other
   protected Public/LAB files retain their existing hashes.
 - No pipeline, provider API configuration, Gateway, authentication, dataset,
-  LAB, Android native source, workflow, or existing map layout was changed.
+  Android native source or workflow was changed. The owner's follow-up also
+  authorizes a Dev Beta display name/icon and a compact private login dialog,
+  plus preserving the desktop clock heading DOM during catalogue pinning so
+  pointerdown cannot cancel a click on its timestamp.
 - Maps/embeds start only when opened. The comparison copies shared radar frames
   and reuses the existing wind dataset. If radar metadata is absent it reads the
   public RainViewer metadata endpoint; no Open-Meteo request is added.
@@ -58,22 +67,26 @@ handle reachable. The two sources' imagery/times and basemap labels can differ.
   keyboard divider operation, independent mode, playback, cleanup and reopen checked.
 - Chrome 390 × 844: default swipe layout and actual divider drag checked with no
   horizontal overflow; playback and close cleanup passed.
+- Follow-up: desktop RainViewer timestamp click opens the existing player;
+  comparison clock expands/collapses on desktop/mobile; the Dev Beta login
+  dialog is 370 px wide on desktop and retains the existing protected login form.
   The local cached GFS snapshot was old and was labelled as such; the source was
   not refreshed for this UI test.
 
 ## Publication and rollback
 
-Status: local preview only; not pushed, merged or deployed. The prior Production
-restriction remains in force until the owner explicitly authorizes publication.
+The owner explicitly authorized website/app publication on 2026-11-30, including
+the compact controls, desktop click fix and Dev Beta UI changes.
 
 After authorization, publish with the existing Pages workflow and its full check
 job. A `[skip ci]`
 commit followed by explicit `pages.yml` workflow dispatch avoids an unnecessary
 native APK build while retaining website CI validation. No workflow changes.
 
-To roll back, revert this feature commit (including the index baseline adjustment)
-and republish using the existing Pages workflow. The new assets can be removed
-together; no dataset/storage migration or Gateway rollback is required.
+To roll back, revert this feature's commits in reverse order back to the baseline
+above (including the index/baseline adjustments), then republish using the existing
+Pages workflow. Remove the new assets together; no dataset/storage migration or
+Gateway rollback is required.
 
 References: [Windy embed configurator](https://embed.windy.com/config/map),
 [Windy Map Forecast API pricing](https://api.windy.com/map-forecast/pricing).

@@ -69,7 +69,10 @@ function initWorkspaceUI(){
       const info=forecastClock||{name:{rainviewer:'RainViewer',nowcast:'SWIRLS',radargis:'TMD RADARGIS',radar:'เรดาร์ฝน',rod:'RODDSS'}[radarKind],time:stamp?time(stamp):'กำลังโหลด',ready:Boolean(stamp),playing:Boolean(radarTimer)};
       const toggle=$(kind==='radar'?'timeline-toggle':'development-timeline-toggle');
       toggle.title=info.name+' · '+info.time+' · เวลาไทย';toggle.setAttribute('aria-label','ตัวเลือก '+info.name+' · '+info.time+' เวลาไทย');
-      toggle.innerHTML='<span class="clock-source"></span><span class="clock-stamp"></span>';toggle.lastElementChild.id=kind==='radar'?'timeline-summary':'development-time-summary';
+      // Desktop catalogue pinning can render during pointerdown. Preserve the
+      // pressed span until click reaches the heading's listener.
+      if(!toggle.querySelector('.clock-source'))toggle.innerHTML='<span class="clock-source"></span><span class="clock-stamp"></span>';
+      toggle.lastElementChild.id=kind==='radar'?'timeline-summary':'development-time-summary';
       toggle.firstElementChild.textContent=info.name;toggle.lastElementChild.textContent=info.time;
       chip.querySelectorAll('.playback-chip-buttons button').forEach(b=>b.disabled=!info.ready);
       const play=chip.querySelector('[data-clock-play]');play.textContent=info.playing?'Ⅱ':'▶';play.setAttribute('aria-label',info.playing?'หยุดภาพ':'เล่นภาพ');
