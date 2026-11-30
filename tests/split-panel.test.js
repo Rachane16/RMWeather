@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {radarFrames,reuseFrames,point,windyZoom}=require('../assets/split-panel.js');
+const {radarFrames,reuseFrames,point,windyZoom,dividerPosition}=require('../assets/split-panel.js');
 const {buildWindyEmbedURL}=require('../assets/windy-embed.js');
 test('comparison takes observed radar only, keeps source timestamps and ignores nowcast',()=>{
  const d={host:'https://tilecache.rainviewer.com',radar:{past:[{time:1200,path:'/v2/radar/1200'},{time:600,path:'/v2/radar/600'},{time:600,path:'/v2/radar/600'},{time:-1,path:'/v2/radar/bad'},{time:1800,path:'https://other.test/data'}],nowcast:[{time:2400,path:'/v2/radar/2400'}]}};
@@ -13,10 +13,14 @@ test('untrusted hosts, credentials and unsafe cached radar frames cannot enter t
  const result=reuseFrames([source,{...source,tile:'https://evilrainviewer.com/data'},{...source,frame_time:'bad'},{...source,colour_scheme:'unknown'}]);
  assert.equal(result.length,1);assert.notEqual(result[0],source);result[0].frame_time='changed';assert.equal(source.frame_time,'2026-11-30T00:00:00Z');
 });
-test('both Windy maps share explicit centre/scale while radar and forecast wind stay distinct',()=>{
+test('Windy radar shares the reference centre and integer scale without a forecast-wind embed',()=>{
  const p=point(7.0084,460.4767);assert.ok(Math.abs(p.lon-100.4767)<1e-10);assert.throws(()=>point(91,100));assert.throws(()=>point(7,NaN));
  const radar=new URL(buildWindyEmbedURL({point:p,zoom:windyZoom(8),overlay:'radar'})).searchParams;
- const wind=new URL(buildWindyEmbedURL({point:p,zoom:windyZoom(8),overlay:'wind'})).searchParams;
- for(const key of ['lat','lon','zoom'])assert.equal(radar.get(key),wind.get(key));
- assert.equal(radar.get('product'),'radar');assert.equal(wind.get('product'),'ecmwf');assert.equal(windyZoom(8),9);assert.equal(windyZoom(18),12);assert.equal(windyZoom(0),3);
+ assert.equal(radar.get('lat'),'7.00840');assert.equal(radar.get('lon'),'100.47670');assert.equal(radar.get('zoom'),'9');
+ assert.equal(radar.get('product'),'radar');assert.equal(windyZoom(8),9);assert.equal(windyZoom(18),11);assert.equal(windyZoom(0),3);
+});
+
+test('swipe clips within the shared viewport and retains an accessible handle at both edges',()=>{
+ assert.equal(dividerPosition(-10),5);assert.equal(dividerPosition(110),95);assert.equal(dividerPosition(37.5),37.5);
+ assert.equal(dividerPosition(NaN),50);assert.equal(dividerPosition(Infinity),50);
 });

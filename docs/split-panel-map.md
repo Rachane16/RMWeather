@@ -2,17 +2,32 @@
 
 Entry: **ชั้นข้อมูล → ฝนและลม → Split Panel Map**.
 
-The left map overlays observed RainViewer radar (the existing TMD colour conversion)
-and RMWeather's existing NOAA GFS 10 m wind snapshot. The right panel contains two
-official Windy embeds: observed radar above, ECMWF forecast wind below. Forecast
-wind is not an observation at the radar timestamp. Each provider retains its own
-time and playback controls; the left player controls RainViewer only.
+The shared viewport overlays two full-size maps and clips them at a draggable
+divider: RainViewer radar (the existing TMD colour conversion) with RMWeather's
+existing NOAA GFS 10 m wind on the left, one official Windy radar embed on the
+right. The separate Windy ECMWF wind mini-map has been removed at the owner's
+request. The two radar sources retain their own timestamps; the player below
+controls RainViewer only. GFS wind is a forecast snapshot, not an observation at
+the radar timestamp.
 
-The initial cameras use the main map's centre and scale. Pan each map independently;
-**เทียบตำแหน่งจากซ้าย** sends the left centre/scale to both Windy embeds. Embedded
-Windy cameras cannot be read back or synchronized continuously across origins.
-Desktop defaults to columns, mobile to a scrollable stack; the layout button switches
-between them. The column divider is draggable and supports Left/Right/Home keys.
+Both desktop and mobile open in swipe mode. The maps have the same full viewport
+dimensions; moving the divider changes the visible portion without resizing either
+map. Pan/zoom gestures anywhere on the map drive the RainViewer reference camera.
+After a 300 ms settling delay the Windy embed reloads at that centre and scale.
+Windy is hidden while updating so a stale camera is not presented as aligned.
+Windy camera/tiles cannot synchronize continuously via the free iframe interface;
+this is a visual comparison, not two datasets merged into one map engine.
+
+The reference camera uses integer zoom 2–10, corresponding to Windy tile zoom
+3–11 (256 px versus MapLibre's 512 px). Browser checks found that Windy's radar
+caps tile zoom at 11 even when passed zoom 12, so higher reference zoom is disabled
+to avoid a scale mismatch. No undocumented Windy application API is used.
+
+**แยกแผนที่** restores independent side-by-side maps and enables Windy's own player
+and controls. **แถบเลื่อน** returns to the shared viewport and resets Windy to the
+reference camera. **เทียบตำแหน่งอีกครั้ง** retries the position load. The divider
+supports mouse/touch and Left/Right/Home/End keys, with 5–95% limits to keep its
+handle reachable. The two sources' imagery/times and basemap labels can differ.
 
 ## Scope and lifecycle
 
@@ -28,7 +43,7 @@ between them. The column divider is draggable and supports Left/Right/Home keys.
 - Closing destroys the isolated map/wind animator, aborts pending JSON requests,
   removes iframe URLs, stops playback and restores the main wind/playback state.
   Browser backgrounding pauses comparison playback. Source failures stay local.
-- Opening two Windy maps adds client-side map/tile traffic. This uses official
+- Opening one Windy map adds client-side map/tile traffic. This uses an official
   embeds, not the paid Windy Map Forecast API; no new key, hosting or cloud service.
 - Android's existing remote WebView receives the website feature. No APK version
   bump or signed release is needed for this frontend-only change. Actual Android
@@ -36,18 +51,23 @@ between them. The column divider is draggable and supports Left/Right/Home keys.
 
 ## Validation
 
-- Node tests: 92 passed, including observed-frame selection, untrusted host rejection,
-  source-copy isolation and shared Windy camera/product configuration.
+- Node tests: 93 passed, including observed-frame selection, untrusted host rejection,
+  source-copy isolation, Windy radar camera configuration and divider boundaries.
 - Python tests: 43 passed, including existing Public/LAB protection checks.
-- Chrome desktop: all three maps rendered; RainViewer playback, position command,
-  close cleanup and reopen checked.
-- Chrome 390 × 844: stack and column layouts checked with no horizontal overflow.
+- Chrome desktop: both maps rendered; shared camera pan/zoom, actual divider drag,
+  keyboard divider operation, independent mode, playback, cleanup and reopen checked.
+- Chrome 390 × 844: default swipe layout and actual divider drag checked with no
+  horizontal overflow; playback and close cleanup passed.
   The local cached GFS snapshot was old and was labelled as such; the source was
   not refreshed for this UI test.
 
 ## Publication and rollback
 
-Publish with the existing Pages workflow and its full check job. A `[skip ci]`
+Status: local preview only; not pushed, merged or deployed. The prior Production
+restriction remains in force until the owner explicitly authorizes publication.
+
+After authorization, publish with the existing Pages workflow and its full check
+job. A `[skip ci]`
 commit followed by explicit `pages.yml` workflow dispatch avoids an unnecessary
 native APK build while retaining website CI validation. No workflow changes.
 
