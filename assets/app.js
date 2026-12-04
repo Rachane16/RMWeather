@@ -43,8 +43,10 @@ async function setBase(id){
 }
 $('basemap-grid').innerHTML=basemaps.map(b=>`<button class="basemap-option" data-base="${b.id}" aria-pressed="false"><span class="basemap-preview base-${b.art}" aria-hidden="true"></span><span>${b.name}</span></button>`).join('');
 try{document.documentElement.dataset.theme=localStorage.getItem('rm-theme')||'light';}catch{}
-// Always start with Positron; a session may still choose another basemap.
-setBase('onedata');
+// Mobile browsers start with raster OSM, including iPadOS's desktop-style UA.
+// Keep Positron for desktop and the existing native Android app.
+const mobileWebsite=!/RMWeatherAndroid\//.test(navigator.userAgent)&&(windDisplayMedia.matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+setBase(mobileWebsite?'osm':'onedata');
 document.querySelectorAll('[data-base]').forEach(b=>b.addEventListener('click',()=>setBase(b.dataset.base)));
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,5500);}
 function openPanel(){ if(window.workspaceUI){window.workspaceUI.setOpen('sidebar',true);return;} $('sidebar').hidden=false;$('sidebar').classList.add('is-open');$('layers-toggle').setAttribute('aria-expanded','true');document.querySelector('.drawer-scroll').scrollTop=0; }

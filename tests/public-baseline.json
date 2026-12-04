@@ -39,7 +39,7 @@
     "android/scripts/smoke-test.sh": "55ceb46e0f5c5f4811317d9269572d04049d2d47",
     "android/settings.gradle": "75a97de349914f626feedd0cf160cbd03619aecf",
     "assets/app-update.js": "16f386a5ae7861f3ee20f822825c302a2a27288a",
-    "assets/app.js": "5a1f802d5f3a3eb97ab9c798c6c737495ace0551",
+    "assets/app.js": "a958fe1189e80f51b7bfda3212913227c3fbc7f0",
     "assets/camera-refresh.css": "71d4e070b44bc03f048793d56aa4767396e8d634",
     "assets/development-access.js": "3c37f326ba5dc22bfbe300882ef3f77e892afcfd",
     "assets/development-data.js": "86a7c3cb21497d4226f2d6e4a290f19526badea8",
@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "29263e769b6d9940b7eb2f117a89deb368562802",
+    "index.html": "bf2556422bbfacb89063aba04d8529a7f08647e9",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -218,8 +218,8 @@
   "approved_public_ui_changes": {
     "index.html": {
       "previous_blob": "47edf007d6ee8284e7b469727a8710188946592c",
-      "approved_blob": "29263e769b6d9940b7eb2f117a89deb368562802",
-      "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
+      "approved_blob": "bf2556422bbfacb89063aba04d8529a7f08647e9",
+      "reason": "Owner requested OpenStreetMap as the mobile website startup basemap on 2026-12-04 after incomplete iOS map loading. Desktop and native Android retain Positron; manual selection, pipelines and data unchanged."
     },
     "assets/workspace-ui.js": {
       "previous_blob": "fbc3f93109ef8d8c490a1b20897e47868747c958",
@@ -235,6 +235,11 @@
       "previous_blob": "980f8c8f5106341851d22cb84fa39201d461d25e",
       "approved_blob": "278dc4da11c6e7d32e6c4d7af3a014b17a2a40ef",
       "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
+    },
+    "assets/app.js": {
+      "previous_blob": "5a1f802d5f3a3eb97ab9c798c6c737495ace0551",
+      "approved_blob": "a958fe1189e80f51b7bfda3212913227c3fbc7f0",
+      "reason": "Owner requested OpenStreetMap as the mobile website startup basemap on 2026-12-04 after incomplete iOS map loading. Desktop and native Android retain Positron; manual selection, pipelines and data unchanged."
     }
   }
 }
