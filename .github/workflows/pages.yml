@@ -4,6 +4,16 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      forecast_model:
+        description: 'Forecast refresh target (auto refreshes the oldest cache)'
+        type: choice
+        default: auto
+        options: [auto, google_weathernext3_ensemble_mean]
+      network_diagnostics:
+        description: 'Read-only TLS connectivity checks before the refresh'
+        type: boolean
+        default: false
   schedule:
     - cron: '2-57/5 * * * *'
 permissions:
@@ -102,9 +112,15 @@ jobs:
         id: development_sync
         if: steps.development_restore.outcome == 'success'
         continue-on-error: true
-        run: python scripts/sync_development.py
+        run: |
+          if [ "$FORECAST_NETWORK_DIAGNOSTICS" = 'true' ]; then
+            python scripts/sync_development.py --diagnose-network
+          fi
+          python scripts/sync_development.py --model "$FORECAST_MODEL"
         env:
           DEVELOPMENT_UPLOAD_TOKEN: ${{ secrets.DEVELOPMENT_UPLOAD_TOKEN }}
+          FORECAST_MODEL: ${{ github.event.inputs.forecast_model || 'auto' }}
+          FORECAST_NETWORK_DIAGNOSTICS: ${{ github.event.inputs.network_diagnostics || 'false' }}
       - name: Upload forecast datasets using updater credentials
         if: steps.development_sync.outcome == 'success'
         continue-on-error: true

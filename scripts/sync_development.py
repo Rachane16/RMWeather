@@ -15,8 +15,10 @@ import urllib.parse
 import urllib.request
 try:
     from .api_budget import reserve
+    from .forecast_http import read_forecast_json, diagnose_network
 except ImportError:
     from api_budget import reserve
+    from forecast_http import read_forecast_json, diagnose_network
 
 ROOT = Path(__file__).resolve().parents[1]
 # Practical display order, not an asserted skill/popularity ranking.
@@ -104,13 +106,16 @@ def model_frames(rows, grid=GRID):
     return frames
 
 
-def fetch_model(model):
+def fetch_model(model, deadline=None):
+    deadline = min(deadline or float('inf'), time.monotonic()+240)
     grid = model_grid(model)
     locations = [(grid['north']-j*grid['step'], grid['west']+i*grid['step'])
                  for j in range(grid['ny']) for i in range(grid['nx'])]
     rows = []
     start_hour, end_hour = forecast_window(dt.datetime.now(dt.timezone.utc))
     for offset in range(0, len(locations), 27):
+        if time.monotonic() >= deadline:
+            raise TimeoutError('Forecast refresh runtime limit; retain complete cache')
         batch = locations[offset:offset+27]
         query = urllib.parse.urlencode({
             'latitude': ','.join(str(p[0]) for p in batch),
@@ -121,15 +126,17 @@ def fetch_model(model):
         })
         endpoint = ('https://ensemble-api.open-meteo.com/v1/ensemble' if model.startswith('google_')
                     else 'https://api.open-meteo.com/v1/forecast')
-        reserve(endpoint + '?' + query)
-        response = read_url(endpoint + '?' + query)
+        response = read_forecast_json(endpoint + '?' + query)
         if not isinstance(response, list) or len(response) != len(batch):
             raise ValueError('Unexpected Open-Meteo grid response')
         rows.extend(response)
         time.sleep(3)  # At most 540 weighted location calls/minute.
+    frames = model_frames(rows, grid)
+    if frames[-1]['time'] <= time.time():
+        raise ValueError('Provider forecast has no future coverage; retain dated cache')
     return dict(id=model, name=MODELS[model], collected_at=int(time.time()), domain=DOMAIN,
                 schema_version=SCHEMA_VERSION, rain_unit='mm/h', rain_statistic='preceding_3h_mean',
-                grid=grid, interval_hours=3, frames=model_frames(rows, grid),
+                grid=grid, interval_hours=3, frames=frames,
                 source='https://open-meteo.com/',
                 license='CC BY-SA 4.0' if model.startswith('ukmo') else 'CC BY 4.0')
 
@@ -140,7 +147,12 @@ def main():
     parser.add_argument('--probe', action='store_true')
     parser.add_argument('--all-models', action='store_true')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--model', choices=['auto', *MODELS], default='auto')
+    parser.add_argument('--diagnose-network', action='store_true')
     args = parser.parse_args()
+    if args.diagnose_network:
+        diagnose_network()
+        return
     if args.probe:
         report = {}
         try:
@@ -157,7 +169,12 @@ def main():
     if not args.seed and fallback.exists():
         shutil.copytree(fallback, out, dirs_exist_ok=True, copy_function=lambda src, dst: dst if Path(dst).exists() else shutil.copy2(src, dst))
     updated_models = 0
-    for model in MODELS:
+    outcomes = {}
+    deadline = time.monotonic()+300
+    candidates = [args.model] if args.model != 'auto' else sorted(MODELS, key=lambda m: cache_age_key(out/(m+'.json')))
+    for model in candidates:
+        if time.monotonic() >= deadline:
+            break
         path = out / (model + '.json')
         try:
             previous = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
@@ -165,26 +182,44 @@ def main():
                     and previous.get('grid') == model_grid(model)
                     and time.time()-previous.get('collected_at', 0) < MODEL_CACHE_HOURS*3600):
                 print('Forecast cached:', model, flush=True)
+                outcomes[model] = 'cached'
                 continue
-            save(path, fetch_model(model))
+            save(path, fetch_model(model, deadline=deadline))
             updated_models += 1
             print('Forecast updated:', model, flush=True)
+            outcomes[model] = 'updated'
             # A normal five-minute deployment refreshes at most one expired
             # model; all models roll forward without holding up the public site.
             if updated_models >= 1 and not args.all_models:
                 break
         except Exception as error:
+            outcomes[model] = 'unavailable'
             print('Forecast update unavailable; retain dated cache:', model, str(error)[:140], flush=True)
+            if str(error).startswith('budget service blocked forecast:'):
+                break  # Shared ledger unavailable: do not repeat ambiguous POSTs per model.
     manifest = dict(collected_at=int(time.time()), domain=DOMAIN, schema_version=SCHEMA_VERSION,
                     models=[dict(id=m, name=n, file=m+'.json') for m, n in MODELS.items()
                             if (out/(m+'.json')).exists() and json.loads((out/(m+'.json')).read_text(encoding='utf-8')).get('schema_version') == SCHEMA_VERSION])
     save(out / 'manifest.json', manifest)
-    save(out / 'health.json', dict(attempted_at=int(time.time()), models=len(manifest['models'])))
+    save(out / 'health.json', dict(attempted_at=int(time.time()), models=len(manifest['models']), updates=outcomes))
     import os
     if os.environ.get('GITHUB_OUTPUT'):
         fingerprint = hashlib.sha256(b''.join((out/(m+'.json')).read_bytes() for m in MODELS if (out/(m+'.json')).exists())).hexdigest()[:24]
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
             output.write('cache_key='+fingerprint+'\n')
+    if args.model != 'auto' and outcomes.get(args.model) == 'unavailable':
+        raise SystemExit('Requested forecast model was not refreshed; last-known-good retained')
+
+
+def cache_age_key(path):
+    try:
+        previous = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(previous, dict) or previous.get('schema_version') != SCHEMA_VERSION:
+            return 0
+        stamp = previous.get('collected_at', 0)
+        return stamp if finite(stamp) else 0
+    except (OSError, ValueError):
+        return 0
 
 
 if __name__ == '__main__':

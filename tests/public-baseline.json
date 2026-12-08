@@ -9,7 +9,7 @@
     ".gitattributes": "43efc3e8ef52e4db2697d951549479b1b0f68208",
     ".github/workflows/android.yml": "9536c0896c61a0141a382d1eac9025d1f9480849",
     ".github/workflows/lab-forecast.yml": "551fe31f740aba2317b2f36c67c34cc18e527a1f",
-    ".github/workflows/pages.yml": "53f8457c68b3c391400708f06b52e0f045d6298e",
+    ".github/workflows/pages.yml": "51345f1a22ffe9a22a71d7df7b0619b5b0cf52b2",
     ".gitignore": "5bcf5888044e08509e17d819da89a2a4085d4770",
     "README.md": "1618ecc47f92eb0b211aa4a0764bb24175adf583",
     "android/README.md": "d14f33ab74794158fb53d9ee2bd574d23b991fe3",
@@ -175,7 +175,7 @@
     "scripts/lab_storage.py": "a1ba50269bacbb52f21ee2066d9286eb8d3a3b2f",
     "scripts/package_public.py": "28fdc516c209677817ac13d11b77e13356472853",
     "scripts/sync_data.py": "f8614212e993fbf9c88df0b9b83a97dba2b328ea",
-    "scripts/sync_development.py": "c0d8197ba53520ac371e767379290bebb229b575",
+    "scripts/sync_development.py": "199c3f7393c534bb9e218e11a0079422c01f07d7",
     "scripts/sync_lab_forecast.py": "3cd3157b0cff770b9040ccd15ae5afcf4df03c77",
     "scripts/sync_radargis.py": "e1fd030e37c1216fe34bc2453c78861c30dc9c50",
     "scripts/sync_windy.py": "356a44bc2dc115941534b998546fda745f39dee2",
@@ -240,6 +240,16 @@
       "previous_blob": "5a1f802d5f3a3eb97ab9c798c6c737495ace0551",
       "approved_blob": "a958fe1189e80f51b7bfda3212913227c3fbc7f0",
       "reason": "Owner requested OpenStreetMap as the mobile website startup basemap on 2026-12-04 after incomplete iOS map loading. Desktop and native Android retain Positron; manual selection, pipelines and data unchanged."
+    },
+    "scripts/sync_development.py": {
+      "previous_blob": "c0d8197ba53520ac371e767379290bebb229b575",
+      "approved_blob": "199c3f7393c534bb9e218e11a0079422c01f07d7",
+      "reason": "Owner authorized repair of stale Public WeatherNext data on 2026-12-08. Verified TLS, durable API reservations, existing storage/Gateway and LAB isolation remain enforced; targeted manual refresh only."
+    },
+    ".github/workflows/pages.yml": {
+      "previous_blob": "53f8457c68b3c391400708f06b52e0f045d6298e",
+      "approved_blob": "51345f1a22ffe9a22a71d7df7b0619b5b0cf52b2",
+      "reason": "Owner authorized repair of stale Public WeatherNext data on 2026-12-08. Verified TLS, durable API reservations, existing storage/Gateway and LAB isolation remain enforced; targeted manual refresh only."
     }
   }
 }
