@@ -69,3 +69,11 @@ test('a selected hour falling outside the next publication clears rendered wind 
  await h.answer(3,d);await newer;
  assert.equal(h.sent.at(-1),null);assert.match(h.nodes['wind-forecast-status'].textContent,/นอกช่วงข้อมูล/);
 });
+test('Now advances to the actual hour even when the publication pointer has not changed',async()=>{
+ const h=harness();await h.load();h.env.Date.now=()=>Date.parse('2026-12-19T14:00:00Z');
+ const refresh=h.api.refresh(),d=forecast();
+ await h.answer(2,{pack:'data/live/wind-forecast/gfs-2026121906-f007-079.json.gz',frames:73,model_run_time:d.model_run_time,window_start_utc:d.window_start_utc,window_end_utc:d.window_end_utc});
+ await refresh;assert.equal(h.pending.length,3);
+ assert.equal(h.nodes['wind-forecast-time'].textContent,'2026-12-19T14:00:00.000Z');
+ assert.equal(h.sent.at(-1)[0].data[0],10);
+});

@@ -111,6 +111,7 @@
     if(request!==revision)return;
     state.update(data);loadedPack=index.pack;lastFrame=null;
    }
+   if(state.followNow&&state.data)state.now();
    state.warning='';
   }catch(error){if(request===revision)state.warning='โหลดพยากรณ์รอบใหม่ไม่สำเร็จ · คงชุดเดิมตามเวลาที่ระบุ';}
   finally{if(request===revision){loading=false;render();if(view==='wind')renderResults();}}
