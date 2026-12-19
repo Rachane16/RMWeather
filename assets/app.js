@@ -9,11 +9,11 @@ const age = value => {const d=bangkokDate(value);return value&&Number.isFinite(d
 const stale = (value, hours=3) => age(value)>hours;
 const freshness = (value, hours=3) => `${stale(value,hours)?'ข้อมูลเก่า / ไม่ทราบเวลา · ':''}${time(value)}`;
 const places = {hatyai:[7.0084,100.4767,'หาดใหญ่',11],songkhla:[7.19,100.59,'สงขลา',11],bangkok:[13.7563,100.5018,'กรุงเทพฯ',9],chiangmai:[18.7883,98.9853,'เชียงใหม่',9],khonkaen:[16.4419,102.8359,'ขอนแก่น',9],rayong:[12.6814,101.2816,'ระยอง',10]};
-const titles = {windycams:'กล้อง Windy · ทั่วประเทศไทย',overview:'ทุกข้อมูล ในแผนที่เดียว',cameras:'มองเห็นสถานการณ์จริง',water:'ติดตามระดับน้ำ',wind:'ทิศทางและความเร็วลม',radar:'มองภาพฝนที่เคลื่อนผ่าน',weather:'อากาศจากสถานีตรวจวัด'};
-const intros = {windycams:'กล้องทั่วประเทศไทยจาก Windy Webcams แยก Timelapse ออกจากวิดีโอสด ตรวจสอบเวลาภาพรายกล้อง',cameras:'ค้นหาจุดกล้อง คลิกดูภาพขนาดใหญ่ หรือเลือกดูหลายกล้องพร้อมกัน ภาพนิ่งอัปเดตเป็นระยะ',water:'ระดับน้ำและเวลาตรวจวัดรายสถานี สถานีที่ไม่มีเกณฑ์จะแสดงว่าไม่ทราบเกณฑ์',wind:'สนามลมพยากรณ์ NOAA GFS ที่ความสูง 10 เมตร แยกจากค่าลมตรวจวัดของสถานี',radar:'ภาพเรดาร์ภาคใต้ TMD พยากรณ์ฝน SWIRLS และ RainViewer',weather:'ข้อมูลตรวจวัดจริงจากสถานี TMD ที่ One Data เผยแพร่ ตรวจสอบเวลารายสถานีก่อนใช้งาน'};
+const titles = {airquality:'คุณภาพอากาศและจุดความร้อน',hotspots:'จุดความร้อนรายวัน',windycams:'กล้อง Windy · ทั่วประเทศไทย',overview:'ทุกข้อมูล ในแผนที่เดียว',cameras:'มองเห็นสถานการณ์จริง',water:'ติดตามระดับน้ำ',wind:'ทิศทางและความเร็วลม',radar:'มองภาพฝนที่เคลื่อนผ่าน',weather:'อากาศจากสถานีตรวจวัด'};
+const intros = {airquality:'ET-PM₂.₅ จากระบบควนเคร็ง และจุดความร้อน FIRMS เลือกวันและรอบเวลาไทยครั้งละ 6 ชั่วโมง',hotspots:'จุดความร้อนตรวจพบจริงจาก FIRMS เลือกทั้งวันหรือช่วงละ 6 ชั่วโมง ไม่ใช่การพยากรณ์จุดไฟ',windycams:'กล้องทั่วประเทศไทยจาก Windy Webcams แยก Timelapse ออกจากวิดีโอสด ตรวจสอบเวลาภาพรายกล้อง',cameras:'ค้นหาจุดกล้อง คลิกดูภาพขนาดใหญ่ หรือเลือกดูหลายกล้องพร้อมกัน ภาพนิ่งอัปเดตเป็นระยะ',water:'ระดับน้ำและเวลาตรวจวัดรายสถานี สถานีที่ไม่มีเกณฑ์จะแสดงว่าไม่ทราบเกณฑ์',wind:'สนามลมพยากรณ์ NOAA GFS ที่ความสูง 10 เมตร แยกจากค่าลมตรวจวัดของสถานี',radar:'ภาพเรดาร์ภาคใต้ TMD พยากรณ์ฝน SWIRLS และ RainViewer',weather:'ข้อมูลตรวจวัดจริงจากสถานี TMD ที่ One Data เผยแพร่ ตรวจสอบเวลารายสถานีก่อนใช้งาน'};
 let view='overview', datasets={}, fetched={}, radarFrames=[], radarTimer=null, radarKind='rainviewer', weatherRequest=0, refreshing=false, waterKind='water';
 let favoriteSlugs; try { favoriteSlugs = new Set(JSON.parse(localStorage.getItem('rm-favorites')||'[]')); } catch { favoriteSlugs=new Set(); }
-const enabled = {windycams:false,cameras:false,water:false,thaiwater:false,rain:false,dam:false,weather:false,wind:true,radar:true};
+const enabled = {windycams:false,cameras:false,water:false,thaiwater:false,rain:false,dam:false,weather:false,wind:true,radar:true,airquality:false,hotspots:false};
 const rainVisibility={radar:false,nowcast:false,rainviewer:true};
 const rainCollections={},rainRequests={};
 const map = new WeatherMap('map');
@@ -53,23 +53,24 @@ function openPanel(){ if(window.workspaceUI){window.workspaceUI.setOpen('sidebar
 function setEnabled(name,on){ const wasOn=enabled[name];enabled[name]=on;if(on&&!wasOn&&name==='cameras'){const c=map.getCenter();if(c.lat<6.2||c.lat>8.2||c.lng<99.8||c.lng>101.3)map.flyTo([7.05,100.55],9);}if(on&&!wasOn&&name==='windycams')map.flyTo([13.1,101],5.5);const checkbox=document.querySelector(`[data-layer="${name}"]`);if(checkbox)checkbox.checked=on;
  if(['cameras','water','thaiwater','rain','dam','weather','windycams'].includes(name))map.enablePoints(name,on);
  window.syncLayerMenu?.();
+ if(['airquality','hotspots'].includes(name))window.airQuality?.layerChanged(name,on);
  if(name==='wind')renderWind();if(name==='radar')setRainEnabled(radarKind,on);
  if(['cameras','windycams'].includes(name))renderMarkers();
 }
 document.querySelectorAll('[data-layer]').forEach(el=>el.addEventListener('change',()=>setEnabled(el.dataset.layer,el.checked)));
 function setActiveCategory(next){
- document.querySelectorAll('.category-nav .nav-item:not(#lab-open)').forEach(button=>{const active=(button.dataset.view||button.dataset.tool)===(next==='windycams'?'cameras':next);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+ document.querySelectorAll('.category-nav .nav-item:not(#lab-open)').forEach(button=>{const active=(button.dataset.view||button.dataset.tool)===(next==='windycams'?'cameras':next==='hotspots'?'airquality':next);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
 }
 function applyCategoryLayers(next){
- const points=next==='overview'?['cameras','water','weather']:next==='water'?['water']:['cameras','weather','wind'].includes(next)?[next]:[];
- ['cameras','water','thaiwater','rain','dam','weather','windycams','wind'].forEach(key=>setEnabled(key,points.includes(key)||(next==='overview'&&key==='wind')));
+ const points=next==='overview'?['cameras','water','weather']:next==='water'?['water']:next==='airquality'?['airquality','hotspots']:['cameras','weather','wind'].includes(next)?[next]:[];
+ ['cameras','water','thaiwater','rain','dam','weather','windycams','wind','airquality','hotspots'].forEach(key=>setEnabled(key,points.includes(key)||(next==='overview'&&key==='wind')));
  const rain=next==='overview'?'rainviewer':next==='radar'?radarKind:null;
  Object.keys(rainVisibility).forEach(key=>{if(rainVisibility[key]&&key!==rain)setRainEnabled(key,false);});
  if(rain)setRainEnabled(rain,true);
 }
 function selectView(next,{openDetails=true}={}){
  view=next;$('view-title').textContent=titles[view];setActiveCategory(view);
- $('layer-catalog').hidden=view!=='overview';$('layer-details').hidden=view==='overview';$('category-panel').hidden=view==='overview';$('category-intro').textContent=intros[view]||'';$('search').value='';$('category-tools').innerHTML='';$('search-box').hidden=['wind','radar'].includes(view);
+ $('layer-catalog').hidden=view!=='overview';$('layer-details').hidden=view==='overview';$('category-panel').hidden=view==='overview';$('category-intro').textContent=intros[view]||'';$('search').value='';$('category-tools').innerHTML='';$('search-box').hidden=['wind','radar','airquality','hotspots'].includes(view);
  if(view!=='overview')setEnabled(view==='water'?waterKind:view,true);
  if(view==='cameras')$('category-tools').innerHTML='<div class="tool-row"><select id="camera-filter" class="control-select" aria-label="กรองกล้อง"><option value="all">กล้องทั้งหมด · สงขลา</option><option value="onedata">ภาพสถานการณ์น้ำ</option><option value="windy">Windy · สงขลา</option><option value="online">ออนไลน์และภาพไม่เก่า</option><option value="old">ข้อมูลเก่า / ขัดข้อง</option><option value="favorite">กล้องที่บันทึกไว้</option></select><button id="multiview" class="popup-button">ดูพร้อมกัน 4 กล้อง</button></div>';
  if(view==='water'){$('category-tools').innerHTML='<label class="control-label" for="water-source">ชุดข้อมูลน้ำ</label><select id="water-source" class="control-select"><option value="water">RID · สงขลาและใกล้เคียง</option><option value="thaiwater">ThaiWater · ระดับน้ำทั่วประเทศ</option><option value="rain">ThaiWater · ฝนสะสม 24 ชม.</option><option value="dam">ThaiWater · เขื่อนขนาดใหญ่</option></select>';$('water-source').value=waterKind;$('water-source').addEventListener('change',async e=>{waterKind=e.target.value;setEnabled(waterKind,true);window.syncLayerMenu?.();await loadNational(waterKind);renderMarkers();renderResults();});}
@@ -103,6 +104,7 @@ function filteredCameras(){let rows=[...(datasets.cameras||[]),...(datasets.wind
 function renderResults(){
  if(view==='overview')return;const target=$('results');target.innerHTML='';$('result-count').textContent='';if(view==='water'&&nationalLoading[waterKind]){$('result-count').textContent='กำลังโหลดชุดข้อมูล…';target.innerHTML='<div class="empty-state">กำลังเชื่อมต่อ ThaiWater…</div>';return;}
  if(view==='radar'){target.innerHTML='<div class="wind-card">'+icon('radar')+'<h3>ภาพฝนบนแผนที่</h3><p>เลือกแหล่งภาพ แล้วใช้แถบเวลาเพื่อดูแต่ละเฟรม กดเล่นเพื่อดูการเคลื่อนตัวของกลุ่มฝน</p><a href="https://weather.tmd.go.th/" target="_blank" rel="noopener">เรดาร์สถานีอื่นจาก TMD</a></div>';return;}
+ if(['airquality','hotspots'].includes(view)&&window.airQuality){target.innerHTML=window.airQuality.detailHTML(view);return;}
  if(view==='wind'&&window.windForecast){target.innerHTML=window.windForecast.detailHTML();return;}
  if(view==='wind'){const w=datasets.wind;target.innerHTML=`<div class="wind-card">${icon('wind')}<p class="eyebrow">NOAA GFS / 10 METERS</p><h3>สนามลม 0.25°</h3><p>เวลาพยากรณ์: ${esc(time(w?.validTime))}<br>รอบแบบจำลอง: ${esc(time(w?.refTime))}<br>หน่วย: เมตรต่อวินาที (m/s)</p><p>ครอบคลุมละติจูด 5–21°N และลองจิจูด 97–106°E</p>${!w?'<div class="notice">ยังไม่มีข้อมูลลมที่โหลดสำเร็จ</div>':w.stale||stale(w.validTime,6)?'<div class="notice">ข้อมูลลมเก่า โปรดตรวจสอบเวลาก่อนใช้งาน</div>':''}<p>เปิดเลเยอร์ลมเพื่อดูอนุภาคเคลื่อนที่บนแผนที่</p></div>`;return;}
  let rows=view==='cameras'?filteredCameras():view==='water'?datasets[waterKind]||[]:(datasets[view]||[]);
@@ -145,7 +147,7 @@ function showMultiview(){const rows=filteredCameras().filter(c=>cameraType(c)===
 function renderWind(){if(window.windForecast){window.windForecast.render();return;}map.setWind(enabled.wind?datasets.wind?.records:null);}
 async function getJSON(url){const r=await fetch(url,{signal:AbortSignal.timeout(25000),cache:'no-cache'});if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();}
 async function refreshData(){
- if(refreshing)return;refreshing=true;window.windForecast?.refresh();$('refresh').disabled=true;$('data-status').textContent='กำลังโหลดข้อมูล…';
+ if(refreshing)return;refreshing=true;window.windForecast?.refresh();window.airQuality?.refresh();$('refresh').disabled=true;$('data-status').textContent='กำลังโหลดข้อมูล…';
  try{const manifest=await getJSON(`data/live/manifest.json?t=${Date.now()}`);const names=['cameras','water','trends','weather','wind','radar','nowcast','windycams'];const results=await Promise.allSettled(names.map(async name=>{const envelope=await getJSON(`data/live/${name}.json?t=${Date.now()}`);datasets[name]=envelope.data;fetched[name]=envelope.fetched_at;if(name==='windycams')window.windyWebcamStatus=envelope;}));
   const ok=results.filter(r=>r.status==='fulfilled').length;$('camera-count').textContent=number((datasets.cameras?.length||0)+(datasets.windycams||[]).filter(songkhlaCamera).length,0);$('water-count').textContent=number(datasets.water?.length,0);$('windy-count').textContent=number(datasets.windycams?.length,0);
   const sourceFailed=Object.values(manifest.datasets||{}).some(d=>!d.ok)||(window.windyWebcamStatus?.configured&&!window.windyWebcamStatus.ok);$('data-status').textContent=`${ok<names.length||sourceFailed?'โหลดได้บางชุด · ':''}${stale(manifest.generated_at,1)?'ไฟล์ข้อมูลเก่า · ':''}อัปเดต ${time(manifest.generated_at)}`;

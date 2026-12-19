@@ -3,7 +3,7 @@
 // The gallery controls the existing map layers and source selectors.
 const rainSources = ['radar', 'nowcast', 'rainviewer'];
 const waterSources = ['water', 'thaiwater', 'rain', 'dam'];
-const layerLabels = {windycams:'กล้อง Windy ทั่วประเทศ',radar:'เรดาร์ฝน',nowcast:'พยากรณ์ฝน',rainviewer:'RainViewer · เรดาร์',wind:'ลม',cameras:'กล้อง CCTV',water:'ระดับน้ำสงขลา',weather:'สถานีตรวจอากาศ',thaiwater:'ระดับน้ำทั่วประเทศ',rain:'สถานีฝน',dam:'เขื่อน'};
+const layerLabels = {airquality:'ET-PM₂.₅',hotspots:'จุดความร้อน',windycams:'กล้อง Windy ทั่วประเทศ',radar:'เรดาร์ฝน',nowcast:'พยากรณ์ฝน',rainviewer:'RainViewer · เรดาร์',wind:'ลม',cameras:'กล้อง CCTV',water:'ระดับน้ำสงขลา',weather:'สถานีตรวจอากาศ',thaiwater:'ระดับน้ำทั่วประเทศ',rain:'สถานีฝน',dam:'เขื่อน'};
 
 function layerIsActive(key) {
   if (rainSources.includes(key)) return rainVisibility[key];
@@ -29,7 +29,7 @@ function syncLayerMenu() {
   $('map-legend').hidden=true;
   $('map-legend').innerHTML=points.filter(key=>enabled[key]).map(key=>`<span><i class="legend-marker ${key}-color"></i>${layerLabels[key]}</span>`).join('')+'<span class="muted">คลิกจุดเพื่อดูรายละเอียด</span>';
 
-  window.windForecast?.syncUI();window.syncPlaybackDock?.();
+  window.windForecast?.syncUI();window.airQuality?.syncUI();window.syncPlaybackDock?.();
   if(view==='water'){ $('view-title').textContent=layerLabels[waterKind];$('category-intro').textContent=waterKind==='dam'?'ข้อมูลน้ำกักเก็บเขื่อนขนาดใหญ่จาก ThaiWater พร้อมวันที่ข้อมูล':waterKind==='rain'?'ฝนสะสม 24 ชั่วโมงจากสถานีทั่วประเทศ ตรวจสอบเวลาสิ้นสุดช่วงสะสมรายสถานี':intros.water; }
 }
 
@@ -110,7 +110,7 @@ $('forecast-visible').addEventListener('change', event => {
 $('weather-collapse').addEventListener('click',()=>setWeatherCardVisible(false));
 
 $('reset-layers').addEventListener('click', () => {
-  ['cameras','water','thaiwater','rain','dam','weather','windycams'].forEach(key => setEnabled(key, false));
+  ['cameras','water','thaiwater','rain','dam','weather','windycams','airquality','hotspots'].forEach(key => setEnabled(key, false));
   rainSources.forEach(key=>setRainEnabled(key,false));
   setRainEnabled('rainviewer',true);
   setEnabled('wind', true);

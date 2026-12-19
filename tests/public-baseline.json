@@ -9,9 +9,9 @@
     ".gitattributes": "43efc3e8ef52e4db2697d951549479b1b0f68208",
     ".github/workflows/android.yml": "9536c0896c61a0141a382d1eac9025d1f9480849",
     ".github/workflows/lab-forecast.yml": "551fe31f740aba2317b2f36c67c34cc18e527a1f",
-    ".github/workflows/pages.yml": "3633b2a30231bf010fa59b4f5afc4cae6251cd5a",
-    ".gitignore": "a5b27c4756ddbd589863186cf488bad0e9f2098b",
-    "README.md": "704ccd1b420cb87c02aaeba2439374edab1f85b1",
+    ".github/workflows/pages.yml": "1f0c0329c87af01350e3041bc2074e7804f393a3",
+    ".gitignore": "dbc429e92174f3df33f52c5742c198713bf4360c",
+    "README.md": "9006cffc75b967fa5f026ec9c01e8b2bea7d0c87",
     "android/README.md": "d14f33ab74794158fb53d9ee2bd574d23b991fe3",
     "android/app/build.gradle": "b55cc3006f1661b7e5647cbc4af2e24449b1e11b",
     "android/app/src/main/AndroidManifest.xml": "f607186c12860e6e87df36d0af77c5241696d741",
@@ -39,7 +39,7 @@
     "android/scripts/smoke-test.sh": "55ceb46e0f5c5f4811317d9269572d04049d2d47",
     "android/settings.gradle": "75a97de349914f626feedd0cf160cbd03619aecf",
     "assets/app-update.js": "16f386a5ae7861f3ee20f822825c302a2a27288a",
-    "assets/app.js": "25711b0ba3a523072069f0b7d48d9bc5d3c91a6d",
+    "assets/app.js": "9a27586d2873861cb7a1ff396617609d3f6517ba",
     "assets/camera-refresh.css": "71d4e070b44bc03f048793d56aa4767396e8d634",
     "assets/development-access.js": "3c37f326ba5dc22bfbe300882ef3f77e892afcfd",
     "assets/development-data.js": "86a7c3cb21497d4226f2d6e4a290f19526badea8",
@@ -64,7 +64,7 @@
     "assets/lab.js": "dcdd5c809bac11cda708124b238f65e924e47fb5",
     "assets/layer-refresh.css": "47d13598e6c6e1cccf20b02b2eb2209ce50260f2",
     "assets/layers.css": "b92888f9f2bf0dceec16fb94746e4b0bc5c2ec39",
-    "assets/layers.js": "a2678eb77988daebe43758bc3911f7ab55518839",
+    "assets/layers.js": "865151537a3075a47b6fe763519e259fe9881018",
     "assets/map-engine.js": "2e895542d4363f7da453c4850c8c9dde4f1807f5",
     "assets/model-rain-palettes.js": "344398450cc687200707f75ce8e4669670816e43",
     "assets/precipitation-legend.js": "f0525c76e5e06f97a9b3f601732d487569a7c17a",
@@ -86,7 +86,7 @@
     "assets/windy-embed.js": "8c44b2641705304f089342eb8d2e0bbe765fe6bd",
     "assets/windy-widget.css": "b7148d25f9fd7a892ea79a23951a7794ffd53e6a",
     "assets/workspace-ui.css": "6eebdcca3f153dda4c005a1c2d37a1f2d295a64e",
-    "assets/workspace-ui.js": "18a35f4980f7461089eb77c4235cd4a2055647ee",
+    "assets/workspace-ui.js": "bdaeb044842d9e5525a8de3834aa1206855be1d5",
     "data/config/model-rain-palettes.json": "8ce63d446a0efb2e2251f96df70ac75129991fb5",
     "data/radargis-fallback/05b682ef6d1adb98362b90af.png": "17f54cba9f67168093f86f59a93f0f5bd535790b",
     "data/radargis-fallback/14c28c87adf16742366ebe1f.png": "6f9adfacd59ae36d73c8ca5f70b19429a43b7f1c",
@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "45c24298b69a2b9005f8bb7bfd12d04099716b2b",
+    "index.html": "93963ec7956cd31deaffea36a251996ae3930a3a",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -217,14 +217,14 @@
   "remote_verified_date_bangkok": "2026-11-29",
   "approved_public_ui_changes": {
     "index.html": {
-      "previous_blob": "f66b8f4dfe3c1dc1bfb23dbc4588bf96c723af73",
-      "approved_blob": "45c24298b69a2b9005f8bb7bfd12d04099716b2b",
-      "reason": "Owner requested a hidden-by-default wind timeline, available only for the standalone wind dataset, and compact RainViewer-style controls on 2026-12-19. Wind acquisition, forecast values and other datasets are unchanged."
+      "previous_blob": "45c24298b69a2b9005f8bb7bfd12d04099716b2b",
+      "approved_blob": "93963ec7956cd31deaffea36a251996ae3930a3a",
+      "reason": "Owner authorized ET-PM2.5 and daily FIRMS hotspot layers with six-hour Thai-time controls, using Kuan Kreng as the prototype; preserve all existing datasets and wind-only timeline behavior."
     },
     "assets/workspace-ui.js": {
-      "previous_blob": "05b1936fa225ffcd36d95358837b8ba266787c9b",
-      "approved_blob": "18a35f4980f7461089eb77c4235cd4a2055647ee",
-      "reason": "Owner requested a hidden-by-default wind timeline, available only for the standalone wind dataset, and compact RainViewer-style controls on 2026-12-19. Wind acquisition, forecast values and other datasets are unchanged."
+      "previous_blob": "18a35f4980f7461089eb77c4235cd4a2055647ee",
+      "approved_blob": "bdaeb044842d9e5525a8de3834aa1206855be1d5",
+      "reason": "Owner authorized ET-PM2.5 and daily FIRMS hotspot layers with six-hour Thai-time controls, using Kuan Kreng as the prototype; preserve all existing datasets and wind-only timeline behavior."
     },
     "assets/lab.js": {
       "previous_blob": "3e65bd29866bcb6597f186887cc79884de632ea8",
@@ -237,9 +237,9 @@
       "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
     },
     "assets/app.js": {
-      "previous_blob": "c850431f4bae6d7125f4ac364dddf0edb3624881",
-      "approved_blob": "25711b0ba3a523072069f0b7d48d9bc5d3c91a6d",
-      "reason": "Owner requested a hidden-by-default wind timeline, available only for the standalone wind dataset, and compact RainViewer-style controls on 2026-12-19. Wind acquisition, forecast values and other datasets are unchanged."
+      "previous_blob": "25711b0ba3a523072069f0b7d48d9bc5d3c91a6d",
+      "approved_blob": "9a27586d2873861cb7a1ff396617609d3f6517ba",
+      "reason": "Owner authorized ET-PM2.5 and daily FIRMS hotspot layers with six-hour Thai-time controls, using Kuan Kreng as the prototype; preserve all existing datasets and wind-only timeline behavior."
     },
     "scripts/sync_development.py": {
       "previous_blob": "c0d8197ba53520ac371e767379290bebb229b575",
@@ -247,19 +247,19 @@
       "reason": "Owner authorized repair of stale Public WeatherNext data on 2026-12-08. Verified TLS, durable API reservations, existing storage/Gateway and LAB isolation remain enforced; targeted manual refresh only."
     },
     ".github/workflows/pages.yml": {
-      "previous_blob": "fbfbb4ae935723fb813ba2ac6a734f635069d98a",
-      "approved_blob": "3633b2a30231bf010fa59b4f5afc4cae6251cd5a",
-      "reason": "Owner authorized NOAA GFS 10m 0–72h hourly wind and timeline on 2026-12-19, based on Kuan Kreng. Only wind controls, native acquisition, cache and publishing were changed; other layers, model data, LAB and Android source remain unchanged."
+      "previous_blob": "3633b2a30231bf010fa59b4f5afc4cae6251cd5a",
+      "approved_blob": "1f0c0329c87af01350e3041bc2074e7804f393a3",
+      "reason": "Owner authorized ET-PM2.5 and daily FIRMS hotspot layers with six-hour Thai-time controls, using Kuan Kreng as the prototype; preserve all existing datasets and wind-only timeline behavior."
     },
     "README.md": {
-      "previous_blob": "4f187d4f21ef54c52b762a64083938da57380d29",
-      "approved_blob": "704ccd1b420cb87c02aaeba2439374edab1f85b1",
-      "reason": "Owner requested a hidden-by-default wind timeline, available only for the standalone wind dataset, and compact RainViewer-style controls on 2026-12-19. Wind acquisition, forecast values and other datasets are unchanged."
+      "previous_blob": "704ccd1b420cb87c02aaeba2439374edab1f85b1",
+      "approved_blob": "9006cffc75b967fa5f026ec9c01e8b2bea7d0c87",
+      "reason": "Owner authorized ET-PM2.5 and daily FIRMS hotspot layers with six-hour Thai-time controls, using Kuan Kreng as the prototype; preserve all existing datasets and wind-only timeline behavior."
     },
     "assets/layers.js": {
-      "previous_blob": "fb8cc8586be5542523ff677ccf938f3fccdcc0a8",
-      "approved_blob": "a2678eb77988daebe43758bc3911f7ab55518839",
-      "reason": "Owner requested a hidden-by-default wind timeline, available only for the standalone wind dataset, and compact RainViewer-style controls on 2026-12-19. Wind acquisition, forecast values and other datasets are unchanged."
+      "previous_blob": "a2678eb77988daebe43758bc3911f7ab55518839",
+      "approved_blob": "865151537a3075a47b6fe763519e259fe9881018",
+      "reason": "Owner authorized ET-PM2.5 and daily FIRMS hotspot layers with six-hour Thai-time controls, using Kuan Kreng as the prototype; preserve all existing datasets and wind-only timeline behavior."
     },
     "assets/precipitation-legend.js": {
       "previous_blob": "b70c625281c31d97698d1f00081647f97186e70d",
@@ -302,9 +302,9 @@
       "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
     },
     ".gitignore": {
-      "previous_blob": "5bcf5888044e08509e17d819da89a2a4085d4770",
-      "approved_blob": "a5b27c4756ddbd589863186cf488bad0e9f2098b",
-      "reason": "Owner authorized NOAA GFS 10m 0–72h hourly wind and timeline on 2026-12-19, based on Kuan Kreng. Only wind controls, native acquisition, cache and publishing were changed; other layers, model data, LAB and Android source remain unchanged."
+      "previous_blob": "a5b27c4756ddbd589863186cf488bad0e9f2098b",
+      "approved_blob": "dbc429e92174f3df33f52c5742c198713bf4360c",
+      "reason": "Owner authorized ET-PM2.5 and daily FIRMS hotspot layers with six-hour Thai-time controls, using Kuan Kreng as the prototype; preserve all existing datasets and wind-only timeline behavior."
     }
   }
 }

@@ -1,6 +1,8 @@
 data/live/
 _wind-cache/
 _wind-plan.json
+_air-cache/
+_air-plan.json
 __pycache__/
 _site/
 _radargis_catalog.json
