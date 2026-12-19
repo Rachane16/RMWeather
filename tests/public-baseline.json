@@ -9,9 +9,9 @@
     ".gitattributes": "43efc3e8ef52e4db2697d951549479b1b0f68208",
     ".github/workflows/android.yml": "9536c0896c61a0141a382d1eac9025d1f9480849",
     ".github/workflows/lab-forecast.yml": "551fe31f740aba2317b2f36c67c34cc18e527a1f",
-    ".github/workflows/pages.yml": "fbfbb4ae935723fb813ba2ac6a734f635069d98a",
-    ".gitignore": "5bcf5888044e08509e17d819da89a2a4085d4770",
-    "README.md": "96f218da33d60c56a0870ce0bb3e33d57fa11f3b",
+    ".github/workflows/pages.yml": "3633b2a30231bf010fa59b4f5afc4cae6251cd5a",
+    ".gitignore": "a5b27c4756ddbd589863186cf488bad0e9f2098b",
+    "README.md": "4f187d4f21ef54c52b762a64083938da57380d29",
     "android/README.md": "d14f33ab74794158fb53d9ee2bd574d23b991fe3",
     "android/app/build.gradle": "b55cc3006f1661b7e5647cbc4af2e24449b1e11b",
     "android/app/src/main/AndroidManifest.xml": "f607186c12860e6e87df36d0af77c5241696d741",
@@ -39,7 +39,7 @@
     "android/scripts/smoke-test.sh": "55ceb46e0f5c5f4811317d9269572d04049d2d47",
     "android/settings.gradle": "75a97de349914f626feedd0cf160cbd03619aecf",
     "assets/app-update.js": "16f386a5ae7861f3ee20f822825c302a2a27288a",
-    "assets/app.js": "3be5bd32ae0325e278a489649b388cb6d3dfb93e",
+    "assets/app.js": "c850431f4bae6d7125f4ac364dddf0edb3624881",
     "assets/camera-refresh.css": "71d4e070b44bc03f048793d56aa4767396e8d634",
     "assets/development-access.js": "3c37f326ba5dc22bfbe300882ef3f77e892afcfd",
     "assets/development-data.js": "86a7c3cb21497d4226f2d6e4a290f19526badea8",
@@ -86,7 +86,7 @@
     "assets/windy-embed.js": "8c44b2641705304f089342eb8d2e0bbe765fe6bd",
     "assets/windy-widget.css": "b7148d25f9fd7a892ea79a23951a7794ffd53e6a",
     "assets/workspace-ui.css": "6eebdcca3f153dda4c005a1c2d37a1f2d295a64e",
-    "assets/workspace-ui.js": "d57d0f245def87d11f0aab64319357f55bee4398",
+    "assets/workspace-ui.js": "05b1936fa225ffcd36d95358837b8ba266787c9b",
     "data/config/model-rain-palettes.json": "8ce63d446a0efb2e2251f96df70ac75129991fb5",
     "data/radargis-fallback/05b682ef6d1adb98362b90af.png": "17f54cba9f67168093f86f59a93f0f5bd535790b",
     "data/radargis-fallback/14c28c87adf16742366ebe1f.png": "6f9adfacd59ae36d73c8ca5f70b19429a43b7f1c",
@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "436caabc38d7a364435dbd25bce21cb1bb04623e",
+    "index.html": "f66b8f4dfe3c1dc1bfb23dbc4588bf96c723af73",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -217,14 +217,14 @@
   "remote_verified_date_bangkok": "2026-11-29",
   "approved_public_ui_changes": {
     "index.html": {
-      "previous_blob": "bf2556422bbfacb89063aba04d8529a7f08647e9",
-      "approved_blob": "436caabc38d7a364435dbd25bce21cb1bb04623e",
-      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+      "previous_blob": "436caabc38d7a364435dbd25bce21cb1bb04623e",
+      "approved_blob": "f66b8f4dfe3c1dc1bfb23dbc4588bf96c723af73",
+      "reason": "Owner authorized NOAA GFS 10m 0–72h hourly wind and timeline on 2026-12-19, based on Kuan Kreng. Only wind controls, native acquisition, cache and publishing were changed; other layers, model data, LAB and Android source remain unchanged."
     },
     "assets/workspace-ui.js": {
-      "previous_blob": "43280b4f2cce87d66b59f81cb415d2bcbfee9ba1",
-      "approved_blob": "d57d0f245def87d11f0aab64319357f55bee4398",
-      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+      "previous_blob": "d57d0f245def87d11f0aab64319357f55bee4398",
+      "approved_blob": "05b1936fa225ffcd36d95358837b8ba266787c9b",
+      "reason": "Owner authorized NOAA GFS 10m 0–72h hourly wind and timeline on 2026-12-19, based on Kuan Kreng. Only wind controls, native acquisition, cache and publishing were changed; other layers, model data, LAB and Android source remain unchanged."
     },
     "assets/lab.js": {
       "previous_blob": "3e65bd29866bcb6597f186887cc79884de632ea8",
@@ -237,9 +237,9 @@
       "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
     },
     "assets/app.js": {
-      "previous_blob": "a958fe1189e80f51b7bfda3212913227c3fbc7f0",
-      "approved_blob": "3be5bd32ae0325e278a489649b388cb6d3dfb93e",
-      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+      "previous_blob": "3be5bd32ae0325e278a489649b388cb6d3dfb93e",
+      "approved_blob": "c850431f4bae6d7125f4ac364dddf0edb3624881",
+      "reason": "Owner authorized NOAA GFS 10m 0–72h hourly wind and timeline on 2026-12-19, based on Kuan Kreng. Only wind controls, native acquisition, cache and publishing were changed; other layers, model data, LAB and Android source remain unchanged."
     },
     "scripts/sync_development.py": {
       "previous_blob": "c0d8197ba53520ac371e767379290bebb229b575",
@@ -247,14 +247,14 @@
       "reason": "Owner authorized repair of stale Public WeatherNext data on 2026-12-08. Verified TLS, durable API reservations, existing storage/Gateway and LAB isolation remain enforced; targeted manual refresh only."
     },
     ".github/workflows/pages.yml": {
-      "previous_blob": "51345f1a22ffe9a22a71d7df7b0619b5b0cf52b2",
-      "approved_blob": "fbfbb4ae935723fb813ba2ac6a734f635069d98a",
-      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+      "previous_blob": "fbfbb4ae935723fb813ba2ac6a734f635069d98a",
+      "approved_blob": "3633b2a30231bf010fa59b4f5afc4cae6251cd5a",
+      "reason": "Owner authorized NOAA GFS 10m 0–72h hourly wind and timeline on 2026-12-19, based on Kuan Kreng. Only wind controls, native acquisition, cache and publishing were changed; other layers, model data, LAB and Android source remain unchanged."
     },
     "README.md": {
-      "previous_blob": "1618ecc47f92eb0b211aa4a0764bb24175adf583",
-      "approved_blob": "96f218da33d60c56a0870ce0bb3e33d57fa11f3b",
-      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+      "previous_blob": "96f218da33d60c56a0870ce0bb3e33d57fa11f3b",
+      "approved_blob": "4f187d4f21ef54c52b762a64083938da57380d29",
+      "reason": "Owner authorized NOAA GFS 10m 0–72h hourly wind and timeline on 2026-12-19, based on Kuan Kreng. Only wind controls, native acquisition, cache and publishing were changed; other layers, model data, LAB and Android source remain unchanged."
     },
     "assets/layers.js": {
       "previous_blob": "f733427b573e1cb5571f84a124edecbddb3f3c60",
@@ -300,6 +300,11 @@
       "previous_blob": "8631d0bf70251d37a6899f931b3a3540673bd574",
       "approved_blob": "b3a5adeb52c79d534de877c3ffda02cc56ffe421",
       "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    ".gitignore": {
+      "previous_blob": "5bcf5888044e08509e17d819da89a2a4085d4770",
+      "approved_blob": "a5b27c4756ddbd589863186cf488bad0e9f2098b",
+      "reason": "Owner authorized NOAA GFS 10m 0–72h hourly wind and timeline on 2026-12-19, based on Kuan Kreng. Only wind controls, native acquisition, cache and publishing were changed; other layers, model data, LAB and Android source remain unchanged."
     }
   }
 }

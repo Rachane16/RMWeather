@@ -4,7 +4,7 @@
 class WorkspacePanels {
   constructor(mobile=false){
     this.mobile=mobile;
-    this.open={sidebar:!mobile,display:false,maptools:false,basemap:false,weather:false,timeline:false,advance:false,development:false};
+    this.open={sidebar:!mobile,display:false,maptools:false,basemap:false,weather:false,timeline:false,advance:false,development:false,windtime:false};
     this.minimized={};
   }
   setOpen(name,on){
@@ -38,9 +38,9 @@ function initWorkspaceUI(){
    controls.querySelector('[data-clock-play]').addEventListener('click',()=>{if(kind==='model')window.forecastLayers?.togglePlayback('model');else $('radar-play').click();});
    controls.querySelectorAll('[data-clock-step]').forEach(b=>b.addEventListener('click',()=>{const direction=Number(b.dataset.clockStep);if(kind==='model')window.forecastLayers?.step('model',direction);else{stopRadar();if(radarFrames.length)showRadarFrame((Number($('radar-slider').value)+direction+radarFrames.length)%radarFrames.length);}}));
   }
-  const panels={sidebar:'sidebar',display:'display-panel',maptools:'maptools-panel',basemap:'basemap-panel',weather:'overview-panel',timeline:'radar-player',advance:'advance-forecast-panel',development:'development-timeline'};
-  const launchers={sidebar:'layers-toggle',display:'display-toggle',maptools:'maptools-toggle',basemap:'basemap-toggle',timeline:'timeline-toggle',advance:'advance-forecast-toggle',development:'development-timeline-toggle'};
-  const captions={sidebar:'ชั้นข้อมูล',display:'ชั้นข้อมูลและการแสดงผล',maptools:'เครื่องมือแผนที่',basemap:'แผนที่ฐาน',weather:'สภาพอากาศ',windy:'ตัวเลือกแผนที่อากาศ',seven:'พยากรณ์ 7 วัน',timeline:'ภาพและเวลา',development:'แบบจำลองพยากรณ์'};
+  const panels={sidebar:'sidebar',display:'display-panel',maptools:'maptools-panel',basemap:'basemap-panel',weather:'overview-panel',timeline:'radar-player',advance:'advance-forecast-panel',development:'development-timeline',windtime:'wind-forecast-panel'};
+  const launchers={sidebar:'layers-toggle',display:'display-toggle',maptools:'maptools-toggle',basemap:'basemap-toggle',timeline:'timeline-toggle',advance:'advance-forecast-toggle',development:'development-timeline-toggle',windtime:'wind-timeline-toggle'};
+  const captions={sidebar:'ชั้นข้อมูล',display:'ชั้นข้อมูลและการแสดงผล',maptools:'เครื่องมือแผนที่',basemap:'แผนที่ฐาน',weather:'สภาพอากาศ',windy:'ตัวเลือกแผนที่อากาศ',seven:'พยากรณ์ 7 วัน',timeline:'ภาพและเวลา',development:'แบบจำลองพยากรณ์',windtime:'พยากรณ์ลม'};
   const minimizeButtons={};
   const advanceSelection=new WindyPointSelection();
 
@@ -101,7 +101,7 @@ function initWorkspaceUI(){
       }
       button.setAttribute('aria-expanded',String(!mini));button.setAttribute('aria-label',`${mini?'ขยาย':'ย่อ'}${captions[key]}`);
     });
-    renderDock();
+    renderDock();window.windForecast?.syncUI();
   }
   function restoreLatest(){stopRadar();if(radarFrames.length)showRadarFrame(defaultRadarIndex(radarKind,radarFrames));}
   function setOpen(name,on){
@@ -152,7 +152,8 @@ function initWorkspaceUI(){
     ['windy','#windy-controls>header',null,'windy-controls-body'],
     ['seven','#seven-day-panel>header',null,'seven-day-tmd'],
     ['timeline','#radar-player>.radar-player-top','radar-close','radar-slider'],
-    ['development','#development-timeline>header','development-timeline-close','development-timeline-body']
+    ['development','#development-timeline>header','development-timeline-close','development-timeline-body'],
+    ['windtime','#wind-forecast-panel>header','wind-forecast-close','wind-forecast-body']
   ];
   headers.forEach(([key,selector,closeID,body])=>{
     const header=document.querySelector(selector),close=closeID?$(closeID):header.querySelector('[data-close-tool]');
@@ -181,7 +182,7 @@ function initWorkspaceUI(){
   $('map-zoom-out').addEventListener('click',()=>map.gl.zoomOut());
   $('reset-layers').addEventListener('click',()=>{radarSelected=true;const catalogue=state.open.sidebar;state.closeAll();state.open.sidebar=catalogue;render();});
   media.addEventListener('change',event=>{const previous=state.open.timeline;state.setMobile(event.matches);if(previous&&!state.open.timeline)restoreLatest();render();});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'){setOpen('timeline',false);setOpen('weather',false);setOpen('advance',false);setOpen('development',false);if(desktopWebsite())pinCatalogue();}});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'){setOpen('timeline',false);setOpen('weather',false);setOpen('advance',false);setOpen('development',false);setOpen('windtime',false);if(desktopWebsite())pinCatalogue();}});
   document.addEventListener('pointerdown',event=>{
     if(event.target.closest('dialog'))return;
     if(desktopWebsite()&&!event.target.closest('#sidebar,#development-dialog,.category-nav,#development-open,#weather-map-panel'))pinCatalogue();

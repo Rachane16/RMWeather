@@ -31,7 +31,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check -r requirements-wind.txt
       - run: python -m unittest discover -s tests
+      - run: node --check assets/wind-forecast.js
       - run: node --check assets/timezone.js
       - run: node --check assets/app.js
       - run: node --check assets/layers.js
@@ -67,8 +69,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install --disable-pip-version-check certifi
+      - run: python -m pip install --disable-pip-version-check certifi -r requirements-wind.txt
       - run: python scripts/sync_data.py
+      - name: Select a complete NOAA 72-hour wind run
+        id: wind_plan
+        run: python scripts/sync_wind_forecast.py --prepare
+      - uses: actions/cache/restore@v4
+        id: wind_cache
+        with:
+          path: _wind-cache
+          key: ${{ steps.wind_plan.outputs.cache_key }}
+          restore-keys: gfs10m-v1-
+      - name: Refresh hourly NOAA GFS 10m wind only
+        id: wind_sync
+        continue-on-error: true
+        run: python scripts/sync_wind_forecast.py
+      - uses: actions/cache/save@v4
+        if: steps.wind_sync.outcome == 'success' && steps.wind_cache.outputs.cache-hit != 'true'
+        with:
+          path: _wind-cache
+          key: ${{ steps.wind_plan.outputs.cache_key }}
       - name: Update Thailand Windy webcams
         run: python scripts/sync_windy.py
         env:

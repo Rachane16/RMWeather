@@ -1,0 +1,3 @@
+# Native NOAA GRIB2 U10/V10 decoding, as in the Kuan Kreng wind adapter.
+numpy>=1.26,<3
+eccodes>=2.38,<3

@@ -1,5 +1,7 @@
 # RMWeather
 
+ลม NOAA GFS ระดับ 10 เมตรมีแถบเวลารายชั่วโมงตั้งแต่เวลาปัจจุบันถึง +72 ชั่วโมง (73 เฟรม) เปิดด้วยปุ่ม **ลม · NOAA GFS 10 เมตร** บนแผนที่ หรือหมวดลม ใช้ค่าลม native 0.25° และระบบตรวจรอบ/เวลา/กริดจากโปรเจกต์ควนเคร็ง โดยคงแผนที่และเส้นลมของ RMWeather ดู [ข้อมูลและการทดสอบลม 72 ชั่วโมง](docs/wind-forecast-72h.md)
+
 นำชุด TMD RADARGIS และเรดาร์ RODDSS ออกจากเว็บไซต์แล้ว เนื่องจากข้อมูลไม่อัปเดต หยุดดึงและเผยแพร่ snapshot ของสองชุดนี้ โดยคง RainViewer, เรดาร์ TMD ภาคใต้, SWIRLS และข้อมูลอื่นไว้ตามเดิม สเกลสี RainViewer เทียบเกณฑ์ TMD ยังคงเดิม
 
 แก้ไขเฉพาะเว็บไซต์คอมพิวเตอร์: เมนูหมวดด้านบนเปิดรายละเอียดรายหมวดในแถบซ้าย ส่วนแกลเลอรี MAP LAYERS กลับมาตรึงเมื่อใช้เครื่องมืออื่น พฤติกรรมมือถือและ Android คงเดิม การเผยแพร่ที่ระบุ `[desktop-only]` ในชื่อ PR และ commit จะข้าม Android workflow เพื่อไม่สร้าง APK/Release ใหม่
@@ -29,8 +31,9 @@ Android 1.3 คง package และกุญแจลงนามเดิม �
 ใช้ Python 3.12 ขึ้นไป และ Node สำหรับตรวจ syntax โดยไม่ต้องติดตั้ง npm packages
 
 ```sh
-python -m pip install certifi
+python -m pip install certifi -r requirements-wind.txt
 python scripts/sync_data.py
+python scripts/sync_wind_forecast.py
 python -m http.server 8766 --bind 127.0.0.1
 ```
 

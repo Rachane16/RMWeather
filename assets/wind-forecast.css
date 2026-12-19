@@ -1,0 +1,25 @@
+#wind-forecast-panel{position:absolute;z-index:875;left:50%;transform:translateX(-50%);bottom:calc(var(--playback-bottom,26px) + 108px);width:min(510px,calc(100% - 32px));max-height:45vh;overflow:auto;background:var(--surface,#fff);color:var(--ink,#203c36);border:1px solid var(--line,#d6e1da);border-radius:14px;box-shadow:0 8px 28px #10272424;padding:14px;font-size:13px}
+#wind-forecast-panel[hidden]{display:none}
+#wind-forecast-panel>header{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:10px}
+#wind-forecast-panel h2{font-size:16px;margin:0}
+#wind-forecast-panel .eyebrow{margin:0 0 3px;font-size:10px}
+#wind-forecast-panel .wind-clock-heading{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#wind-forecast-panel time{font-size:15px;font-weight:600}
+#wind-forecast-lead{font-size:12px;white-space:nowrap;color:var(--accent,#267763)}
+#wind-forecast-slider{width:100%;margin:14px 0 6px;accent-color:#257e76;cursor:pointer}
+#wind-forecast-panel .wind-time-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted,#657d75)}
+#wind-forecast-panel .wind-clock-controls{display:flex;gap:7px;margin:12px 0 9px}
+#wind-forecast-panel .wind-clock-controls button{min-height:36px;padding:6px 12px;border:1px solid var(--border,#d6e1da);border-radius:8px;background:var(--bg,#f1f6f3);color:inherit;cursor:pointer}
+#wind-forecast-panel .wind-clock-controls button:disabled{opacity:.45;cursor:default}
+#wind-forecast-panel .wind-clock-controls button:focus-visible,#wind-forecast-slider:focus-visible,#wind-timeline-toggle:focus-visible{outline:2px solid #258877;outline-offset:3px}
+#wind-forecast-panel p{line-height:1.5;margin:6px 0}
+#wind-forecast-range,#wind-forecast-run,#wind-forecast-status{font-size:11px;color:var(--muted,#657d75)}
+#wind-forecast-panel.is-minimized #wind-forecast-body{display:none}
+#wind-forecast-panel.is-minimized>header{margin:0}
+#wind-timeline-toggle{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:2px;max-width:220px;border:1px solid var(--line,#d6e1da);border-radius:10px;background:var(--surface,#fff);color:var(--ink,#203c36);padding:8px 12px;box-shadow:0 3px 12px #10272412;cursor:pointer;text-align:left;font-size:12px}
+#wind-timeline-toggle[hidden]{display:none}
+#wind-timeline-time{font-size:10px;opacity:.8;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-theme=dark] #wind-forecast-panel,[data-theme=dark] #wind-timeline-toggle{background:#18352e;color:#e7f1eb;border-color:#36554c}
+[data-theme=dark] #wind-forecast-panel .wind-clock-controls button{background:#23453b;border-color:#36554c}
+[data-theme=dark] #wind-forecast-panel .wind-time-scale,[data-theme=dark] #wind-forecast-range,[data-theme=dark] #wind-forecast-run,[data-theme=dark] #wind-forecast-status{color:#a7bdb3}
+@media(max-width:700px){#wind-forecast-panel{left:12px;transform:none;bottom:calc(var(--playback-bottom,26px) + 108px);width:calc(100% - 24px);max-height:40vh;padding:12px}#wind-timeline-toggle{padding:6px 9px;max-width:160px;font-size:11px}#wind-timeline-time{font-size:9px}#wind-forecast-panel time{font-size:13px}}
