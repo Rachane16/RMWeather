@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const {validate,recordsFor,WindTimeline}=require('../assets/wind-forecast.js');
+const {validate,recordsFor,WindTimeline,windOnly}=require('../assets/wind-forecast.js');
 const {sampleWind}=require('../assets/map-engine.js');
 function forecast(shift=0){
  const run='2026-12-19T06:00:00Z',start=Date.parse(run)+(7+shift)*3600000;
@@ -32,18 +32,46 @@ test('Now in a retained snapshot means the actual current hour and expired snaps
  const s=new WindTimeline(()=>now);s.update(d);assert.equal(s.index,4);
  now+=80*3600000;s.now();assert.equal(s.frame,null);
 });
-function harness(){
+test('wind playback is available only for wind alone, excluding default radar, stations and model or weather overlays',()=>{
+ const enabled={wind:true,radar:true,cameras:false};
+ assert.equal(windOnly({enabled,rainVisibility:{rainviewer:true}}),false);
+ assert.equal(windOnly({enabled,rainVisibility:{rainviewer:false}}),true);
+ assert.equal(windOnly({enabled:{...enabled,wind:false}}),false);
+ for(const key of ['cameras','water','weather','thaiwater','rain','dam','windycams'])assert.equal(windOnly({enabled:{...enabled,[key]:true}}),false,key);
+ for(const source of ['radar','nowcast','rainviewer'])assert.equal(windOnly({enabled,rainVisibility:{[source]:true}}),false,source);
+ for(const overlay of ['model','weatherMap','experimental'])assert.equal(windOnly({enabled,[overlay]:true}),false,overlay);
+});
+function harness({rainviewer=false}={}){
  const nodes={},events={},sent=[],pending=[];
  function node(id){return nodes[id]??={handlers:{},style:{},addEventListener(event,callback){this.handlers[event]=callback;},setAttribute(){}};}
- const window={workspaceUI:{isOpen:()=>true,setOpen(){}}};
+ let open=false;
+ const window={workspaceUI:{isOpen:name=>name==='windtime'&&open,setOpen(name,on){open=on;node('wind-forecast-panel').hidden=!on;window.windForecast?.syncUI();}}};
  class Clock extends Date{static now(){return Date.parse('2026-12-19T13:00:00Z');}}
- const env={window,document:{hidden:false,getElementById:node,addEventListener:(name,fn)=>events[name]=fn},datasets:{wind:{records:['current-only']}},enabled:{wind:true},map:{setWind:records=>sent.push(records)},view:'overview',bangkokTime:String,icon:()=>'',esc:String,renderResults(){},fetch:url=>new Promise((resolve,reject)=>pending.push({url,resolve,reject})),AbortSignal,TextDecoder,Uint8Array,Response,Blob,DecompressionStream,setInterval:()=>123,clearInterval(){},Date:Clock,console};
+ const env={window,document:{hidden:false,getElementById:node,addEventListener:(name,fn)=>events[name]=fn},datasets:{wind:{records:['current-only']}},enabled:{wind:true},rainVisibility:{rainviewer},map:{setWind:records=>sent.push(records)},view:'overview',bangkokTime:String,icon:()=>'',esc:String,renderResults(){},fetch:url=>new Promise((resolve,reject)=>pending.push({url,resolve,reject})),AbortSignal,TextDecoder,Uint8Array,Response,Blob,DecompressionStream,setInterval:()=>123,clearInterval(){},Date:Clock,console};
  vm.runInNewContext(fs.readFileSync(require.resolve('../assets/wind-forecast.js'),'utf8'),env);
  const settle=()=>new Promise(resolve=>setImmediate(resolve));
  async function answer(i,body){pending[i].resolve({ok:true,json:async()=>body,arrayBuffer:async()=>new TextEncoder().encode(JSON.stringify(body)).buffer});await settle();}
  async function load(){const d=forecast();await answer(0,{pack:'data/live/wind-forecast/gfs-2026121906-f007-079.json.gz',frames:73,model_run_time:d.model_run_time,window_start_utc:d.window_start_utc,window_end_utc:d.window_end_utc});await answer(1,d);}
  return {env,nodes,pending,sent,answer,load,settle,api:window.windForecast};
 }
+test('default RainViewer plus wind hides both clocks for wind and direct open requests cannot bypass solo mode',async()=>{
+ const h=harness({rainviewer:true});await h.load();
+ assert.equal(h.nodes['wind-clock-chip'].hidden,true);assert.equal(h.nodes['wind-timeline-toggle'].hidden,true);
+ h.api.open();assert.equal(h.env.window.workspaceUI.isOpen('windtime'),false);
+ h.nodes['wind-chip-play'].handlers.click();assert.equal(h.nodes['wind-chip-play'].textContent,'▶');
+ h.env.rainVisibility.rainviewer=false;h.api.syncUI();
+ assert.equal(h.nodes['wind-clock-chip'].hidden,false);assert.equal(h.env.window.workspaceUI.isOpen('windtime'),false);
+ h.nodes['wind-chip-play'].handlers.click();assert.equal(h.nodes['wind-chip-play'].textContent,'Ⅱ');
+});
+test('adding another dataset closes the wind panel, stops playback and restores current wind',async()=>{
+ const h=harness();await h.load();h.nodes['wind-chip-next'].handlers.click();
+ assert.equal(h.sent.at(-1)[0].data[0],10);
+ h.api.open();assert.equal(h.env.window.workspaceUI.isOpen('windtime'),true);
+ h.nodes['wind-forecast-play'].handlers.click();assert.equal(h.nodes['wind-chip-play'].textContent,'Ⅱ');
+ h.env.enabled.water=true;h.api.syncUI();
+ assert.equal(h.env.window.workspaceUI.isOpen('windtime'),false);assert.equal(h.nodes['wind-clock-chip'].hidden,true);
+ assert.equal(h.nodes['wind-chip-play'].textContent,'▶');assert.equal(h.sent.at(-1)[0].data[0],-10);
+});
 test('browser adapter retains dated forecast on refresh failure and disables wind when toggled off',async()=>{
  const h=harness();assert.deepEqual(h.sent[0],['current-only']);await h.load();
  h.nodes['wind-forecast-slider'].handlers.input({target:{value:'72'}});

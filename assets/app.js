@@ -76,7 +76,7 @@ function selectView(next,{openDetails=true}={}){
  if(view==='radar'){$('category-tools').innerHTML='<label class="control-label" for="radar-source">แหล่งภาพฝน</label><select id="radar-source" class="control-select"><option value="nowcast">SWIRLS · พยากรณ์ภาคใต้</option><option value="radar">TMD · ตรวจวัดภาคใต้</option><option value="rainviewer">RainViewer · ภาพรวม</option></select><div class="notice">ภาพสีเป็นผลิตภัณฑ์คนละชนิด โปรดอ่านสเกลจากต้นทางและเวลาในแถบเล่นภาพ</div>';$('radar-source').value=radarKind;$('radar-source').addEventListener('change',e=>{radarKind=e.target.value;setRainEnabled(radarKind,true);window.syncLayerMenu?.();renderResults();});}
  if($('camera-filter'))$('camera-filter').addEventListener('change',renderResults);
  if($('multiview'))$('multiview').addEventListener('click',showMultiview);
- renderResults();if(view==='wind')window.windForecast?.open();document.querySelector('.drawer-scroll').scrollTop=0;if(openDetails)openPanel();else{$('layer-catalog').hidden=false;$('layer-details').hidden=true;}window.syncLayerMenu?.();
+ renderResults();document.querySelector('.drawer-scroll').scrollTop=0;if(openDetails)openPanel();else{$('layer-catalog').hidden=false;$('layer-details').hidden=true;}window.syncLayerMenu?.();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('active')){applyCategoryLayers('none');setActiveCategory(null);return;}if(b.dataset.view==='water')waterKind='water';applyCategoryLayers(b.dataset.view);selectView(b.dataset.view,{openDetails:!matchMedia('(max-width:700px)').matches});if(matchMedia('(max-width:700px)').matches)window.workspaceUI?.setOpen('sidebar',false);}));
 $('search').addEventListener('input',renderResults);

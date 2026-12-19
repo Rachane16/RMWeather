@@ -16,6 +16,9 @@
   return data;
  }
  function frameAt(data,stamp){return data?.frames.find(f=>Date.parse(f.valid_time)===Date.parse(stamp))||null;}
+ function windOnly({enabled={},rainVisibility={},model=false,weatherMap=false,experimental=false}={}){
+  return Boolean(enabled.wind)&&!Object.entries(enabled).some(([key,on])=>key!=='wind'&&key!=='radar'&&on)&&!Object.values(rainVisibility).some(Boolean)&&!model&&!weatherMap&&!experimental;
+ }
  function recordsFor(data,frame){
   if(!frame)return null;
   const nx=data.longitudes.length,ny=data.latitudes.length;
@@ -30,15 +33,16 @@
   get frame(){return frameAt(this.data,this.selectedTime);}
   get index(){return this.data?.frames.findIndex(f=>f===this.frame)??-1;}
  }
- const api={validate,frameAt,recordsFor,WindTimeline};
+ const api={validate,frameAt,recordsFor,WindTimeline,windOnly};
  if(typeof module!=='undefined')module.exports=api;
  if(typeof document==='undefined')return;
 
  const state=new WindTimeline();
- let revision=0,loadedPack='',timer=null,lastFrame=null,lastRecords=null,lastSent,loading=false;
+ let revision=0,loadedPack='',timer=null,lastFrame=null,lastRecords=null,lastSent,loading=false,wasAvailable=false;
  const node=id=>document.getElementById(id);
  const format=value=>bangkokTime(value);
- const show=on=>window.workspaceUI.setOpen('windtime',on);
+ const available=()=>windOnly({enabled,rainVisibility:typeof rainVisibility==='undefined'?{}:rainVisibility,model:Boolean(window.forecastLayers?.active('model')),weatherMap:Object.values(window.weatherToolVisibility||{}).some(Boolean)||Boolean(window.workspaceUI?.isOpen('advance')),experimental:Boolean(map.experimentalWindRecords)});
+ const show=on=>{if(!on||available())window.workspaceUI.setOpen('windtime',on);};
  function stop(){clearInterval(timer);timer=null;syncUI();}
  function records(){
   if(!state.data)return datasets.wind?.records||null;
@@ -55,15 +59,20 @@
  }
  function detailHTML(){
   const d=state.data,w=datasets.wind;
-  return `<div class="wind-card">${icon('wind')}<p class="eyebrow">NOAA GFS / 10 METERS</p><h3>ลมพยากรณ์ล่วงหน้า 72 ชั่วโมง</h3><p>เวลาพยากรณ์: ${esc(format(d?state.selectedTime:w?.validTime))}<br>รอบแบบจำลอง: ${esc(format(d?.model_run_time||w?.refTime))}</p><p>กริดต้นทาง 0.25° · หน่วย m/s<br>ขอบเขต 5–21°N / 97–106°E</p><button type="button" class="popup-button" data-open-wind-forecast>เปิดแถบเวลาลม</button><p class="muted">${esc(message())}</p></div>`;
+  return `<div class="wind-card">${icon('wind')}<p class="eyebrow">NOAA GFS / 10 METERS</p><h3>ลมพยากรณ์ล่วงหน้า 72 ชั่วโมง</h3><p>เวลาพยากรณ์: ${esc(format(d?state.selectedTime:w?.validTime))}<br>รอบแบบจำลอง: ${esc(format(d?.model_run_time||w?.refTime))}</p><p>กริดต้นทาง 0.25° · หน่วย m/s<br>ขอบเขต 5–21°N / 97–106°E</p><button type="button" class="popup-button" data-open-wind-forecast ${available()?'':'disabled'}>เปิดแถบเวลาลม</button>${available()?'':'<p class="muted">แถบเวลาแสดงเมื่อเปิดเฉพาะชุดข้อมูลลม</p>'}<p class="muted">${esc(message())}</p></div>`;
  }
  function syncUI(){
+  const eligible=available(),changed=eligible!==wasAvailable;
+  wasAvailable=eligible;
+  if(!eligible&&changed){state.now();renderMap();}
   const open=window.workspaceUI?.isOpen('windtime');
-  if((!open||!enabled.wind||document.hidden)&&timer){clearInterval(timer);timer=null;}
+  if((!eligible||document.hidden)&&timer){clearInterval(timer);timer=null;}
+  if(!eligible&&open){show(false);return;}
   const frame=state.frame,index=state.index;
-  node('wind-timeline-toggle').hidden=!enabled.wind;
+  node('wind-clock-chip').hidden=!eligible||Boolean(open);
+  node('wind-timeline-toggle').hidden=!eligible;
   node('wind-timeline-toggle').setAttribute('aria-expanded',String(Boolean(open)));
-  node('wind-forecast-slider').disabled=!state.data;
+  node('wind-forecast-slider').disabled=!state.data||!eligible;
   node('wind-forecast-slider').value=Math.max(0,index);
   node('wind-forecast-slider').setAttribute('aria-valuetext',state.selectedTime?format(state.selectedTime):'ยังไม่มีข้อมูลพยากรณ์');
   node('wind-forecast-time').textContent=format(state.selectedTime||datasets.wind?.validTime);
@@ -74,21 +83,25 @@
   node('wind-forecast-start').textContent=currentStart?'ตอนนี้':'ต้นช่วง';
   node('wind-forecast-lead').textContent=frame?`${currentStart?'ล่วงหน้า':'จากต้นช่วง'} +${index} ชม.`:'—';
   node('wind-forecast-status').textContent=message();
-  node('wind-forecast-play').disabled=!state.data||!enabled.wind;
-  node('wind-forecast-play').textContent=timer?'Ⅱ':'▶';
-  node('wind-forecast-play').setAttribute('aria-label',timer?'หยุดเล่นพยากรณ์ลม':'เล่นพยากรณ์ลม');
-  node('wind-forecast-prev').disabled=!state.data||index<=0;
-  node('wind-forecast-next').disabled=!state.data||index>=72;
-  node('wind-forecast-now').disabled=!state.data;
+  node('wind-forecast-status').hidden=Boolean(state.data&&frame&&!state.warning&&Date.now()-Date.parse(state.data.window_start_utc)<=3*HOUR&&!map.experimentalWindRecords);
+  for(const id of ['wind-forecast-play','wind-chip-play']){
+   node(id).disabled=!state.data||!eligible;node(id).textContent=timer?'Ⅱ':'▶';
+   node(id).setAttribute('aria-label',timer?'หยุดเล่นพยากรณ์ลม':'เล่นพยากรณ์ลม');
+  }
+  for(const id of ['wind-forecast-prev','wind-chip-prev'])node(id).disabled=!state.data||!eligible||index<=0;
+  for(const id of ['wind-forecast-next','wind-chip-next'])node(id).disabled=!state.data||!eligible||index>=72;
+  node('wind-forecast-now').disabled=!state.data||!eligible;
   node('wind-timeline-time').textContent=state.selectedTime?format(state.selectedTime):'ล่วงหน้า 72 ชม.';
+  if(changed&&view==='wind')renderResults();
  }
- function render(){
+ function renderMap(){
   const next=enabled.wind?records():null;
   if(next!==lastSent){map.setWind(next);lastSent=next;}
-  if(!enabled.wind&&window.workspaceUI?.isOpen('windtime'))show(false);
-  syncUI();
  }
- function select(index){stop();state.select(index);render();if(view==='wind')renderResults();}
+ function render(){
+  syncUI();renderMap();window.syncPlaybackDock?.();
+ }
+ function select(index){if(!available())return;stop();state.select(index);render();if(view==='wind')renderResults();}
  async function loadJSON(url,compressed=false){
   const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(30000)});
   if(!response.ok)throw Error('Wind HTTP '+response.status);
@@ -122,13 +135,17 @@
  node('wind-forecast-prev').addEventListener('click',()=>select(Math.max(0,state.index-1)));
  node('wind-forecast-next').addEventListener('click',()=>select(Math.min(72,state.index+1)));
  node('wind-forecast-now').addEventListener('click',()=>{stop();state.now();render();if(view==='wind')renderResults();});
- node('wind-forecast-play').addEventListener('click',()=>{
-  if(timer){stop();return;}if(!state.data||!enabled.wind)return;
+ function togglePlay(){
+  if(timer){stop();return;}if(!state.data||!available())return;
   timer=setInterval(()=>{state.select((state.index+1)%73);render();if(view==='wind')renderResults();},1000);syncUI();
- });
+ }
+ node('wind-forecast-play').addEventListener('click',togglePlay);
+ node('wind-chip-play').addEventListener('click',togglePlay);
+ node('wind-chip-prev').addEventListener('click',()=>select(Math.max(0,state.index-1)));
+ node('wind-chip-next').addEventListener('click',()=>select(Math.min(72,state.index+1)));
  document.addEventListener('click',event=>{if(event.target.closest('[data-open-wind-forecast]'))show(true);});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
  node('reset-layers').addEventListener('click',()=>{stop();state.now();render();});
- root.windForecast={refresh,render,syncUI,detailHTML,open:()=>show(true)};
+ root.windForecast={refresh,render,syncUI,detailHTML,available,open:()=>show(true)};
  render();refresh();
 })(typeof window!=='undefined'?window:globalThis);

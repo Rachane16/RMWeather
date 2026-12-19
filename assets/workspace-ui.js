@@ -62,6 +62,7 @@ function initWorkspaceUI(){
   function renderDock(){
     const api=window.forecastLayers,model=Boolean(api?.active('model'));
     const available=playbackAvailability({radarSelected,radarEnabled:enabled.radar,model,advance:state.open.advance});
+    const wind=Boolean(window.windForecast?.available());
     for(const kind of ['radar','model']){
       const chip=$(kind+'-clock-chip');chip.hidden=!available[kind]||state.open.timeline||state.open.development;if(chip.hidden)continue;
       const forecastClock=kind==='model'?api.clock('model'):null;
@@ -77,7 +78,7 @@ function initWorkspaceUI(){
       chip.querySelectorAll('.playback-chip-buttons button').forEach(b=>b.disabled=!info.ready);
       const play=chip.querySelector('[data-clock-play]');play.textContent=info.playing?'Ⅱ':'▶';play.setAttribute('aria-label',info.playing?'หยุดภาพ':'เล่นภาพ');
     }
-    dock.hidden=Boolean(state.open.timeline||state.open.development||(!available.radar&&!available.model));
+    dock.hidden=Boolean(state.open.timeline||state.open.development||state.open.windtime||(!available.radar&&!available.model&&!wind));
     if(!enabled.radar&&state.open.timeline){state.open.timeline=false;$('radar-player').hidden=true;}
     if(!model&&state.open.development){state.open.development=false;$('development-timeline').hidden=true;}
   }
