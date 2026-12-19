@@ -54,14 +54,6 @@ jobs:
       - run: node --check service-worker.js
       - run: node --check assets/lab.js
       - run: node --test tests/*.test.js
-      - name: Check public RadarGIS access from the runner
-        if: github.event_name == 'pull_request'
-        run: python scripts/sync_radargis.py --probe
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request'
-        with:
-          name: radargis-connectivity
-          path: _radargis_probe.json
   deploy:
     if: github.event_name != 'pull_request'
     needs: check
@@ -77,27 +69,6 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --disable-pip-version-check certifi
       - run: python scripts/sync_data.py
-      - name: Read TMD RadarGIS catalog
-        id: radargis_catalog
-        run: python scripts/sync_radargis.py --catalog
-      - uses: actions/cache/restore@v4
-        id: radargis_cache
-        with:
-          path: |
-            data/live/radargis.json
-            data/live/radargis
-          key: radargis-v2-${{ steps.radargis_catalog.outputs.key }}
-          restore-keys: radargis-v2-
-      - name: Update TMD RadarGIS overlays
-        id: radargis_sync
-        run: python scripts/sync_radargis.py
-      - uses: actions/cache/save@v4
-        if: steps.radargis_sync.outputs.ok == 'true' && steps.radargis_cache.outputs.cache-hit != 'true'
-        with:
-          path: |
-            data/live/radargis.json
-            data/live/radargis
-          key: radargis-v2-${{ steps.radargis_catalog.outputs.key }}
       - name: Update Thailand Windy webcams
         run: python scripts/sync_windy.py
         env:

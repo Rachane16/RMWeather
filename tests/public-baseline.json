@@ -9,9 +9,9 @@
     ".gitattributes": "43efc3e8ef52e4db2697d951549479b1b0f68208",
     ".github/workflows/android.yml": "9536c0896c61a0141a382d1eac9025d1f9480849",
     ".github/workflows/lab-forecast.yml": "551fe31f740aba2317b2f36c67c34cc18e527a1f",
-    ".github/workflows/pages.yml": "51345f1a22ffe9a22a71d7df7b0619b5b0cf52b2",
+    ".github/workflows/pages.yml": "fbfbb4ae935723fb813ba2ac6a734f635069d98a",
     ".gitignore": "5bcf5888044e08509e17d819da89a2a4085d4770",
-    "README.md": "1618ecc47f92eb0b211aa4a0764bb24175adf583",
+    "README.md": "96f218da33d60c56a0870ce0bb3e33d57fa11f3b",
     "android/README.md": "d14f33ab74794158fb53d9ee2bd574d23b991fe3",
     "android/app/build.gradle": "b55cc3006f1661b7e5647cbc4af2e24449b1e11b",
     "android/app/src/main/AndroidManifest.xml": "f607186c12860e6e87df36d0af77c5241696d741",
@@ -39,7 +39,7 @@
     "android/scripts/smoke-test.sh": "55ceb46e0f5c5f4811317d9269572d04049d2d47",
     "android/settings.gradle": "75a97de349914f626feedd0cf160cbd03619aecf",
     "assets/app-update.js": "16f386a5ae7861f3ee20f822825c302a2a27288a",
-    "assets/app.js": "a958fe1189e80f51b7bfda3212913227c3fbc7f0",
+    "assets/app.js": "3be5bd32ae0325e278a489649b388cb6d3dfb93e",
     "assets/camera-refresh.css": "71d4e070b44bc03f048793d56aa4767396e8d634",
     "assets/development-access.js": "3c37f326ba5dc22bfbe300882ef3f77e892afcfd",
     "assets/development-data.js": "86a7c3cb21497d4226f2d6e4a290f19526badea8",
@@ -64,10 +64,10 @@
     "assets/lab.js": "dcdd5c809bac11cda708124b238f65e924e47fb5",
     "assets/layer-refresh.css": "47d13598e6c6e1cccf20b02b2eb2209ce50260f2",
     "assets/layers.css": "b92888f9f2bf0dceec16fb94746e4b0bc5c2ec39",
-    "assets/layers.js": "f733427b573e1cb5571f84a124edecbddb3f3c60",
+    "assets/layers.js": "fb8cc8586be5542523ff677ccf938f3fccdcc0a8",
     "assets/map-engine.js": "2e895542d4363f7da453c4850c8c9dde4f1807f5",
     "assets/model-rain-palettes.js": "344398450cc687200707f75ce8e4669670816e43",
-    "assets/precipitation-legend.js": "b70c625281c31d97698d1f00081647f97186e70d",
+    "assets/precipitation-legend.js": "f0525c76e5e06f97a9b3f601732d487569a7c17a",
     "assets/pwa.js": "097e96ed6db8b5d1c2b098f4d8e0289f499a4789",
     "assets/pwa/icon-192.png": "9d2fc6aa929c8874ad5212e95ab273e582c3bd77",
     "assets/pwa/icon-512.png": "99e774103751c6efdf91bdbc0a8e0c6e473b0a5d",
@@ -86,7 +86,7 @@
     "assets/windy-embed.js": "8c44b2641705304f089342eb8d2e0bbe765fe6bd",
     "assets/windy-widget.css": "b7148d25f9fd7a892ea79a23951a7794ffd53e6a",
     "assets/workspace-ui.css": "6eebdcca3f153dda4c005a1c2d37a1f2d295a64e",
-    "assets/workspace-ui.js": "43280b4f2cce87d66b59f81cb415d2bcbfee9ba1",
+    "assets/workspace-ui.js": "d57d0f245def87d11f0aab64319357f55bee4398",
     "data/config/model-rain-palettes.json": "8ce63d446a0efb2e2251f96df70ac75129991fb5",
     "data/radargis-fallback/05b682ef6d1adb98362b90af.png": "17f54cba9f67168093f86f59a93f0f5bd535790b",
     "data/radargis-fallback/14c28c87adf16742366ebe1f.png": "6f9adfacd59ae36d73c8ca5f70b19429a43b7f1c",
@@ -166,15 +166,15 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "bf2556422bbfacb89063aba04d8529a7f08647e9",
+    "index.html": "436caabc38d7a364435dbd25bce21cb1bb04623e",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
     "scripts/development_storage.py": "87ba423dcef219dcd125a7899fc11949388129cb",
     "scripts/lab_config.json": "3382ec51ca2a82401f4da08b7e5fa2b784a225c5",
     "scripts/lab_storage.py": "a1ba50269bacbb52f21ee2066d9286eb8d3a3b2f",
-    "scripts/package_public.py": "28fdc516c209677817ac13d11b77e13356472853",
-    "scripts/sync_data.py": "f8614212e993fbf9c88df0b9b83a97dba2b328ea",
+    "scripts/package_public.py": "6a60aee38229cdab5e07574fdf7833567db504c1",
+    "scripts/sync_data.py": "dfd38255223a131d2938406cba4a42289910b490",
     "scripts/sync_development.py": "199c3f7393c534bb9e218e11a0079422c01f07d7",
     "scripts/sync_lab_forecast.py": "3cd3157b0cff770b9040ccd15ae5afcf4df03c77",
     "scripts/sync_radargis.py": "e1fd030e37c1216fe34bc2453c78861c30dc9c50",
@@ -182,7 +182,7 @@
     "service-worker.js": "2d4e8f6d5c248aa8d024753b943241e678f48f08",
     "tests/bangkok-time.test.js": "6c05cf35f8ffe8a0eaa61ee70203901c1be872c6",
     "tests/camera-scope.test.js": "6b79f23c97a601c789570645198b3ee914552a3e",
-    "tests/category-navigation.test.js": "7f88c8ab36069b717806f35e0d2be088ff3efa1e",
+    "tests/category-navigation.test.js": "999bcc88cafcce16307dec930a8bf80fc53d1a0d",
     "tests/compact-model-time.test.js": "a3139780b3c13f1e0cdeb850d5aa649ff961250c",
     "tests/development-access.test.js": "89dd3f180a4437ad80001109b6500c70600afa3d",
     "tests/development.test.js": "0262b3cc5c42a776277722531b2daa9ba9749e44",
@@ -190,7 +190,7 @@
     "tests/hydro.test.js": "084746c801bfe5bd1f01e1bc7e448dfee13dff74",
     "tests/lab-access.test.js": "742f6a36eb690a23f9965c649d40c42bd5a4bc9a",
     "tests/lab.test.js": "56710715ca00741eb33d0e143b5d66a49211173d",
-    "tests/layer-state.test.js": "bc1b4b3d3b9ada415464678a0bba4433b1054687",
+    "tests/layer-state.test.js": "f0714e7ae2434fb83e28ac4a5a3c7798a94aadcc",
     "tests/location.test.js": "192396f7b0b248f3477d19b2039099aa064a1c83",
     "tests/map-engine.test.js": "bb28eb82099a752e030bd9d4096d4f2c70774efb",
     "tests/model-launcher.test.js": "1eb9d5ef11096d64b3c4cf8c637ba94c4e34f20f",
@@ -198,10 +198,10 @@
     "tests/observation-card.test.js": "0c17e7802535b45d07c8a4f2d604947352777ea8",
     "tests/playback-availability.test.js": "188ca90564ee71488e950f8c986c509903d79c53",
     "tests/position-marker.test.js": "e46ce7e289c6fc8685e812e97f075ede855bec27",
-    "tests/precipitation-legend.test.js": "45a59d826958b9fc11a86d86a99349aaf2f59992",
+    "tests/precipitation-legend.test.js": "6771b9ba18c0a918d76641985e1b3ba480b80eaf",
     "tests/pwa.test.js": "24cfb2516c3479603c375922d0a5bb3abe4961ab",
     "tests/radargis-timeline.test.js": "1e2bfe05da4135fd40f02ac632f7bc29f9e106e9",
-    "tests/rainviewer-tmd.test.js": "f62f4e0db8237e95c801876828763a6abebf31d9",
+    "tests/rainviewer-tmd.test.js": "218ae0afc1deadece396b68dcd58a3cf87241cf8",
     "tests/release-update.test.js": "4b687bf9d156496ca36ea58d250498a6246e56e3",
     "tests/test_development.py": "449f16cd82294da2e5f501f8cf3b5833f40397d0",
     "tests/test_lab_forecast.py": "45f20f35c232184b8dbf814b37f85ebaa0ced975",
@@ -212,19 +212,19 @@
     "tests/wind-display.test.js": "366bbd0c581060295cecf042079fb25fcf1656d1",
     "tests/windy-embed.test.js": "09d666f64672c53d0767447e181b9a6b2b67b7ec",
     "tests/windy-location.test.js": "cdbe2b93ea0e20c3b0405512105dc4b8bf614d4f",
-    "tests/workspace-ui.test.js": "8631d0bf70251d37a6899f931b3a3540673bd574"
+    "tests/workspace-ui.test.js": "b3a5adeb52c79d534de877c3ffda02cc56ffe421"
   },
   "remote_verified_date_bangkok": "2026-11-29",
   "approved_public_ui_changes": {
     "index.html": {
-      "previous_blob": "47edf007d6ee8284e7b469727a8710188946592c",
-      "approved_blob": "bf2556422bbfacb89063aba04d8529a7f08647e9",
-      "reason": "Owner requested OpenStreetMap as the mobile website startup basemap on 2026-12-04 after incomplete iOS map loading. Desktop and native Android retain Positron; manual selection, pipelines and data unchanged."
+      "previous_blob": "bf2556422bbfacb89063aba04d8529a7f08647e9",
+      "approved_blob": "436caabc38d7a364435dbd25bce21cb1bb04623e",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
     },
     "assets/workspace-ui.js": {
-      "previous_blob": "fbc3f93109ef8d8c490a1b20897e47868747c958",
-      "approved_blob": "43280b4f2cce87d66b59f81cb415d2bcbfee9ba1",
-      "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
+      "previous_blob": "43280b4f2cce87d66b59f81cb415d2bcbfee9ba1",
+      "approved_blob": "d57d0f245def87d11f0aab64319357f55bee4398",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
     },
     "assets/lab.js": {
       "previous_blob": "3e65bd29866bcb6597f186887cc79884de632ea8",
@@ -237,9 +237,9 @@
       "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
     },
     "assets/app.js": {
-      "previous_blob": "5a1f802d5f3a3eb97ab9c798c6c737495ace0551",
-      "approved_blob": "a958fe1189e80f51b7bfda3212913227c3fbc7f0",
-      "reason": "Owner requested OpenStreetMap as the mobile website startup basemap on 2026-12-04 after incomplete iOS map loading. Desktop and native Android retain Positron; manual selection, pipelines and data unchanged."
+      "previous_blob": "a958fe1189e80f51b7bfda3212913227c3fbc7f0",
+      "approved_blob": "3be5bd32ae0325e278a489649b388cb6d3dfb93e",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
     },
     "scripts/sync_development.py": {
       "previous_blob": "c0d8197ba53520ac371e767379290bebb229b575",
@@ -247,9 +247,59 @@
       "reason": "Owner authorized repair of stale Public WeatherNext data on 2026-12-08. Verified TLS, durable API reservations, existing storage/Gateway and LAB isolation remain enforced; targeted manual refresh only."
     },
     ".github/workflows/pages.yml": {
-      "previous_blob": "53f8457c68b3c391400708f06b52e0f045d6298e",
-      "approved_blob": "51345f1a22ffe9a22a71d7df7b0619b5b0cf52b2",
-      "reason": "Owner authorized repair of stale Public WeatherNext data on 2026-12-08. Verified TLS, durable API reservations, existing storage/Gateway and LAB isolation remain enforced; targeted manual refresh only."
+      "previous_blob": "51345f1a22ffe9a22a71d7df7b0619b5b0cf52b2",
+      "approved_blob": "fbfbb4ae935723fb813ba2ac6a734f635069d98a",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    "README.md": {
+      "previous_blob": "1618ecc47f92eb0b211aa4a0764bb24175adf583",
+      "approved_blob": "96f218da33d60c56a0870ce0bb3e33d57fa11f3b",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    "assets/layers.js": {
+      "previous_blob": "f733427b573e1cb5571f84a124edecbddb3f3c60",
+      "approved_blob": "fb8cc8586be5542523ff677ccf938f3fccdcc0a8",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    "assets/precipitation-legend.js": {
+      "previous_blob": "b70c625281c31d97698d1f00081647f97186e70d",
+      "approved_blob": "f0525c76e5e06f97a9b3f601732d487569a7c17a",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    "scripts/package_public.py": {
+      "previous_blob": "28fdc516c209677817ac13d11b77e13356472853",
+      "approved_blob": "6a60aee38229cdab5e07574fdf7833567db504c1",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    "scripts/sync_data.py": {
+      "previous_blob": "f8614212e993fbf9c88df0b9b83a97dba2b328ea",
+      "approved_blob": "dfd38255223a131d2938406cba4a42289910b490",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    "tests/category-navigation.test.js": {
+      "previous_blob": "7f88c8ab36069b717806f35e0d2be088ff3efa1e",
+      "approved_blob": "999bcc88cafcce16307dec930a8bf80fc53d1a0d",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    "tests/layer-state.test.js": {
+      "previous_blob": "bc1b4b3d3b9ada415464678a0bba4433b1054687",
+      "approved_blob": "f0714e7ae2434fb83e28ac4a5a3c7798a94aadcc",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    "tests/precipitation-legend.test.js": {
+      "previous_blob": "45a59d826958b9fc11a86d86a99349aaf2f59992",
+      "approved_blob": "6771b9ba18c0a918d76641985e1b3ba480b80eaf",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    "tests/rainviewer-tmd.test.js": {
+      "previous_blob": "f62f4e0db8237e95c801876828763a6abebf31d9",
+      "approved_blob": "218ae0afc1deadece396b68dcd58a3cf87241cf8",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+    },
+    "tests/workspace-ui.test.js": {
+      "previous_blob": "8631d0bf70251d37a6899f931b3a3540673bd574",
+      "approved_blob": "b3a5adeb52c79d534de877c3ffda02cc56ffe421",
+      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
     }
   }
 }

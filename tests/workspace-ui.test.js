@@ -4,10 +4,10 @@ const {WorkspacePanels}=require('../assets/workspace-ui.js');
 test('enabling a rain source does not reopen the closed playback window',()=>{
   const vm=require('node:vm'),fs=require('node:fs'),source=fs.readFileSync(require.resolve('../assets/app.js'),'utf8');
   const player={hidden:true};let open=false;
-  const ctx={rainVisibility:{rainviewer:true,rod:false},rainRequests:{},radarKind:'rainviewer',enabled:{radar:true},loadRadar(){},stopRadar(){},map:{setRain(){}},$:()=>player,window:{syncTimelineUI:()=>player.hidden=!open}};
+  const ctx={rainVisibility:{rainviewer:true,nowcast:false},rainRequests:{},radarKind:'rainviewer',enabled:{radar:true},loadRadar(){},stopRadar(){},map:{setRain(){}},$:()=>player,window:{syncTimelineUI:()=>player.hidden=!open}};
   const start=source.indexOf('function setRainEnabled('),end=source.indexOf('async function loadRadar(',start);
   vm.createContext(ctx);vm.runInContext(source.slice(start,end),ctx);
-  ctx.setRainEnabled('rod',true);assert.equal(ctx.rainVisibility.rod,true);assert.equal(player.hidden,true);
+  ctx.setRainEnabled('nowcast',true);assert.equal(ctx.rainVisibility.nowcast,true);assert.equal(player.hidden,true);
   open=true;ctx.setRainEnabled('rainviewer',true);assert.equal(player.hidden,false);
 });
 test('mobile begins with no popups; desktop retains only the layer catalogue',()=>{

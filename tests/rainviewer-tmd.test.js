@@ -47,6 +47,6 @@ test('tile protocol caches transformed PNGs, propagates cancellation and fails r
 test('retired CLPP layers and their clocks are absent while other radar sources remain',()=>{
  const index=fs.readFileSync(require.resolve('../index.html'),'utf8');
  for(const name of ['clppRadar','ฝนสะสมรายจังหวัด','value="clpp"'])assert.equal(index.includes(name),false);
- for(const name of ['data-layer-card="radargis"','data-layer-card="nowcast"','data-layer-card="rainviewer"'])assert.ok(index.includes(name));
+ for(const name of ['data-layer-card="radar"','data-layer-card="nowcast"','data-layer-card="rainviewer"'])assert.ok(index.includes(name));
  const app=fs.readFileSync(require.resolve('../assets/app.js'),'utf8');assert.ok(app.includes('/2/0_0.png'));assert.ok(app.includes("colour_scheme:'tmd'"));
 });

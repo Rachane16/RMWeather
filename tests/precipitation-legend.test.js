@@ -1,18 +1,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {precipitationKey:key}=require('../assets/precipitation-legend.js');
 test('radar reflection, model rain, and accumulation cannot share misleading units',()=>{
- assert.equal(key('radargis',{id:'dbz'}).unit,'');
- assert.equal(key('radargis',{id:'rainrate',label:'Rain rate',unit:'mm/h'}).unit,'mm/h');
- assert.equal(key('radargis',{id:'accum-3h',unit:'mm'}).stops.length,0);
- assert.equal(key('radargis',{id:'lightning',unit:'risk'}).stops.length,0);
  assert.equal(key('rainviewer').unit,'');
- const model=key('radargis',{id:'dbz'},{modelOn:true,source:'model',model:{name:'IFS'}});
+ const model=key('radar',null,{modelOn:true,source:'model',model:{name:'IFS'}});
  assert.equal(model.unit,'mm/h');assert.deepEqual(model.ticks,['0','0.6','3','12','50','200']);assert.equal(model.secondary,undefined);assert.equal(model.profile,'windy-reference-v1');
  assert.equal(key(null,null,{}),null);
 });
 
 test('radar image sources use verbal levels while RainViewer TMD levels and model units stay independent',()=>{
- for(const provider of ['nowcast','radargis','rod','radar']){
+ for(const provider of ['nowcast','radar']){
   const radar=key(provider,{id:'dbz'});assert.deepEqual(radar.ticks,['ฝนอ่อน','ปานกลาง','ฝนหนัก','หนักมาก']);assert.equal(radar.unit,'');
  }
  assert.equal(key('rainviewer').unit,'');

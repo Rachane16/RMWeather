@@ -21,7 +21,6 @@ SOURCES = {
     'wind': '/api/v1/data/wind',
     'radar': '/api/v1/data/tmd/weather-map?kind=observ&limit=100',
     'nowcast': '/api/v1/data/tmd/weather-map?kind=swirls&limit=100',
-    'rod': 'https://www.oas.psu.ac.th/rodplatform/RODDSS/radar_catalog_48h.php',
 }
 # Export only display fields; administrative flags and user identifiers stay upstream.
 FIELDS = {

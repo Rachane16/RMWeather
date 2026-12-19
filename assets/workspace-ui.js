@@ -66,7 +66,7 @@ function initWorkspaceUI(){
       const chip=$(kind+'-clock-chip');chip.hidden=!available[kind]||state.open.timeline||state.open.development;if(chip.hidden)continue;
       const forecastClock=kind==='model'?api.clock('model'):null;
       const stamp=radarFrames[Number($('radar-slider').value)]?.frame_time;
-      const info=forecastClock||{name:{rainviewer:'RainViewer',nowcast:'SWIRLS',radargis:'TMD RADARGIS',radar:'เรดาร์ฝน',rod:'RODDSS'}[radarKind],time:stamp?time(stamp):'กำลังโหลด',ready:Boolean(stamp),playing:Boolean(radarTimer)};
+      const info=forecastClock||{name:{rainviewer:'RainViewer',nowcast:'SWIRLS',radar:'เรดาร์ฝน'}[radarKind],time:stamp?time(stamp):'กำลังโหลด',ready:Boolean(stamp),playing:Boolean(radarTimer)};
       const toggle=$(kind==='radar'?'timeline-toggle':'development-timeline-toggle');
       toggle.title=info.name+' · '+info.time+' · เวลาไทย';toggle.setAttribute('aria-label','ตัวเลือก '+info.name+' · '+info.time+' เวลาไทย');
       // Desktop catalogue pinning can render during pointerdown. Preserve the

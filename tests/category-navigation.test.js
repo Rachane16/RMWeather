@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function navigation(){
  const source=fs.readFileSync(require.resolve('../assets/app.js'),'utf8');
- const ctx={enabled:{cameras:true,water:true,thaiwater:true,rain:true,dam:true,weather:true,windycams:true,wind:true},rainVisibility:{rainviewer:true,radargis:true,nowcast:true,radar:true,rod:true},radarKind:'nowcast'};
+ const ctx={enabled:{cameras:true,water:true,thaiwater:true,rain:true,dam:true,weather:true,windycams:true,wind:true},rainVisibility:{rainviewer:true,nowcast:true,radar:true},radarKind:'nowcast'};
  ctx.setEnabled=(key,on)=>ctx.enabled[key]=on;ctx.setRainEnabled=(key,on)=>ctx.rainVisibility[key]=on;
  vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function applyCategoryLayers('),source.indexOf('function selectView(')),ctx);return ctx;
 }

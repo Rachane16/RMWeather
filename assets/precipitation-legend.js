@@ -7,8 +7,7 @@ function precipitationKey(kind,product,forecast){
  if(forecast?.modelOn&&forecast.model&&forecast.source==='model')return modelLegendPalette.legend(forecast.model.name);
  if(kind==='nowcast')return {label:'SWIRLS · พยากรณ์ฝนจากเรดาร์ · ระดับสีต้นทาง',unit:'',stops:['#00b900','#00ed00','#a5ff00','#ffff00','#ffc000','#ff6000','#ff0000','#c00060','#ff00ff'],ticks:['ฝนอ่อน','ปานกลาง','ฝนหนัก','หนักมาก']};
  if(kind==='rainviewer')return rainViewerLegendPalette.legend();
- if(kind==='radargis'&&!['dbz','dbz-nowcast'].includes(product?.id))return {label:(product?.label||'TMD RADARGIS')+' · โปรดอ่านเกณฑ์สีจากต้นทาง',unit:product?.unit||'',stops:[],ticks:[]};
- if(['radargis','rod','radar'].includes(kind))return {label:({radargis:'TMD RADARGIS',rod:'RODDSS',radar:'TMD · เรดาร์ฝน'}[kind]||'TMD')+' · ระดับสีต้นทาง',unit:'',stops:['#00b900','#00ed00','#a5ff00','#ffff00','#ffc000','#ff6000','#ff0000','#c00060','#ff00ff','#ffb0ff','#f1e4f1'],ticks:['ฝนอ่อน','ปานกลาง','ฝนหนัก','หนักมาก']};
+ if(kind==='radar')return {label:'TMD · เรดาร์ฝน · ระดับสีต้นทาง',unit:'',stops:['#00b900','#00ed00','#a5ff00','#ffff00','#ffc000','#ff6000','#ff0000','#c00060','#ff00ff','#ffb0ff','#f1e4f1'],ticks:['ฝนอ่อน','ปานกลาง','ฝนหนัก','หนักมาก']};
  return null;
 }
 if(typeof window!=='undefined'){
@@ -16,7 +15,7 @@ if(typeof window!=='undefined'){
  window.renderPrecipitationLegend=next=>{
   if(next)forecast={...forecast,...next};
   const active=typeof rainVisibility!=='undefined'&&rainVisibility[radarKind],kind=active?radarKind:null;
-  const key=precipitationKey(kind,kind==='radargis'?currentRadarGISProduct():null,forecast),root=$('development-map-legend');
+  const key=precipitationKey(kind,null,forecast),root=$('development-map-legend');
   root.hidden=!key;if(!key)return;
   root.setAttribute('aria-label',key.label);$('development-legend-label').textContent=key.label;
   $('development-scale').style.background=key.stops.length?`linear-gradient(90deg,${key.stops.join(',')})`:'none';
