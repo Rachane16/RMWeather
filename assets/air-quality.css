@@ -34,6 +34,9 @@
 .air-idw-scale span{background:transparent}
 #air-map-legend.air-legend-below{position:static;transform:none;left:auto;top:auto;width:min(320px,calc(100vw - 100px));margin:6px 0 0}
 #air-timeline #air-map-legend.air-legend-below{width:auto;box-shadow:none}
+#air-timeline:has(>#air-map-legend.air-legend-below){display:flex;flex-direction:column;overflow:hidden}
+#air-timeline:has(>#air-map-legend.air-legend-below)>header,#air-timeline>#air-map-legend.air-legend-below{flex-shrink:0}
+#air-timeline:has(>#air-map-legend.air-legend-below)>#air-timeline-body{min-height:0;overflow:auto}
 .air-fire-legend{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10px}
 .air-fire-legend i{width:8px;height:8px;border-radius:50%;background:#e46b31;border:1px solid #fff}
 .air-detail{font-size:12px;line-height:1.6}
