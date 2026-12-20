@@ -1,9 +1,12 @@
 import copy
 from datetime import datetime, timezone
 import json
+import io
 from pathlib import Path
+import ssl
 import tempfile
 import unittest
+from unittest.mock import patch
 from scripts import sync_air4thai as air
 
 
@@ -60,3 +63,17 @@ class Air4ThaiTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 air.sync(lambda url: (_ for _ in ()).throw(OSError('offline')), path)
             self.assertFalse(path.exists())
+
+    def test_supplementary_chain_keeps_hostname_and_full_trusted_root_verification(self):
+        context = air.tls_context()
+        self.assertTrue(context.check_hostname)
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertFalse(context.verify_flags & getattr(ssl, 'VERIFY_X509_PARTIAL_CHAIN', 0))
+
+    def test_official_feed_read_uses_the_verifying_context_and_preserves_json(self):
+        raw = json.dumps(self.raw).encode()
+        with patch.object(air.urllib.request, 'urlopen', return_value=io.BytesIO(raw)) as request:
+            self.assertEqual(air.read(), self.raw)
+        context = request.call_args.kwargs['context']
+        self.assertTrue(context.check_hostname)
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)

@@ -9,7 +9,7 @@
     ".gitattributes": "43efc3e8ef52e4db2697d951549479b1b0f68208",
     ".github/workflows/android.yml": "9536c0896c61a0141a382d1eac9025d1f9480849",
     ".github/workflows/lab-forecast.yml": "551fe31f740aba2317b2f36c67c34cc18e527a1f",
-    ".github/workflows/pages.yml": "7a45fadda77ee170148510a1f8b38d0a0d0e0f40",
+    ".github/workflows/pages.yml": "22740022bb81d86b99e5eb58aaa6b4af331e6979",
     ".gitignore": "dbc429e92174f3df33f52c5742c198713bf4360c",
     "README.md": "23b877dca53f244fef3dffd71f6386b9ecbef259",
     "android/README.md": "d14f33ab74794158fb53d9ee2bd574d23b991fe3",
@@ -247,9 +247,9 @@
       "reason": "Owner authorized repair of stale Public WeatherNext data on 2026-12-08. Verified TLS, durable API reservations, existing storage/Gateway and LAB isolation remain enforced; targeted manual refresh only."
     },
     ".github/workflows/pages.yml": {
-      "previous_blob": "1f0c0329c87af01350e3041bc2074e7804f393a3",
-      "approved_blob": "7a45fadda77ee170148510a1f8b38d0a0d0e0f40",
-      "reason": "Owner authorized hourly ET IDW with a rolling 24-hour history, desktop-only ET legend docking, five-day daily/half-day hotspots, official Air4Thai stations and IDW, and the requested navigation order; preserve other RMWeather behavior."
+      "previous_blob": "7a45fadda77ee170148510a1f8b38d0a0d0e0f40",
+      "approved_blob": "22740022bb81d86b99e5eb58aaa6b4af331e6979",
+      "reason": "Complete the owner-authorized Air4Thai integration: require a usable observation snapshot before deployment, retaining normal HTTPS hostname and trusted-root verification with the official missing issuer chain."
     },
     "README.md": {
       "previous_blob": "9006cffc75b967fa5f026ec9c01e8b2bea7d0c87",

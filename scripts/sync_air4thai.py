@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 import re
+import ssl
 import urllib.request
 try:
     from scripts.sync_data import open_url
@@ -22,9 +23,24 @@ URL = 'https://air4thai.pcd.go.th/services/getNewAQI_JSON.php'
 THAI = timezone(timedelta(hours=7))
 
 
+def tls_context():
+    # The upstream server omits part of its Let's Encrypt chain. Complete it
+    # locally, still requiring a full path to a normal trusted root and hostname.
+    context = ssl.create_default_context()
+    try:
+        import certifi
+        context.load_verify_locations(cafile=certifi.where())
+    except ImportError:
+        pass
+    context.load_verify_locations(cafile=str(ROOT/'scripts/certs/air4thai-intermediates.pem'))
+    context.verify_flags &= ~getattr(ssl, 'VERIFY_X509_PARTIAL_CHAIN', 0)
+    return context
+
+
 def read(url=URL):
     request = urllib.request.Request(url, headers={'User-Agent': 'RMWeather Air4Thai public snapshot', 'Accept': 'application/json'})
-    with open_url(request, timeout=25) as response:
+    response = urllib.request.urlopen(request, timeout=25, context=tls_context()) if url == URL else open_url(request, timeout=25)
+    with response:
         raw = response.read(2*1024*1024+1)
     if len(raw) > 2*1024*1024:
         raise ValueError('Air4Thai payload budget')

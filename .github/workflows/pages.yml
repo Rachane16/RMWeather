@@ -110,7 +110,7 @@ jobs:
           path: _air-cache
           key: ${{ steps.air_plan.outputs.cache_key }}
       - name: Mirror official Air4Thai PM2.5 station observations
-        continue-on-error: true
+        id: air4thai_sync
         run: python scripts/sync_air4thai.py
       - name: Update Thailand Windy webcams
         run: python scripts/sync_windy.py
