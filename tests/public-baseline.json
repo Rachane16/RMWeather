@@ -182,7 +182,7 @@
     "service-worker.js": "2d4e8f6d5c248aa8d024753b943241e678f48f08",
     "tests/bangkok-time.test.js": "6c05cf35f8ffe8a0eaa61ee70203901c1be872c6",
     "tests/camera-scope.test.js": "6b79f23c97a601c789570645198b3ee914552a3e",
-    "tests/category-navigation.test.js": "999bcc88cafcce16307dec930a8bf80fc53d1a0d",
+    "tests/category-navigation.test.js": "b92d9744dc4c0c8b144e54f8234a2890650e4fa6",
     "tests/compact-model-time.test.js": "a3139780b3c13f1e0cdeb850d5aa649ff961250c",
     "tests/development-access.test.js": "89dd3f180a4437ad80001109b6500c70600afa3d",
     "tests/development.test.js": "0262b3cc5c42a776277722531b2daa9ba9749e44",
@@ -277,9 +277,9 @@
       "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
     },
     "tests/category-navigation.test.js": {
-      "previous_blob": "7f88c8ab36069b717806f35e0d2be088ff3efa1e",
-      "approved_blob": "999bcc88cafcce16307dec930a8bf80fc53d1a0d",
-      "reason": "Owner requested removal of stale TMD RADARGIS and RODDSS radar datasets on 2026-12-19. Only related UI, loading, publishing and regression expectations changed; other data and LAB remain unchanged."
+      "previous_blob": "999bcc88cafcce16307dec930a8bf80fc53d1a0d",
+      "approved_blob": "b92d9744dc4c0c8b144e54f8234a2890650e4fa6",
+      "reason": "Owner requested replacing weather stations with Windy cameras in the overview preset; the navigation regression assertion now verifies that requested set."
     },
     "tests/layer-state.test.js": {
       "previous_blob": "bc1b4b3d3b9ada415464678a0bba4433b1054687",
