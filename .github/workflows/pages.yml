@@ -114,6 +114,8 @@ jobs:
       - name: Mirror official Air4Thai PM2.5 station observations
         id: air4thai_sync
         run: python scripts/sync_air4thai.py
+      - name: Mirror actual one-hour Air4Thai PM2.5 observations
+        run: python scripts/sync_air4thai_hourly.py
       - name: Select the public Kuan Kreng surface-smoke revision
         id: smoke_plan
         run: python scripts/sync_smoke.py --prepare

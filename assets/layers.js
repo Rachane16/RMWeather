@@ -50,6 +50,7 @@ function showLayerCatalog() {
 }
 
 async function activateSource(key, showDetails = false) {
+  window.localAirQuality?.layerSelected(key);
   if (rainSources.includes(key)) {
     setRainEnabled(key,true);
     if (showDetails) selectView('radar');

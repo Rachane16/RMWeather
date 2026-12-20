@@ -69,7 +69,7 @@ function applyCategoryLayers(next){
  if(rain)setRainEnabled(rain,true);
 }
 function selectView(next,{openDetails=true}={}){
- view=next;$('view-title').textContent=titles[view];setActiveCategory(view);
+ view=next;window.localAirQuality?.layerSelected(next);$('view-title').textContent=titles[view];setActiveCategory(view);
  $('layer-catalog').hidden=view!=='overview';$('layer-details').hidden=view==='overview';$('category-panel').hidden=view==='overview';$('category-intro').textContent=intros[view]||'';$('search').value='';$('category-tools').innerHTML='';$('search-box').hidden=['wind','radar','airquality','hotspots','air4thai','smoke'].includes(view);
  if(view!=='overview')setEnabled(view==='water'?waterKind:view,true);
  if(view==='cameras')$('category-tools').innerHTML='<div class="tool-row"><select id="camera-filter" class="control-select" aria-label="กรองกล้อง"><option value="all">กล้องทั้งหมด · สงขลา</option><option value="onedata">ภาพสถานการณ์น้ำ</option><option value="windy">Windy · สงขลา</option><option value="online">ออนไลน์และภาพไม่เก่า</option><option value="old">ข้อมูลเก่า / ขัดข้อง</option><option value="favorite">กล้องที่บันทึกไว้</option></select><button id="multiview" class="popup-button">ดูพร้อมกัน 4 กล้อง</button></div>';
