@@ -87,5 +87,19 @@
 .air-station-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);border-radius:10px;padding:7px}
 .air-station-metrics>div{display:grid;gap:2px}.air-station-metrics span{font-size:8px;color:var(--muted)}.air-station-metrics strong{font-size:11px;font-weight:600}
 .air-station-card>footer{font-size:8px;color:var(--muted);margin-top:8px}
+.air-station-pollutants{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px;text-align:left}
+.air-station-pollutants>div{display:grid;gap:2px;border:1px solid var(--line);border-radius:8px;padding:6px 7px}
+.air-station-pollutants span,.air-station-pollutants small{font-size:9px;color:var(--muted)}.air-station-pollutants strong{font-size:12px}.air-station-pollutants strong small{font-weight:400}
+#local-air-card{position:absolute;z-index:815;right:78px;bottom:26px;width:220px;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface) 95%,transparent);color:var(--ink);box-shadow:0 5px 22px #173b3220;font-size:11px;line-height:1.4}
+.local-air-heading{font-weight:700;font-size:11px;margin-bottom:5px}.local-air-main{display:flex;align-items:center;gap:10px}.local-air-main img{object-fit:contain;width:58px;height:62px}.local-air-main strong{font-size:27px;line-height:1.1}.local-air-main strong span{font-size:10px;font-weight:400;color:var(--muted)}
+.local-air-band{font-size:10px;border-radius:10px;background:color-mix(in srgb,var(--local-band) 22%,var(--surface));padding:3px 7px;margin-top:4px}
+.local-air-station{display:block;max-width:100%;padding:0;margin:5px 0 3px;text-align:left;color:var(--accent);background:none;border:0;font:inherit;font-size:10px;cursor:pointer}.local-air-station:hover{text-decoration:underline}
+#local-air-card time,#local-air-card>small{display:block;font-size:9px;color:var(--muted)}.local-air-empty{font-size:11px;color:var(--muted);margin:8px 0}.local-air-locate{border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:var(--soft);color:var(--accent);font:inherit;font-size:10px;cursor:pointer}
+.local-air-extras{display:flex;flex-wrap:wrap;gap:5px 8px;margin-top:5px;font-size:9px;color:var(--muted)}.local-air-extras b{color:var(--ink)}#local-air-card .local-air-warning{color:#a06420;font-size:9px;margin-top:4px}
+#local-air-card.local-air-handheld{right:auto;left:10px;bottom:calc(var(--playback-bottom,26px) + 120px);width:190px;padding:9px 10px;border-radius:13px}
+.workspace:has(.air-station-popup) #local-air-card.local-air-handheld{visibility:hidden}
+.local-air-handheld .local-air-main img{width:43px;height:48px}.local-air-handheld .local-air-main strong{font-size:23px}.local-air-handheld .local-air-heading{font-size:10px;margin-bottom:2px}.local-air-handheld .local-air-band{font-size:9px;padding:2px 6px}.local-air-handheld .local-air-extras{margin-top:3px}
+.workspace:has(#air-timeline:not([hidden]),#radar-player:not([hidden]),#wind-forecast-panel:not([hidden]),#development-timeline:not([hidden])) #local-air-card.local-air-handheld{bottom:calc(var(--playback-bottom,26px) + 40vh + 58px);max-height:100px;overflow:auto}
+@media(max-height:700px){#local-air-card.local-air-handheld .local-air-extras,#local-air-card.local-air-handheld>small{display:none}#local-air-card.local-air-handheld{padding:7px 9px}.local-air-handheld .local-air-main img{width:34px;height:37px}}
 @media(max-width:700px){#air-timeline{width:min(320px,calc(100% - 24px));max-height:40vh;padding:8px 10px}#air-map-legend{top:66px;width:min(270px,calc(100% - 100px))}}
 @media(max-width:700px){.air-static-controls{font-size:9px;gap:4px;flex-direction:column;align-items:flex-start;padding:5px 7px}.air-station-card{width:250px;padding:13px 12px 9px}}

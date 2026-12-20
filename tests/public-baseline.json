@@ -9,9 +9,9 @@
     ".gitattributes": "43efc3e8ef52e4db2697d951549479b1b0f68208",
     ".github/workflows/android.yml": "9536c0896c61a0141a382d1eac9025d1f9480849",
     ".github/workflows/lab-forecast.yml": "551fe31f740aba2317b2f36c67c34cc18e527a1f",
-    ".github/workflows/pages.yml": "f54d9ebea6cd7e11ae772aaf13738424486401f5",
+    ".github/workflows/pages.yml": "c73f8299fca8e8ce7017c6c9375ee9a00c1946b6",
     ".gitignore": "54ea01a8fc9f9a8cdbf17dbefd465d4e880dcf60",
-    "README.md": "24d5a2488b56b3d61bd2911e2c788c3ae1c73fce",
+    "README.md": "31c941fdb23add97ae17f3bbb316892265b90fc9",
     "android/README.md": "d14f33ab74794158fb53d9ee2bd574d23b991fe3",
     "android/app/build.gradle": "b55cc3006f1661b7e5647cbc4af2e24449b1e11b",
     "android/app/src/main/AndroidManifest.xml": "f607186c12860e6e87df36d0af77c5241696d741",
@@ -39,7 +39,7 @@
     "android/scripts/smoke-test.sh": "55ceb46e0f5c5f4811317d9269572d04049d2d47",
     "android/settings.gradle": "75a97de349914f626feedd0cf160cbd03619aecf",
     "assets/app-update.js": "16f386a5ae7861f3ee20f822825c302a2a27288a",
-    "assets/app.js": "903ff5f961179bdb1117fe906fe22f59dc1ac51d",
+    "assets/app.js": "737ae0cadb2965af9ca9049c714858eb40529300",
     "assets/camera-refresh.css": "71d4e070b44bc03f048793d56aa4767396e8d634",
     "assets/development-access.js": "3c37f326ba5dc22bfbe300882ef3f77e892afcfd",
     "assets/development-data.js": "86a7c3cb21497d4226f2d6e4a290f19526badea8",
@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "a86001261350309dc1db18c11987c34a92899174",
+    "index.html": "4e75d09f001dbb91f6e8027d24e7c0c766afcbcf",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -217,9 +217,9 @@
   "remote_verified_date_bangkok": "2026-11-29",
   "approved_public_ui_changes": {
     "index.html": {
-      "previous_blob": "29b6f998ceffb9d452655f8e985881f90c0ed74e",
-      "approved_blob": "a86001261350309dc1db18c11987c34a92899174",
-      "reason": "Owner requested independent opt-in smoke path visibility and modern flow styling while preserving the concentration surface and all other datasets."
+      "previous_blob": "a86001261350309dc1db18c11987c34a92899174",
+      "approved_blob": "4e75d09f001dbb91f6e8027d24e7c0c766afcbcf",
+      "reason": "Owner requested smaller original smoke arrows, a location Air4Thai card, additional source pollutants in station details, and the updated overview layer preset."
     },
     "assets/workspace-ui.js": {
       "previous_blob": "bdaeb044842d9e5525a8de3834aa1206855be1d5",
@@ -237,9 +237,9 @@
       "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
     },
     "assets/app.js": {
-      "previous_blob": "e92b084cfd04978a158322abba43cf14d4076343",
-      "approved_blob": "903ff5f961179bdb1117fe906fe22f59dc1ac51d",
-      "reason": "Owner authorized Air4Thai station controls and popup, desktop legend placement, whole-day hotspot selection, separate air-quality controls and the public Kuan Kreng 2m smoke layer; other map behavior remains unchanged."
+      "previous_blob": "903ff5f961179bdb1117fe906fe22f59dc1ac51d",
+      "approved_blob": "737ae0cadb2965af9ca9049c714858eb40529300",
+      "reason": "Owner requested smaller original smoke arrows, a location Air4Thai card, additional source pollutants in station details, and the updated overview layer preset."
     },
     "scripts/sync_development.py": {
       "previous_blob": "c0d8197ba53520ac371e767379290bebb229b575",
@@ -247,14 +247,14 @@
       "reason": "Owner authorized repair of stale Public WeatherNext data on 2026-12-08. Verified TLS, durable API reservations, existing storage/Gateway and LAB isolation remain enforced; targeted manual refresh only."
     },
     ".github/workflows/pages.yml": {
-      "previous_blob": "22740022bb81d86b99e5eb58aaa6b4af331e6979",
-      "approved_blob": "f54d9ebea6cd7e11ae772aaf13738424486401f5",
-      "reason": "Owner authorized Air4Thai station controls and popup, desktop legend placement, whole-day hotspot selection, separate air-quality controls and the public Kuan Kreng 2m smoke layer; other map behavior remains unchanged."
+      "previous_blob": "f54d9ebea6cd7e11ae772aaf13738424486401f5",
+      "approved_blob": "c73f8299fca8e8ce7017c6c9375ee9a00c1946b6",
+      "reason": "Owner requested smaller original smoke arrows, a location Air4Thai card, additional source pollutants in station details, and the updated overview layer preset."
     },
     "README.md": {
-      "previous_blob": "6fb88b1ffe2586afd8aefd49479621ffbfe49d95",
-      "approved_blob": "24d5a2488b56b3d61bd2911e2c788c3ae1c73fce",
-      "reason": "Owner requested independent opt-in smoke path visibility and modern flow styling while preserving the concentration surface and all other datasets."
+      "previous_blob": "24d5a2488b56b3d61bd2911e2c788c3ae1c73fce",
+      "approved_blob": "31c941fdb23add97ae17f3bbb316892265b90fc9",
+      "reason": "Owner requested smaller original smoke arrows, a location Air4Thai card, additional source pollutants in station details, and the updated overview layer preset."
     },
     "assets/layers.js": {
       "previous_blob": "7a7d0ea6d82937455939fd4d3e69ceae5f550818",

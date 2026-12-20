@@ -13,5 +13,5 @@ test('main categories replace prior overlays, while overview restores its five r
   assert.equal(Object.values(ctx.rainVisibility).some(Boolean),false);
  }
  ctx.applyCategoryLayers('radar');assert.deepEqual(Object.keys(ctx.rainVisibility).filter(k=>ctx.rainVisibility[k]),['nowcast']);assert.equal(Object.values(ctx.enabled).some(Boolean),false);
- ctx.applyCategoryLayers('overview');assert.deepEqual(Object.keys(ctx.enabled).filter(k=>ctx.enabled[k]).sort(),['cameras','water','weather','wind'].sort());assert.deepEqual(Object.keys(ctx.rainVisibility).filter(k=>ctx.rainVisibility[k]),['rainviewer']);
+ ctx.applyCategoryLayers('overview');assert.deepEqual(Object.keys(ctx.enabled).filter(k=>ctx.enabled[k]).sort(),['cameras','water','wind','windycams'].sort());assert.deepEqual(Object.keys(ctx.rainVisibility).filter(k=>ctx.rainVisibility[k]),['rainviewer']);
 });

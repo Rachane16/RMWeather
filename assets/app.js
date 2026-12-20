@@ -62,7 +62,7 @@ function setActiveCategory(next){
  document.querySelectorAll('.category-nav .nav-item:not(#lab-open)').forEach(button=>{const active=(button.dataset.view||button.dataset.tool)===(next==='windycams'?'cameras':['hotspots','air4thai','smoke'].includes(next)?'airquality':next);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
 }
 function applyCategoryLayers(next){
- const points=next==='overview'?['cameras','water','weather']:next==='water'?['water']:next==='airquality'?['airquality','hotspots']:['cameras','weather','wind'].includes(next)?[next]:[];
+ const points=next==='overview'?['cameras','water','windycams']:next==='water'?['water']:next==='airquality'?['airquality','hotspots']:['cameras','weather','wind'].includes(next)?[next]:[];
  ['cameras','water','thaiwater','rain','dam','weather','windycams','wind','airquality','hotspots','air4thai','smoke'].forEach(key=>setEnabled(key,points.includes(key)||(next==='overview'&&key==='wind')));
  const rain=next==='overview'?'rainviewer':next==='radar'?radarKind:null;
  Object.keys(rainVisibility).forEach(key=>{if(rainVisibility[key]&&key!==rain)setRainEnabled(key,false);});
@@ -147,7 +147,7 @@ function showMultiview(){const rows=filteredCameras().filter(c=>cameraType(c)===
 function renderWind(){if(window.windForecast){window.windForecast.render();return;}map.setWind(enabled.wind?datasets.wind?.records:null);}
 async function getJSON(url){const r=await fetch(url,{signal:AbortSignal.timeout(25000),cache:'no-cache'});if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json();}
 async function refreshData(){
- if(refreshing)return;refreshing=true;window.windForecast?.refresh();window.airQuality?.refresh();$('refresh').disabled=true;$('data-status').textContent='กำลังโหลดข้อมูล…';
+ if(refreshing)return;refreshing=true;window.windForecast?.refresh();window.airQuality?.refresh();window.localAirQuality?.refresh();$('refresh').disabled=true;$('data-status').textContent='กำลังโหลดข้อมูล…';
  try{const manifest=await getJSON(`data/live/manifest.json?t=${Date.now()}`);const names=['cameras','water','trends','weather','wind','radar','nowcast','windycams'];const results=await Promise.allSettled(names.map(async name=>{const envelope=await getJSON(`data/live/${name}.json?t=${Date.now()}`);datasets[name]=envelope.data;fetched[name]=envelope.fetched_at;if(name==='windycams')window.windyWebcamStatus=envelope;}));
   const ok=results.filter(r=>r.status==='fulfilled').length;$('camera-count').textContent=number((datasets.cameras?.length||0)+(datasets.windycams||[]).filter(songkhlaCamera).length,0);$('water-count').textContent=number(datasets.water?.length,0);$('windy-count').textContent=number(datasets.windycams?.length,0);
   const sourceFailed=Object.values(manifest.datasets||{}).some(d=>!d.ok)||(window.windyWebcamStatus?.configured&&!window.windyWebcamStatus.ok);$('data-status').textContent=`${ok<names.length||sourceFailed?'โหลดได้บางชุด · ':''}${stale(manifest.generated_at,1)?'ไฟล์ข้อมูลเก่า · ':''}อัปเดต ${time(manifest.generated_at)}`;
@@ -220,17 +220,17 @@ $('refresh').addEventListener('click',()=>{refreshData();const c=map.getCenter()
 $('fit').addEventListener('click',()=>{map.flyTo([7.0084,100.4767],11);});
 let locationRequest=0;
 async function requestCurrentLocation(precise=false){
- const request=++locationRequest;window.locationPending=true;window.locationError=null;window.updateWeatherLocationNote?.();
+ const request=++locationRequest;window.locationPending=true;window.locationError=null;window.updateWeatherLocationNote?.();window.localAirQuality?.render();
  $('location-status').textContent='กำลังระบุตำแหน่งปัจจุบัน…';
- if(!navigator.geolocation){window.locationPending=false;window.locationError='unsupported';window.updateWeatherLocationNote?.();$('location-status').textContent='เบราว์เซอร์นี้ไม่รองรับตำแหน่ง · ใช้หาดใหญ่เป็นจุดเริ่มต้น';return;}
+ if(!navigator.geolocation){window.locationPending=false;window.locationError='unsupported';window.updateWeatherLocationNote?.();window.localAirQuality?.render();$('location-status').textContent='เบราว์เซอร์นี้ไม่รองรับตำแหน่ง · ใช้หาดใหญ่เป็นจุดเริ่มต้น';return;}
  navigator.geolocation.getCurrentPosition(position=>{
   if(request!==locationRequest)return;window.locationPending=false;
   const {latitude:lat,longitude:lon}=position.coords;
-  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){window.locationError='invalid';window.updateWeatherLocationNote?.();return;}
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){window.locationError='invalid';window.updateWeatherLocationNote?.();window.localAirQuality?.render();return;}
   window.currentLocation={lat,lon,accuracy:Number.isFinite(position.coords.accuracy)?position.coords.accuracy:null,timestamp:position.timestamp??Date.now()};map.setCurrentLocation(lat,lon);map.flyTo([lat,lon],10);
   $('location-status').textContent='ใช้ตำแหน่งปัจจุบันแล้ว';loadForecast(lat,lon,'ตำแหน่งของคุณ');
   window.dispatchEvent(new CustomEvent('rm-current-location',{detail:{lat,lon}}));
- },error=>{if(request===locationRequest){window.locationPending=false;window.locationError=error?.code===1?'denied':error?.code===3?'timeout':'unavailable';window.updateWeatherLocationNote?.();$('location-status').textContent='เข้าถึงตำแหน่งไม่ได้ · ใช้หาดใหญ่หรือเลือกตำแหน่งบนแผนที่';}},{enableHighAccuracy:precise===true,timeout:precise===true?15000:10000,maximumAge:precise===true?0:60000});
+ },error=>{if(request===locationRequest){window.locationPending=false;window.locationError=error?.code===1?'denied':error?.code===3?'timeout':'unavailable';window.updateWeatherLocationNote?.();window.localAirQuality?.render();$('location-status').textContent='เข้าถึงตำแหน่งไม่ได้ · ใช้หาดใหญ่หรือเลือกตำแหน่งบนแผนที่';}},{enableHighAccuracy:precise===true,timeout:precise===true?15000:10000,maximumAge:precise===true?0:60000});
 }
 $('locate').addEventListener('click',requestCurrentLocation);
 $('theme').addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('rm-theme',theme);}catch{}});

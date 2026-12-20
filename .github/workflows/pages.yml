@@ -35,6 +35,7 @@ jobs:
       - run: python -m unittest discover -s tests
       - run: node --check assets/pm25-idw.js
       - run: node --check assets/air-quality.js
+      - run: node --check assets/local-air-quality.js
       - run: node --check assets/smoke-layer.js
       - run: node --check assets/wind-forecast.js
       - run: node --check assets/timezone.js

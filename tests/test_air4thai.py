@@ -31,6 +31,14 @@ class Air4ThaiTests(unittest.TestCase):
         raw['stations'][0]['AQILast']['PM25'] = {'value': 'NaN'}
         self.assertIsNone(air.normalize(raw, self.now)['stations'][0]['pm25'])
 
+    def test_other_pollutants_and_overall_aqi_preserve_source_fields_and_missing_values(self):
+        raw=copy.deepcopy(self.raw)
+        extra={'PM10':{'value':'0','aqi':'0','color_id':'1'},'O3':{'value':'-1','aqi':'-1'},'CO':{'value':'0.40','aqi':'2'},'NO2':{'value':'8'},'SO2':{'value':'2'},'AQI':{'aqi':'27','param':'PM10','color_id':'2'}}
+        raw['stations'][0]['AQILast'].update(extra)
+        row=air.normalize(raw,self.now)['stations'][0]
+        for key,value in extra.items():self.assertEqual(row['AQILast'][key],value)
+        self.assertEqual(row['pm25'],10.7)
+
     def test_future_or_unknown_measurement_times_cannot_enter_idw(self):
         for date in ('2026-12-20', 'invalid'):
             raw = copy.deepcopy(self.raw)

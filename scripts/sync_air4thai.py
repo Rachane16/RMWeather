@@ -82,6 +82,11 @@ def normalize(payload, now=None):
                            pm25=nonnegative(pm.get('value')) if observed else None,
                            AQILast={'date': latest.get('date'), 'time': latest.get('time'),
                                     'PM25': {k: pm.get(k) for k in ('value', 'aqi', 'color_id')}})
+            for key in ('PM10', 'O3', 'CO', 'NO2', 'SO2', 'AQI'):
+                value = latest.get(key)
+                if isinstance(value, dict):
+                    fields = ('aqi', 'color_id', 'param') if key == 'AQI' else ('value', 'aqi', 'color_id')
+                    station['AQILast'][key] = {k: value.get(k) for k in fields if k in value}
             seen.add(identity);stations.append(station)
         except (KeyError, TypeError, ValueError):
             invalid += 1

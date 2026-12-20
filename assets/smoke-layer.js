@@ -30,19 +30,12 @@
    return [{type:'Feature',geometry:{type:'Point',coordinates:b},properties:{...f.properties,bearing}}];
   })};
  }
- // Shift highlights along the original acquisition-to-terminal coordinate order.
- // Screen animation is decorative: it is not a simulation of transport speed.
- function flowDash(phase){
-  const period=12,dash=2,at=((phase%period)+period)%period;
-  return at<=period-dash?[0,at,dash,period-at-dash]:[at+dash-period,period-dash,period-at,0];
- }
- const api={validateManifest,validatePair,initialFrame,trackArrows,flowDash,colours};
+ const api={validateManifest,validatePair,initialFrame,trackArrows,colours};
  if(typeof module!=='undefined')module.exports=api;
  if(typeof document==='undefined')return;
 
- let manifest=null,indexPath='',selected=null,followNow=true,pair=null,pairTime=null,pending=null,loading=false,warning='',generation=0,popupWarning='',pathsVisible=false,animation=null,lastPaint=0;
- const cache=new Map(),requests=new Map(),surfaceLayers=['rm-smoke-surface','rm-smoke-edge'],pathLayers=['rm-smoke-glow','rm-smoke-tracks','rm-smoke-flow','rm-smoke-arrows'],layers=[...surfaceLayers,...pathLayers];
- const motion=root.matchMedia?.('(prefers-reduced-motion: reduce)');
+ let manifest=null,indexPath='',selected=null,followNow=true,pair=null,pairTime=null,pending=null,loading=false,warning='',generation=0,popupWarning='',pathsVisible=false;
+ const cache=new Map(),requests=new Map(),surfaceLayers=['rm-smoke-surface','rm-smoke-edge'],pathLayers=['rm-smoke-tracks','rm-smoke-arrows'],layers=[...surfaceLayers,...pathLayers];
  const active=()=>Boolean(enabled.smoke),notify=()=>root.dispatchEvent(new Event('rm-smoke-change'));
  const frame=()=>manifest?.frames.find(f=>stamp(f.valid_time_utc)===selected)||null;
  const ready=()=>pair&&pairTime===selected;
@@ -67,19 +60,7 @@
   }catch(error){if(ticket===generation)popupWarning='โหลดเฟรมควันไม่สำเร็จ · ยังไม่มีข้อมูลเวลาที่เลือก';}
   finally{if(ticket===generation){loading=false;renderMap();notify();}}
  }
- function stopFlow(){if(animation!==null)root.cancelAnimationFrame(animation);animation=null;}
- function canAnimate(){return active()&&pathsVisible&&ready()&&pair.tracks.features.some(f=>f.geometry.coordinates.length>=2)&&map.ready&&!document.hidden&&!motion?.matches&&Boolean(root.requestAnimationFrame);}
- function syncFlow(){
-  stopFlow();if(!canAnimate())return;lastPaint=0;
-  const tick=time=>{
-   if(!canAnimate()||!map.gl.getLayer('rm-smoke-flow')){stopFlow();return;}
-   if(time-lastPaint>=80){map.gl.setPaintProperty('rm-smoke-flow','line-dasharray',flowDash(time%1800/1800*12));lastPaint=time;}
-   animation=root.requestAnimationFrame(tick);
-  };
-  animation=root.requestAnimationFrame(tick);
- }
  function renderMap(){
-  stopFlow();
   if(!map.ready)return;const gl=map.gl;
   if(!active()){for(const id of layers)if(gl.getLayer(id))gl.setLayoutProperty(id,'visibility','none');return;}
   const surface=ready()?pair.surface:empty(),tracks=ready()&&pathsVisible?{type:'FeatureCollection',features:pair.tracks.features.filter(f=>f.geometry.coordinates.length>=2)}:empty(),arrows=trackArrows(ready()&&pathsVisible?pair.tracks:null);
@@ -89,18 +70,14 @@
   const before=gl.getStyle().layers.find(l=>l.type==='symbol'&&!layers.includes(l.id))?.id;
   if(!gl.getLayer(layers[0]))gl.addLayer({id:layers[0],type:'fill',source:'rm-smoke-surface-data',paint:{'fill-opacity':.55,'fill-color':['match',['get','concentration_band'],1,colours[0],2,colours[1],3,colours[2],4,colours[3],5,colours[4],6,colours[5],colours[0]]}},before);
   if(!gl.getLayer(layers[1]))gl.addLayer({id:layers[1],type:'line',source:'rm-smoke-surface-data',paint:{'line-color':'#986260','line-width':.35,'line-opacity':.5}},before);
-  if(!gl.getLayer('rm-smoke-glow'))gl.addLayer({id:'rm-smoke-glow',type:'line',source:'rm-smoke-track-data',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#aa8ac7','line-width':6,'line-opacity':.2,'line-blur':2}});
-  if(!gl.getLayer('rm-smoke-tracks'))gl.addLayer({id:'rm-smoke-tracks',type:'line',source:'rm-smoke-track-data',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#80669e','line-width':1.2,'line-opacity':.5}});
-  if(!gl.getLayer('rm-smoke-flow'))gl.addLayer({id:'rm-smoke-flow',type:'line',source:'rm-smoke-track-data',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#c8e9ed','line-width':2.1,'line-opacity':.95,'line-dasharray':flowDash(0),'line-dasharray-transition':{duration:0,delay:0}}});
-  if(!gl.hasImage('rm-smoke-chevron')){
+  if(!gl.getLayer('rm-smoke-tracks'))gl.addLayer({id:'rm-smoke-tracks',type:'line',source:'rm-smoke-track-data',paint:{'line-color':'#77546d','line-width':1.05,'line-opacity':.8}});
+  if(!gl.hasImage('rm-smoke-direction')){
    const canvas=document.createElement('canvas');canvas.width=24;canvas.height=24;const ctx=canvas.getContext('2d');
-   const ink=ctx.createLinearGradient(7,18,16,5);ink.addColorStop(0,'#6aaec0');ink.addColorStop(1,'#79569c');
-   ctx.beginPath();ctx.moveTo(6,16);ctx.lineTo(12,7);ctx.lineTo(18,16);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle=ink;ctx.lineWidth=2.6;ctx.stroke();gl.addImage('rm-smoke-chevron',ctx.getImageData(0,0,24,24));
+   ctx.beginPath();ctx.moveTo(12,2);ctx.lineTo(21,21);ctx.lineTo(12,16);ctx.lineTo(3,21);ctx.closePath();ctx.fillStyle='#68415f';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke();gl.addImage('rm-smoke-direction',ctx.getImageData(0,0,24,24));
   }
-  if(!gl.getLayer('rm-smoke-arrows'))gl.addLayer({id:'rm-smoke-arrows',type:'symbol',source:'rm-smoke-arrow-data',layout:{'icon-image':'rm-smoke-chevron','icon-size':.75,'icon-rotate':['get','bearing'],'icon-rotation-alignment':'map','icon-allow-overlap':false,'icon-ignore-placement':true}});
+  if(!gl.getLayer('rm-smoke-arrows'))gl.addLayer({id:'rm-smoke-arrows',type:'symbol',source:'rm-smoke-arrow-data',layout:{'icon-image':'rm-smoke-direction','icon-size':.52,'icon-rotate':['get','bearing'],'icon-rotation-alignment':'map','icon-allow-overlap':true}});
   for(const id of surfaceLayers)gl.setLayoutProperty(id,'visibility','visible');
   for(const id of pathLayers)gl.setLayoutProperty(id,'visibility',pathsVisible?'visible':'none');
-  syncFlow();
  }
  function status(){
   const text=[];if(loading)text.push('กำลังโหลดควัน ณ เวลาที่เลือก…');
@@ -128,7 +105,7 @@
  function select(value){const f=manifest?.frames.find(f=>stamp(f.valid_time_utc)===Number(value));if(!f)return;selected=stamp(f.valid_time_utc);followNow=false;return loadFrame();}
  function now(){followNow=true;if(manifest){selected=stamp(initialFrame(manifest).valid_time_utc);return loadFrame();}}
  function detailHTML(){
-  return `<div class="air-detail smoke-detail"><p class="eyebrow">GFAS / NOAA GFS · ระบบควนเคร็ง</p><h3>ควัน PM₂.₅ · ระดับ 2 เมตร</h3><p>${selected?esc(bangkokTime(new Date(selected).toISOString())):'กำลังโหลดข้อมูล…'} · ${frame()?'+'+frame().forecast_hour+' ชม.':''}</p><p>ค่าควันจากแหล่งไฟตามแบบจำลอง · ความเข้มข้น µg/m³ · เปิดเส้นทิศทางควันเพิ่มได้จากแถบเวลา</p><button class="popup-button" data-open-air-timeline="smoke">เลือกเวลาควัน / พยากรณ์</button><p class="muted">${esc(status())}</p><p>แบบจำลองเชิงทดลองจาก GFAS / GFS · ค่าควันระดับรับสัมผัส 2 เมตร · เส้นทางอาศัยลมผิวพื้นจากต้นทาง</p><p class="muted">เส้นไหลใช้บอกทิศทาง การเคลื่อนไหวบนจอไม่ใช่ความเร็วลม</p><details><summary>ที่มาข้อมูล</summary><p>ผลควันเป็นส่วนจากแหล่งไฟที่ต้นทางคำนวณ ไม่ใช่ค่าฝุ่นรวมในอากาศ และไม่ได้นำไปบวกกับ ET หรือ Air4Thai</p><p>รอบควัน ${esc(manifest?bangkokTime(manifest.reference_time_utc):'—')} · ช่วงพยากรณ์ 0–72 ชม. · พื้นที่คำนวณ 5 กม.</p><p>เส้นทาง ${number(manifest?.display_source_count,0)} เส้นตัวแทนจาก FIRMS เป็นเส้นทางติดตามการเคลื่อนที่ ไม่มีการกำหนดมวลฝุ่นให้จุดความร้อน</p><a href="https://rachane16.github.io/kuan-kreng-monitoring-platform/#smoke" target="_blank" rel="noopener">เปิดระบบควนเคร็ง</a></details></div>`;
+  return `<div class="air-detail smoke-detail"><p class="eyebrow">GFAS / NOAA GFS · ระบบควนเคร็ง</p><h3>ควัน PM₂.₅ · ระดับ 2 เมตร</h3><p>${selected?esc(bangkokTime(new Date(selected).toISOString())):'กำลังโหลดข้อมูล…'} · ${frame()?'+'+frame().forecast_hour+' ชม.':''}</p><p>ค่าควันจากแหล่งไฟตามแบบจำลอง · ความเข้มข้น µg/m³ · เปิดเส้นทิศทางควันเพิ่มได้จากแถบเวลา</p><button class="popup-button" data-open-air-timeline="smoke">เลือกเวลาควัน / พยากรณ์</button><p class="muted">${esc(status())}</p><p>แบบจำลองเชิงทดลองจาก GFAS / GFS · ค่าควันระดับรับสัมผัส 2 เมตร · เส้นทางอาศัยลมผิวพื้นจากต้นทาง</p><details><summary>ที่มาข้อมูล</summary><p>ผลควันเป็นส่วนจากแหล่งไฟที่ต้นทางคำนวณ ไม่ใช่ค่าฝุ่นรวมในอากาศ และไม่ได้นำไปบวกกับ ET หรือ Air4Thai</p><p>รอบควัน ${esc(manifest?bangkokTime(manifest.reference_time_utc):'—')} · ช่วงพยากรณ์ 0–72 ชม. · พื้นที่คำนวณ 5 กม.</p><p>เส้นทาง ${number(manifest?.display_source_count,0)} เส้นตัวแทนจาก FIRMS เป็นเส้นทางติดตามการเคลื่อนที่ ไม่มีการกำหนดมวลฝุ่นให้จุดความร้อน</p><a href="https://rachane16.github.io/kuan-kreng-monitoring-platform/#smoke" target="_blank" rel="noopener">เปิดระบบควนเคร็ง</a></details></div>`;
  }
  function inspect(point){
   if(!active()||!ready()||!map.ready)return null;const gl=map.gl,p=gl.project([point.lng,point.lat]);
@@ -140,6 +117,5 @@
   return `<h3>ควัน PM₂.₅ · ระดับ 2 เมตร</h3><p><strong>${number(Number(p2.concentration_lower_ugm3))}–${p2.concentration_upper_ugm3==null?'ขึ้นไป':number(Number(p2.concentration_upper_ugm3))} µg/m³</strong></p><p>เวลาควัน ${esc(bangkokTime(p2.valid_time_utc))}<br>ค่าจากแหล่งไฟตามแบบจำลอง GFAS / GFS · 5 กม.</p>`;
  }
  map.gl.on('style.load',renderMap);
- document.addEventListener?.('visibilitychange',syncFlow);motion?.addEventListener?.('change',syncFlow);
  root.smokeLayer={active,refresh,select,now,status,detailHTML,inspect,colours,pathsVisible:()=>pathsVisible,setPathsVisible(on){pathsVisible=Boolean(on);renderMap();notify();},times:()=>manifest?.frames.map(f=>stamp(f.valid_time_utc))||[],selected:()=>selected??Math.floor(Date.now()/HOUR)*HOUR,frame,busy:()=>loading,layerChanged(on,wasOn){if(on&&!wasOn){followNow=true;pathsVisible=false;}if(!on){generation++;loading=false;}renderMap();if(on)refresh();notify();}};
 })(typeof window!=='undefined'?window:globalThis);
