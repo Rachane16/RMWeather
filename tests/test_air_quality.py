@@ -24,12 +24,12 @@ class AirQualityTests(unittest.TestCase):
         if path == 'fire/2026-12-19.geojson.gz': return self.fixture['fire']
         raise ValueError('Unapproved test request: '+path)
 
-    def test_six_hour_selection_preserves_real_et_values_and_original_grid(self):
+    def test_hourly_selection_preserves_every_real_et_value_and_original_grid(self):
         result = air.normalize_air(self.fixture['cams'], self.fixture['grid'])
         original = self.fixture['cams']['products']['cams_et_pm25']
-        expected = [f for f in original['frames'] if air.instant(f['valid_time_utc']).astimezone(air.THAI).hour in (0, 6, 12, 18)]
+        expected = original['frames']
         self.assertEqual(result['metadata']['frames'], expected)
-        self.assertEqual(len(expected), 16)
+        self.assertEqual(len(expected), 97)
         self.assertEqual(result['grid'], self.fixture['grid'])
         self.assertEqual(result['metadata']['model_run_time_utc'], None)
         self.assertEqual(result['metadata']['retrieved_at_utc'], original['retrieved_at_utc'])
@@ -70,6 +70,14 @@ class AirQualityTests(unittest.TestCase):
             self.assertEqual(bundle['fire']['days'][0]['national_count'], 1)
             again = air.sync({'fingerprint': 'verified-source'}, root/'cache', root/'restored', lambda path: self.fail('unchanged source downloaded again'))
             self.assertEqual(again, bundle)
+
+    def test_fire_mirror_keeps_only_latest_five_source_days(self):
+        def fetch(path):
+            if path == 'fire/index.json':
+                return dict(schema_version=1, mock=False, generated_at_utc='2026-12-19T09:29:39Z', days=[dict(date=f'2026-12-{d}', path=f'fire/2026-12-{d}.geojson.gz', national_count=0) for d in range(12, 20)])
+            day = path.split('/')[-1].split('.')[0]
+            return dict(type='FeatureCollection', mock=False, date=day, time_zone='Asia/Bangkok', quantity='active_fire_detections', generated_at_utc='2026-12-19T09:29:39Z', national_count=0, features=[])
+        self.assertEqual([d['date'] for d in air.collect_fire(fetch)['days']], [f'2026-12-{d}' for d in range(15, 20)])
 
     def test_blocked_et_retains_dated_et_without_using_direct_pm25(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(air, 'open_url', side_effect=OSError('no prior release')):

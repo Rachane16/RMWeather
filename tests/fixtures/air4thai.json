@@ -1,0 +1,80 @@
+{
+  "stations": [
+    {
+      "stationID": "119t",
+      "nameTH": "สวนสาธารณะธารา",
+      "nameEN": "Thara Public Park",
+      "areaTH": "ต.ปากน้ำ อ.เมือง, กระบี่",
+      "areaEN": "Pak Nam Subdistrict, Mueang District, Krabi",
+      "stationType": "GROUND",
+      "lat": "8.0506237",
+      "long": "98.9180489",
+      "AQILast": {
+        "date": "2026-12-19",
+        "time": "22:00",
+        "PM25": {
+          "color_id": "1",
+          "aqi": "18",
+          "value": "10.7"
+        }
+      }
+    },
+    {
+      "stationID": "02t",
+      "nameTH": "มหาวิทยาลัยราชภัฏบ้านสมเด็จเจ้าพระยา",
+      "nameEN": "Bansomdejchaopraya Rajabhat University",
+      "areaTH": "แขวงหิรัญรูจี เขตธนบุรี, กรุงเทพฯ",
+      "areaEN": "Hiran Ruchi, Khet Thon Buri, Bangkok",
+      "stationType": "GROUND",
+      "lat": "13.732846",
+      "long": "100.487662",
+      "AQILast": {
+        "date": "2026-12-19",
+        "time": "22:00",
+        "PM25": {
+          "color_id": "3",
+          "aqi": "66",
+          "value": "29.0"
+        }
+      }
+    },
+    {
+      "stationID": "18t",
+      "nameTH": "ศาลากลางจังหวัดสมุทรปราการ ",
+      "nameEN": "City Hall, Samut Prakan",
+      "areaTH": "ต.ปากน้ำ อ.เมือง, สมุทรปราการ",
+      "areaEN": "Pak Nam, Meuang, Samut Prakan",
+      "stationType": "GROUND",
+      "lat": "13.599149",
+      "long": "100.597345",
+      "AQILast": {
+        "date": "2026-12-19",
+        "time": "22:00",
+        "PM25": {
+          "color_id": "0",
+          "aqi": "-1",
+          "value": "-1"
+        }
+      }
+    },
+    {
+      "stationID": "74t",
+      "nameTH": "ศูนย์ราชการจังหวัดระยอง ",
+      "nameEN": "Government Complex, Rayong",
+      "areaTH": "ศูนย์ราชการจังหวัดระยอง  ต.เนินพระ อ.เมือง, ระยอง",
+      "areaEN": "Nern Pra, Meuang, Rayong",
+      "stationType": "GROUND",
+      "lat": "12.7066",
+      "long": "101.18055",
+      "AQILast": {
+        "date": "2026-11-11",
+        "time": "14:00",
+        "PM25": {
+          "color_id": "2",
+          "aqi": "37",
+          "value": "19.6"
+        }
+      }
+    }
+  ]
+}

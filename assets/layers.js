@@ -3,7 +3,7 @@
 // The gallery controls the existing map layers and source selectors.
 const rainSources = ['radar', 'nowcast', 'rainviewer'];
 const waterSources = ['water', 'thaiwater', 'rain', 'dam'];
-const layerLabels = {airquality:'ET-PM₂.₅',hotspots:'จุดความร้อน',windycams:'กล้อง Windy ทั่วประเทศ',radar:'เรดาร์ฝน',nowcast:'พยากรณ์ฝน',rainviewer:'RainViewer · เรดาร์',wind:'ลม',cameras:'กล้อง CCTV',water:'ระดับน้ำสงขลา',weather:'สถานีตรวจอากาศ',thaiwater:'ระดับน้ำทั่วประเทศ',rain:'สถานีฝน',dam:'เขื่อน'};
+const layerLabels = {air4thai:'Air4Thai · PM₂.₅',airquality:'ET-PM₂.₅',hotspots:'จุดความร้อน',windycams:'กล้อง Windy ทั่วประเทศ',radar:'เรดาร์ฝน',nowcast:'พยากรณ์ฝน',rainviewer:'RainViewer · เรดาร์',wind:'ลม',cameras:'กล้อง CCTV',water:'ระดับน้ำสงขลา',weather:'สถานีตรวจอากาศ',thaiwater:'ระดับน้ำทั่วประเทศ',rain:'สถานีฝน',dam:'เขื่อน'};
 
 function layerIsActive(key) {
   if (rainSources.includes(key)) return rainVisibility[key];
@@ -110,7 +110,7 @@ $('forecast-visible').addEventListener('change', event => {
 $('weather-collapse').addEventListener('click',()=>setWeatherCardVisible(false));
 
 $('reset-layers').addEventListener('click', () => {
-  ['cameras','water','thaiwater','rain','dam','weather','windycams','airquality','hotspots'].forEach(key => setEnabled(key, false));
+  ['cameras','water','thaiwater','rain','dam','weather','windycams','airquality','hotspots','air4thai'].forEach(key => setEnabled(key, false));
   rainSources.forEach(key=>setRainEnabled(key,false));
   setRainEnabled('rainviewer',true);
   setEnabled('wind', true);

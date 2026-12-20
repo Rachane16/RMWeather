@@ -69,8 +69,8 @@ def plan(fetch=read):
         raise ValueError('Upstream ET/fire refresh time unavailable')
     for value in times:
         instant(value)
-    fingerprint = hashlib.sha256(json.dumps(times).encode()).hexdigest()[:20]
-    return dict(fingerprint=fingerprint, cache_key='et-fire-v1-'+fingerprint)
+    fingerprint = hashlib.sha256(json.dumps(['hourly-et-five-fire-days-v2', *times]).encode()).hexdigest()[:20]
+    return dict(fingerprint=fingerprint, cache_key='et-fire-v2-'+fingerprint)
 
 
 def coordinates(value):
@@ -114,8 +114,6 @@ def normalize_air(cams, grid):
         seen.add(frame['valid_time_utc'])
         if when.minute or when.second or when.microsecond:
             raise ValueError('ET provider frame is not hourly')
-        if when.astimezone(THAI).hour % 6:
-            continue
         rows = frame.get('cells', []);used = set()
         for row in rows:
             if len(row) != 2 or row[0] not in ids or row[0] in used or not finite(row[1]) or row[1] < 0:
@@ -123,10 +121,10 @@ def normalize_air(cams, grid):
             used.add(row[0])
         frames.append(dict(valid_time_utc=frame['valid_time_utc'], cells=rows))
     frames.sort(key=lambda frame: instant(frame['valid_time_utc']))
-    if not 1 <= len(frames) <= 40 or not any(f['cells'] for f in frames):
-        raise ValueError('No six-hour ET frames')
+    if not 1 <= len(frames) <= 200 or not any(f['cells'] for f in frames):
+        raise ValueError('No hourly ET frames')
     metadata = {k: product.get(k) for k in ('id', 'title', 'unit', 'native_resolution_degrees', 'native_timestep_hours', 'provider_timestep_hours', 'model_run_time_utc', 'model_run_status', 'retrieved_at_utc', 'experimental_transfer', 'feature', 'input_wavelength_nm')}
-    metadata.update(status='available', source_url=BASE+'cams.json.gz', generated_at_utc=cams['generated_at_utc'], scientific_validation=cams.get('scientific_validation'), model_sha256=cams.get('model_sha256'), selection='exact_provider_hour_at_00_06_12_18_Asia_Bangkok', frames=frames)
+    metadata.update(status='available', source_url=BASE+'cams.json.gz', generated_at_utc=cams['generated_at_utc'], scientific_validation=cams.get('scientific_validation'), model_sha256=cams.get('model_sha256'), selection='exact_hourly_provider_values', frames=frames)
     return dict(metadata=metadata, grid=grid)
 
 
@@ -162,7 +160,7 @@ def collect_fire(fetch=read):
     if index.get('schema_version') != 1 or index.get('mock') is not False:
         raise ValueError('Invalid FIRMS day index')
     instant(index['generated_at_utc'])
-    days = sorted(index['days'], key=lambda day: day['date'])[-8:]
+    days = sorted(index['days'], key=lambda day: day['date'])[-5:]
     if not days or len({d['date'] for d in days}) != len(days):
         raise ValueError('Missing/duplicate FIRMS days')
     for day in days:
@@ -187,7 +185,7 @@ def publish(bundle, output=OUT):
     digest = hashlib.sha256(raw).hexdigest()
     path = 'air-quality/snapshot-'+digest[:20]+'.json.gz'
     atomic(output/path, raw)
-    index = dict(schema_version=1, pack='data/live/'+path, sha256=digest,
+    index = dict(schema_version=2, pack='data/live/'+path, sha256=digest,
                  air=bundle.get('air', {}).get('metadata', {}).get('status', 'unavailable'),
                  hotspots=bundle.get('fire', {}).get('status', 'unavailable'),
                  source='Kuan Kreng public ET-PM2.5 / FIRMS', warnings=bundle.get('warnings', {}))
@@ -210,9 +208,11 @@ def sync(selection=None, cache=CACHE, output=OUT, fetch=read):
                     old = json.loads(gzip.decompress(raw))
         except (OSError, ValueError, KeyError):
             pass
+    if old.get('schema_version') != 2:
+        old = {}
     if selection and old.get('fingerprint') == selection.get('fingerprint'):
         publish(old, output);return old
-    bundle = dict(schema_version=1, mock=False, warnings={})
+    bundle = dict(schema_version=2, mock=False, warnings={})
     try:
         with ThreadPoolExecutor(max_workers=2) as pool:
             cams, grid = list(pool.map(fetch, ['cams.json.gz', 'cams-grid.geojson.gz']))
@@ -235,7 +235,7 @@ def sync(selection=None, cache=CACHE, output=OUT, fetch=read):
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as handle:
             handle.write('cacheable='+str(not bool(bundle['warnings'])).lower()+'\n')
-    print('ET-PM2.5: '+str(len(bundle.get('air', {}).get('metadata', {}).get('frames', [])))+' six-hour frames; FIRMS: '+str(len(bundle.get('fire', {}).get('days', [])))+' daily snapshots', flush=True)
+    print('ET-PM2.5: '+str(len(bundle.get('air', {}).get('metadata', {}).get('frames', [])))+' hourly frames; FIRMS: '+str(len(bundle.get('fire', {}).get('days', [])))+' daily snapshots', flush=True)
     return bundle
 
 
@@ -247,7 +247,7 @@ def main():
         except (OSError, ValueError, KeyError):
             selection = None
         atomic(ROOT/'_air-plan.json', json.dumps(selection).encode())
-        key = selection['cache_key'] if selection else 'et-fire-v1-unavailable'
+        key = selection['cache_key'] if selection else 'et-fire-v2-unavailable'
         if os.environ.get('GITHUB_OUTPUT'):
             with open(os.environ['GITHUB_OUTPUT'], 'a') as handle:
                 handle.write('cache_key='+key+'\n')
