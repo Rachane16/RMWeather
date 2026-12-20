@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "24740d1b795e103c63a66fcf39837f7a48bd4fe2",
+    "index.html": "f2d9a5617bdc01b38392cf84839084fc97091b0f",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -217,9 +217,9 @@
   "remote_verified_date_bangkok": "2026-11-29",
   "approved_public_ui_changes": {
     "index.html": {
-      "previous_blob": "d04037f20656c97f688f99693e2c229da7d953d1",
-      "approved_blob": "24740d1b795e103c63a66fcf39837f7a48bd4fe2",
-      "reason": "Owner-requested hourly IDW mobile card: refresh its layout immediately when crossing the desktop/mobile breakpoint and update descriptive accessibility labels."
+      "previous_blob": "24740d1b795e103c63a66fcf39837f7a48bd4fe2",
+      "approved_blob": "f2d9a5617bdc01b38392cf84839084fc97091b0f",
+      "reason": "Owner-requested three map launcher boxes: prevent overlap with the right toolbar on 320px mobile screens; cache version only."
     },
     "assets/workspace-ui.js": {
       "previous_blob": "6d8cdf2eb3eae35689e2922c998c8de0981b4905",
