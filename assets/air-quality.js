@@ -155,6 +155,8 @@
   node('air-clock-stack').hidden=!on||open;node('air-clock-chip').hidden=!hasClock||open;
   node('air-static-controls').hidden=!enabled.air4thai||open;
   for(const id of ['air4thai-stations-show','air4thai-map-stations']){node(id).checked=stationMarkersVisible;node(id).disabled=!enabled.air4thai;}
+  for(const id of ['smoke-paths-show','smoke-timeline-paths']){node(id).checked=Boolean(root.smokeLayer?.pathsVisible());node(id).disabled=!enabled.smoke;}
+  node('air-smoke-controls').hidden=subject!=='smoke';
   const count=['airquality','air4thai','hotspots','smoke'].filter(k=>enabled[k]).length;node('air-quality-active-count').textContent=String(count);node('air-quality-active-count').hidden=!count;
   node('air-timeline-toggle').setAttribute('aria-expanded',String(open));
   node('air-clock-source').textContent=subjectTitle();
@@ -177,12 +179,12 @@
   for(const id of ['air-next','air-chip-next'])node(id).disabled=!times.length||index>=times.length-1;
   const status=stateText();node('air-status').textContent=status;node('air-status').hidden=!status;
   const fire=fireState();node('air-counts').textContent=subject==='fire'&&fire.dailyCount!=null?`ตรวจพบทั้งวัน ${number(fire.dailyCount,0)} จุด · รอบนี้ ${fire.periodCount==null?'ยังไม่มีข้อมูล':number(fire.periodCount,0)+' จุด'}`:'';
-  node('air-time-help').textContent=isStation?'จุดสถานีเป็นค่ารายงานจริง · พื้นสีเป็นค่าประมาณ IDW':subject==='smoke'?'ควันจากแหล่งไฟตามแบบจำลอง · เส้นลูกศรแสดงเส้นทางตัวแทน':subject==='fire'?'ย้อนหลัง 5 วันรวมวันนี้ · เริ่มต้นแสดงทั้งวัน':'IDW จากค่า ET รายชั่วโมง · เวลาเริ่มต้นใกล้ปัจจุบัน';
+  node('air-time-help').textContent=isStation?'จุดสถานีเป็นค่ารายงานจริง · พื้นสีเป็นค่าประมาณ IDW':subject==='smoke'?(root.smokeLayer?.pathsVisible()?'เส้นไหลบอกทิศทางตัวแทน · การเคลื่อนไหวไม่ใช่ความเร็วลม':'แสดงกลุ่มควัน · เปิดเส้นทิศทางควันเพิ่มได้'):subject==='fire'?'ย้อนหลัง 5 วันรวมวันนี้ · เริ่มต้นแสดงทั้งวัน':'IDW จากค่า ET รายชั่วโมง · เวลาเริ่มต้นใกล้ปัจจุบัน';
   node('air-menu-status').textContent=!on?'เลือกชุดข้อมูลคุณภาพอากาศเพื่อแสดงบนแผนที่':enabled.air4thai?stateText('air4thai'):enabled.smoke?stateText('smoke'):stateText(enabled.airquality?'et':'fire');
   const legend=node('air-map-legend');legend.hidden=!on;
   const pm=enabled.airquality?`ET-PM₂.₅ · IDW · ${esc(format(selectedET))}${airFrame(data,selectedET)?'':' · ไม่มีข้อมูล'}`:enabled.air4thai?'Air4Thai · PM₂.₅ · IDW · ค่าล่าสุดตามสถานี':'';
   legend.innerHTML=(pm?`<div class="air-legend-heading">${pm} · µg/m³</div><div class="air-colour-scale air-idw-scale"><span>0</span><span>15</span><span>25</span><span>37.5</span><span>≥75</span></div>`:'')+(enabled.hotspots?`<div class="air-fire-legend"><i></i>จุดความร้อน · ${thaiDay(selectedFire)} · ${mode==='day'?'ทั้งวัน':halfLabel(selectedFire)} · ${fire.available?number(fire.features.length,0)+' จุด':'ไม่มีข้อมูล'}</div>`:'');
-  if(enabled.smoke)legend.innerHTML+=`<div class="air-legend-heading smoke-legend-heading">ควัน PM₂.₅ · 2 เมตร · µg/m³ · ${esc(format(root.smokeLayer?.selected()??hourStart()))}</div><div class="air-colour-scale">${(root.smokeLayer?.colours||[]).map((c,i)=>`<span style="--air-colour:${c}">${['1–5','5–15','15–25','25–37.5','37.5–75','≥75'][i]}</span>`).join('')}</div><div class="smoke-legend-note">➤ เส้นทางควันตัวแทน · แบบจำลอง GFAS / GFS</div>`;
+  if(enabled.smoke)legend.innerHTML+=`<div class="air-legend-heading smoke-legend-heading">ควัน PM₂.₅ · 2 เมตร · µg/m³ · ${esc(format(root.smokeLayer?.selected()??hourStart()))}</div><div class="air-colour-scale">${(root.smokeLayer?.colours||[]).map((c,i)=>`<span style="--air-colour:${c}">${['1–5','5–15','15–25','25–37.5','37.5–75','≥75'][i]}</span>`).join('')}</div><div class="smoke-legend-note">${root.smokeLayer?.pathsVisible()?'↝ เส้นไหลแสดงทิศทางควันตัวแทน':'แบบจำลอง GFAS / GFS · กลุ่มควัน'}</div>`;
   placeLegend();
  }
  function setSurface(id,samples,options,key,before){
@@ -292,6 +294,7 @@
  node('air-hour').addEventListener('change',event=>select(blockStart(thaiDay(selectedTime()),Number(event.target.value))));
  node('air-fire-mode').addEventListener('change',event=>{stop();const choice=event.target.value;mode=choice==='day'?'day':'half-day';selectedFire=blockStart(thaiDay(selectedFire),choice==='pm'?12:0);followFire=false;render();});
  for(const id of ['air4thai-stations-show','air4thai-map-stations'])node(id).addEventListener('change',event=>{stationMarkersVisible=event.target.checked;popup?.remove();syncUI();renderMap(true);});
+ for(const id of ['smoke-paths-show','smoke-timeline-paths'])node(id).addEventListener('change',event=>{popup?.remove();root.smokeLayer?.setPathsVisible(event.target.checked);});
  node('air-slider').addEventListener('input',event=>select(steps()[Number(event.target.value)]));
  for(const id of ['air-prev','air-chip-prev'])node(id).addEventListener('click',()=>step(-1));
  for(const id of ['air-next','air-chip-next'])node(id).addEventListener('click',()=>step(1));
