@@ -95,6 +95,7 @@
  const selectedTime=()=>subject==='fire'?selectedFire:selectedET;
  const steps=()=>subject==='fire'?fireTimeline():subject==='et'?etTimeline(data):[];
  const fireState=()=>fireSelection(data,selectedFire,mode);
+ const mobileDevice=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const legendHome=node('air-map-legend').parentElement;
  const show=on=>{if(!on||active())window.workspaceUI.setOpen('airtime',on);};
  function stop(){clearInterval(timer);timer=null;}
@@ -132,7 +133,7 @@
  }
  function setOptions(id,options){const target=node(id);if(target.innerHTML!==options)target.innerHTML=options;}
  function placeLegend(){
-  const legend=node('air-map-legend'),below=Boolean(enabled.airquality&&window.workspaceUI?.desktopWebsite?.());
+  const legend=node('air-map-legend'),below=Boolean(enabled.airquality&&!mobileDevice&&window.workspaceUI?.desktopWebsite?.());
   legend.classList.toggle('air-legend-below',below);
   const parent=below?(window.workspaceUI.isOpen('airtime')?node('air-timeline'):node('air-clock-stack')):legendHome;
   if(parent&&legend.parentElement!==parent)parent.append(legend);

@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "1b3fd2f855dcc18f96f2cdf29cfb464b769353d7",
+    "index.html": "33e29f56858649dd3eac2a8c195089ad493f8b8d",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -217,9 +217,9 @@
   "remote_verified_date_bangkok": "2026-11-29",
   "approved_public_ui_changes": {
     "index.html": {
-      "previous_blob": "9f47055dd46beb0bd27d84731e47792dffffe290",
-      "approved_blob": "1b3fd2f855dcc18f96f2cdf29cfb464b769353d7",
-      "reason": "Keep the owner-requested desktop ET legend fully visible below the time controls; retain mobile/native legend placement and existing dataset behavior."
+      "previous_blob": "1b3fd2f855dcc18f96f2cdf29cfb464b769353d7",
+      "approved_blob": "33e29f56858649dd3eac2a8c195089ad493f8b8d",
+      "reason": "Honor the owner-requested desktop-only ET legend placement, including keeping mobile and tablet browsers in landscape at the original legend position."
     },
     "assets/workspace-ui.js": {
       "previous_blob": "18a35f4980f7461089eb77c4235cd4a2055647ee",
