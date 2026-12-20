@@ -102,7 +102,7 @@ function initWorkspaceUI(){
       }
       button.setAttribute('aria-expanded',String(!mini));button.setAttribute('aria-label',`${mini?'ขยาย':'ย่อ'}${captions[key]}`);
     });
-    $('air-quality-quick').setAttribute('aria-expanded',String(state.open.airmenu));renderDock();window.windForecast?.syncUI();window.airQuality?.syncUI();
+    $('air-quality-quick').setAttribute('aria-expanded',String(state.open.airmenu));renderDock();window.windForecast?.syncUI();window.airQuality?.syncUI();window.catalogueWorkspace?.sync();
   }
   function restoreLatest(){stopRadar();if(radarFrames.length)showRadarFrame(defaultRadarIndex(radarKind,radarFrames));}
   function setOpen(name,on){
@@ -122,7 +122,7 @@ function initWorkspaceUI(){
     if(key==='seven')$('seven-day-panel').classList.toggle('is-minimized',on);
     render();
   }
-  function pinCatalogue(){if(state.mobile)return;if(!desktopWebsite()||$('layer-catalog').hidden||$('sidebar').hidden)showLayerCatalog();state.setOpen('sidebar',true);render();}
+  function pinCatalogue(){if(state.mobile||window.catalogueWorkspace)return;if(!desktopWebsite()||$('layer-catalog').hidden||$('sidebar').hidden)showLayerCatalog();state.setOpen('sidebar',true);render();}
   function desktopWebsite(){return !state.mobile&&!/RMWeatherAndroid\//.test(navigator.userAgent);}
   document.querySelectorAll('.right-launchers>button').forEach(button=>button.addEventListener('click',pinCatalogue));
   document.querySelectorAll('.category-nav>button:not(#lab-open)').forEach(button=>button.addEventListener('click',()=>{

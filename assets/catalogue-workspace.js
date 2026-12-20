@@ -1,0 +1,69 @@
+/* Three explicit map presets; individual layer switches can still add overlays. */
+(function(root){
+ 'use strict';
+ const DEFAULTS={data:['rainviewer','wind'],air:['air4thai','hotspots'],model:['ecmwf_ifs']};
+ const AIR=['airquality','air4thai','hotspots','smoke'];
+ function selection(current,next,overlay,counts){
+  if(!DEFAULTS[next])throw Error('Unknown catalogue');
+  const off=current===next&&counts[next]>0;
+  return {current:off?null:next,off,replace:!off&&!overlay,defaults:off?[]:DEFAULTS[next]};
+ }
+ if(typeof module!=='undefined')module.exports={selection,DEFAULTS};
+ if(typeof document==='undefined')return;
+ const node=id=>document.getElementById(id),groups=[...document.querySelectorAll('#layer-catalog .layer-group')];
+ let current='data',overlay=false;
+ const controls={data:node('layers-toggle'),air:node('air-quality-quick'),model:node('development-open')};
+ controls.data.after(controls.air,controls.model);
+ const title={data:'เลือกชั้นข้อมูล',air:'คุณภาพอากาศ',model:'แบบจำลองพยากรณ์'};
+ groups.forEach(g=>g.dataset.catalogueGroup=g.hasAttribute('data-air-quality-group')?'air':g.querySelector('[data-model-preset],[data-forecast-layer]')?'model':'data');
+ const overlayLabel=document.createElement('label');overlayLabel.className='catalogue-overlay';overlayLabel.innerHTML='<span>เปิดซ้อนกับชั้นข้อมูลปัจจุบัน</span><input id="catalogue-overlay" type="checkbox" aria-label="เปิดซ้อนกับชั้นข้อมูลปัจจุบัน">';
+ node('layer-catalog').querySelector('.layer-search').after(overlayLabel);
+ overlayLabel.querySelector('input').addEventListener('change',e=>overlay=e.target.checked);
+ for(const [key,id] of [['air','air-catalogue-count'],['model','model-catalogue-count']]){const badge=document.createElement('b');badge.id=id;badge.className='catalogue-count';badge.hidden=true;controls[key].append(badge);}
+ for(const [key,id] of [['display','display-active-count'],['forecast-quick','model-active-count']]){const parent=node(key==='display'?'display-toggle':key),badge=document.createElement('b');badge.id=id;badge.className='map-active-count';badge.hidden=true;parent.append(badge);}
+ function counts(){
+  const all=[...document.querySelectorAll('#layer-catalog [data-toggle-layer]')].map(b=>b.dataset.toggleLayer).filter(k=>layerIsActive(k));
+  return {data:all.filter(k=>!AIR.includes(k)).length+(root.weatherToolVisibility?.['weather-map']?1:0),air:all.filter(k=>AIR.includes(k)).length,model:root.forecastLayers?.active('model')?1:0};
+ }
+ function filter(){
+  const group=current||'data';
+  groups.forEach(g=>g.hidden=g.dataset.catalogueGroup!==group||![...g.querySelectorAll('.layer-card')].some(c=>!c.hidden));
+  node('no-layers-found').hidden=groups.some(g=>!g.hidden);
+  node('sidebar').querySelector('.drawer-header h1').textContent=title[group];
+  node('sidebar').querySelector('.drawer-header .eyebrow').textContent={data:'MAP LAYERS',air:'AIR QUALITY',model:'FORECAST MODELS'}[group];
+  node('sidebar').setAttribute('aria-label',title[group]);
+ }
+ function badge(id,value){const b=node(id);b.textContent=String(value);b.hidden=!value;}
+ function sync(){
+  const c=counts();badge('layers-count',c.data);badge('air-catalogue-count',c.air);badge('model-catalogue-count',c.model);
+  badge('display-active-count',c.data+c.air+c.model);badge('model-active-count',c.model);
+  for(const [key,b] of Object.entries(controls)){b.setAttribute('aria-controls','sidebar');b.setAttribute('aria-pressed',String(c[key]>0));b.setAttribute('aria-expanded',String(current===key&&!node('sidebar').hidden));b.classList.toggle('catalogue-active',c[key]>0);}
+ }
+ function disableGroup(group){
+  if(group==='model'){root.forecastLayers?.selectModel(root.forecastLayers.model(),false);return;}
+  for(const key of Object.keys(enabled))if(Boolean(enabled[key])&&(group==='air'?AIR.includes(key):!AIR.includes(key)))setEnabled(key,false);
+  if(group==='data'){for(const key of Object.keys(rainVisibility))if(rainVisibility[key])setRainEnabled(key,false);if(root.weatherToolVisibility?.['weather-map'])setWeatherTool('weather-map',false);}
+ }
+ function choose(group){
+  const plan=selection(current,group,overlay,counts());
+  setActiveCategory(null);
+  if(plan.off)disableGroup(group);
+  else{
+   if(plan.replace)for(const g of ['data','air','model'])disableGroup(g);
+   if(group==='model')root.forecastLayers.selectModel('ecmwf_ifs');
+   else for(const key of plan.defaults){if(rainSources.includes(key))setRainEnabled(key,true);else setEnabled(key,true);}
+  }
+  current=plan.current;root.forecastLayers?.closeMenus();
+  root.workspaceUI?.closeForWeatherTool();
+  node('layer-search').value='';node('layer-search').dispatchEvent(new Event('input'));
+  if(!plan.off){showLayerCatalog();filter();root.workspaceUI.setOpen('sidebar',true);}else root.workspaceUI.setOpen('sidebar',false);
+  root.localAirQuality?.layerSelected(plan.off?'none':group==='air'?'airquality':group);
+  if(group!=='model')setActiveCategory(plan.off?null:group==='air'?'airquality':'overview');
+  syncLayerMenu();
+ }
+ for(const [key,b] of Object.entries(controls))b.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();choose(key);},true);
+ document.querySelector('.category-nav [data-view="airquality"]')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();choose('air');},true);
+ node('layer-search').addEventListener('input',filter);
+ node('reset-layers').addEventListener('click',()=>{current='data';overlay=false;overlayLabel.querySelector('input').checked=false;filter();sync();});
+ root.catalogueWorkspace={choose,filter,sync};filter();sync();
+})(typeof window!=='undefined'?window:globalThis);

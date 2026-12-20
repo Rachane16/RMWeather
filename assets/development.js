@@ -57,7 +57,7 @@
  async function selectModel(id,on=true){source='model';state.modelRain=on;if(on){dismissModelMenus();await changeModel(id);}else{stop();++modelRequest;popup?.remove();render();dismissModelMenus();}}
  document.querySelectorAll('[data-model-preset],[data-model-switch]').forEach(button=>button.addEventListener(button.type==='checkbox'?'change':'click',()=>{const id=button.dataset.modelPreset||button.dataset.modelSwitch;selectModel(id,!(state.modelRain&&$('development-model').value===id));}));
 
- window.forecastLayers={activate,active:key=>key==='model'?state.modelRain:state[key],model:()=>$('development-model').value,
+ window.forecastLayers={activate,selectModel,closeMenus(){open(false);quickOpen(false);},active:key=>key==='model'?state.modelRain:state[key],model:()=>$('development-model').value,
   clock(kind){const frames=data[kind]?.frames||[],f=frames[indices[kind]];return {name:data.model?.name||modelInfo[$('development-model').value][0],time:f?date(f.time):'กำลังโหลด',playing:source===kind&&Boolean(timer),ready:Boolean(f)};},
   togglePlayback(kind){if(kind!=='model')return;$('development-play').click();},
   step(kind,direction){if(kind!=='model')return;stop();const frames=data[kind]?.frames||[];if(frames.length)indices[kind]=(indices[kind]+direction+frames.length)%frames.length;render();}

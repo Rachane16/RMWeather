@@ -9,9 +9,9 @@
     ".gitattributes": "43efc3e8ef52e4db2697d951549479b1b0f68208",
     ".github/workflows/android.yml": "9536c0896c61a0141a382d1eac9025d1f9480849",
     ".github/workflows/lab-forecast.yml": "551fe31f740aba2317b2f36c67c34cc18e527a1f",
-    ".github/workflows/pages.yml": "1c39592f16ab824a8f59b122b42a440b3362b44a",
+    ".github/workflows/pages.yml": "f28b745eeaf40bd94f59e39ee97d4b9bc71e2e2b",
     ".gitignore": "54ea01a8fc9f9a8cdbf17dbefd465d4e880dcf60",
-    "README.md": "d307201eff9b0dc4fda96663f71f618100f4c690",
+    "README.md": "bc0fa76d00466c8addc0b351fa9720a7607d2214",
     "android/README.md": "d14f33ab74794158fb53d9ee2bd574d23b991fe3",
     "android/app/build.gradle": "b55cc3006f1661b7e5647cbc4af2e24449b1e11b",
     "android/app/src/main/AndroidManifest.xml": "f607186c12860e6e87df36d0af77c5241696d741",
@@ -44,7 +44,7 @@
     "assets/development-access.js": "3c37f326ba5dc22bfbe300882ef3f77e892afcfd",
     "assets/development-data.js": "86a7c3cb21497d4226f2d6e4a290f19526badea8",
     "assets/development.css": "4e3f8015ad972d0773ebbb64848afd2129b49777",
-    "assets/development.js": "76f693ed5287cc09bdee00a185645bb180bd7924",
+    "assets/development.js": "223dd1329b9f67432ee79deda45289bb4762727b",
     "assets/display.js": "0030df5234092deec873a17e16a22f0c99d45831",
     "assets/fonts/OFL.txt": "a7d3a1261866388dac5f9dc2c51982121c1e0c07",
     "assets/fonts/Sarabun-Bold.ttf": "4d6bf36b9fd833b2e36fbe9d08ecc85be09782ad",
@@ -64,7 +64,7 @@
     "assets/lab.js": "dcdd5c809bac11cda708124b238f65e924e47fb5",
     "assets/layer-refresh.css": "47d13598e6c6e1cccf20b02b2eb2209ce50260f2",
     "assets/layers.css": "b92888f9f2bf0dceec16fb94746e4b0bc5c2ec39",
-    "assets/layers.js": "956ca8c2e88fa451aedc11472d07e03cdafa7979",
+    "assets/layers.js": "abf92f87652e6aaab37c376f2c4bc113728fd148",
     "assets/map-engine.js": "2e895542d4363f7da453c4850c8c9dde4f1807f5",
     "assets/model-rain-palettes.js": "344398450cc687200707f75ce8e4669670816e43",
     "assets/precipitation-legend.js": "f0525c76e5e06f97a9b3f601732d487569a7c17a",
@@ -86,7 +86,7 @@
     "assets/windy-embed.js": "8c44b2641705304f089342eb8d2e0bbe765fe6bd",
     "assets/windy-widget.css": "b7148d25f9fd7a892ea79a23951a7794ffd53e6a",
     "assets/workspace-ui.css": "6eebdcca3f153dda4c005a1c2d37a1f2d295a64e",
-    "assets/workspace-ui.js": "29cf99522940dfcab33e2be0c5f8d05729706245",
+    "assets/workspace-ui.js": "d516fcb304424006e28801b45baab9bcce46d91a",
     "data/config/model-rain-palettes.json": "8ce63d446a0efb2e2251f96df70ac75129991fb5",
     "data/radargis-fallback/05b682ef6d1adb98362b90af.png": "17f54cba9f67168093f86f59a93f0f5bd535790b",
     "data/radargis-fallback/14c28c87adf16742366ebe1f.png": "6f9adfacd59ae36d73c8ca5f70b19429a43b7f1c",
@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "a6b0a90d8068bf0d6233cedd4aaebdb9c6ab556b",
+    "index.html": "90ac9aa9275f65b3e83fc3338950a671b4ce9a1a",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -217,14 +217,14 @@
   "remote_verified_date_bangkok": "2026-11-29",
   "approved_public_ui_changes": {
     "index.html": {
-      "previous_blob": "f2d9a5617bdc01b38392cf84839084fc97091b0f",
-      "approved_blob": "a6b0a90d8068bf0d6233cedd4aaebdb9c6ab556b",
-      "reason": "Owner requested ET-IDW device readings near current time, mobile unit and timestamp, illustrations in map estimates, lower-center air/smoke legends and one green palette for all air/fire/smoke controls."
+      "previous_blob": "a6b0a90d8068bf0d6233cedd4aaebdb9c6ab556b",
+      "approved_blob": "90ac9aa9275f65b3e83fc3338950a671b4ce9a1a",
+      "reason": "Owner requested ordered exclusive data/air/model presets with opt-in overlays, a shared left air catalogue, white map details and clocks, restored layer counts, and hide/minimize/close controls for the ET location card on every device."
     },
     "assets/workspace-ui.js": {
-      "previous_blob": "232e870de3a38d424689b0f0969d3f7b062e7314",
-      "approved_blob": "29cf99522940dfcab33e2be0c5f8d05729706245",
-      "reason": "Owner requested ET-IDW device readings near current time, mobile unit and timestamp, illustrations in map estimates, lower-center air/smoke legends and one green palette for all air/fire/smoke controls."
+      "previous_blob": "29cf99522940dfcab33e2be0c5f8d05729706245",
+      "approved_blob": "d516fcb304424006e28801b45baab9bcce46d91a",
+      "reason": "Owner requested ordered exclusive data/air/model presets with opt-in overlays, a shared left air catalogue, white map details and clocks, restored layer counts, and hide/minimize/close controls for the ET location card on every device."
     },
     "assets/lab.js": {
       "previous_blob": "3e65bd29866bcb6597f186887cc79884de632ea8",
@@ -247,19 +247,19 @@
       "reason": "Owner authorized repair of stale Public WeatherNext data on 2026-12-08. Verified TLS, durable API reservations, existing storage/Gateway and LAB isolation remain enforced; targeted manual refresh only."
     },
     ".github/workflows/pages.yml": {
-      "previous_blob": "c73f8299fca8e8ce7017c6c9375ee9a00c1946b6",
-      "approved_blob": "1c39592f16ab824a8f59b122b42a440b3362b44a",
-      "reason": "Owner requested actual one-hour Air4Thai IDW at device location, a compact mobile card, modern IDW/hotspot popups, separate fire/smoke controls and a third air-quality launcher; existing unrelated datasets and desktop card placement remain unchanged."
+      "previous_blob": "1c39592f16ab824a8f59b122b42a440b3362b44a",
+      "approved_blob": "f28b745eeaf40bd94f59e39ee97d4b9bc71e2e2b",
+      "reason": "Owner requested ordered exclusive data/air/model presets with opt-in overlays, a shared left air catalogue, white map details and clocks, restored layer counts, and hide/minimize/close controls for the ET location card on every device."
     },
     "README.md": {
-      "previous_blob": "f2d6b74276a784f12fc03053f1ae225e6a771d3c",
-      "approved_blob": "d307201eff9b0dc4fda96663f71f618100f4c690",
-      "reason": "Owner requested ET-IDW device readings near current time, mobile unit and timestamp, illustrations in map estimates, lower-center air/smoke legends and one green palette for all air/fire/smoke controls."
+      "previous_blob": "d307201eff9b0dc4fda96663f71f618100f4c690",
+      "approved_blob": "bc0fa76d00466c8addc0b351fa9720a7607d2214",
+      "reason": "Owner requested ordered exclusive data/air/model presets with opt-in overlays, a shared left air catalogue, white map details and clocks, restored layer counts, and hide/minimize/close controls for the ET location card on every device."
     },
     "assets/layers.js": {
-      "previous_blob": "1ecfb1c4e9c985b9bb87904e36752d99c9d58cc4",
-      "approved_blob": "956ca8c2e88fa451aedc11472d07e03cdafa7979",
-      "reason": "Owner requested actual one-hour Air4Thai IDW at device location, a compact mobile card, modern IDW/hotspot popups, separate fire/smoke controls and a third air-quality launcher; existing unrelated datasets and desktop card placement remain unchanged."
+      "previous_blob": "956ca8c2e88fa451aedc11472d07e03cdafa7979",
+      "approved_blob": "abf92f87652e6aaab37c376f2c4bc113728fd148",
+      "reason": "Owner requested ordered exclusive data/air/model presets with opt-in overlays, a shared left air catalogue, white map details and clocks, restored layer counts, and hide/minimize/close controls for the ET location card on every device."
     },
     "assets/precipitation-legend.js": {
       "previous_blob": "b70c625281c31d97698d1f00081647f97186e70d",
@@ -310,6 +310,11 @@
       "previous_blob": "87f64acf92d6da750bea9806977285dee3c19e54",
       "approved_blob": "0030df5234092deec873a17e16a22f0c99d45831",
       "reason": "Owner requested actual one-hour Air4Thai IDW at device location, a compact mobile card, modern IDW/hotspot popups, separate fire/smoke controls and a third air-quality launcher; existing unrelated datasets and desktop card placement remain unchanged."
+    },
+    "assets/development.js": {
+      "previous_blob": "76f693ed5287cc09bdee00a185645bb180bd7924",
+      "approved_blob": "223dd1329b9f67432ee79deda45289bb4762727b",
+      "reason": "Owner requested ordered exclusive data/air/model presets with opt-in overlays, a shared left air catalogue, white map details and clocks, restored layer counts, and hide/minimize/close controls for the ET location card on every device."
     }
   }
 }
