@@ -35,6 +35,7 @@ jobs:
       - run: python -m unittest discover -s tests
       - run: node --check assets/pm25-idw.js
       - run: node --check assets/air-quality.js
+      - run: node --check assets/smoke-layer.js
       - run: node --check assets/wind-forecast.js
       - run: node --check assets/timezone.js
       - run: node --check assets/app.js
@@ -112,6 +113,23 @@ jobs:
       - name: Mirror official Air4Thai PM2.5 station observations
         id: air4thai_sync
         run: python scripts/sync_air4thai.py
+      - name: Select the public Kuan Kreng surface-smoke revision
+        id: smoke_plan
+        run: python scripts/sync_smoke.py --prepare
+      - uses: actions/cache/restore@v4
+        id: smoke_cache
+        with:
+          path: _smoke-cache
+          key: ${{ steps.smoke_plan.outputs.cache_key }}
+          restore-keys: smoke-2m-v1-
+      - name: Mirror complete validated 2m smoke and trajectory frames
+        id: smoke_sync
+        run: python scripts/sync_smoke.py
+      - uses: actions/cache/save@v4
+        if: steps.smoke_sync.outputs.cacheable == 'true' && steps.smoke_cache.outputs.cache-hit != 'true'
+        with:
+          path: _smoke-cache
+          key: ${{ steps.smoke_plan.outputs.cache_key }}
       - name: Update Thailand Windy webcams
         run: python scripts/sync_windy.py
         env:

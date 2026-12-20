@@ -27,6 +27,7 @@ test('ET starts nearest wall-clock time and limits history to the preceding 24 h
 test('hotspots start at Thai midnight, exclude future acquisitions, and split exactly at noon',()=>{
  const d=bundle(),today=A.blockStart('2026-12-19');
  assert.equal(A.fireSelection(d,today,'day',now).features.length,4);
+ assert.equal(A.fireSelection(d,today,'day',now).periodCount,4);
  assert.deepEqual(A.fireSelection(d,today,'half-day',now).features.map(f=>f.properties.id.slice(-1)),['1','2']);
  assert.deepEqual(A.fireSelection(d,today+12*3600000,'half-day',now).features.map(f=>f.properties.id.slice(-1)),['3','4']);
  assert.equal(A.fireSelection(d,A.blockStart('2026-12-20'),'day',now).reason,'future');
@@ -44,7 +45,7 @@ test('a hotspot round ahead of upstream coverage is NoData rather than zero fire
  const later=A.fireSelection(d,A.blockStart('2026-12-19',12),'half-day',now);
  assert.equal(later.available,false);assert.equal(later.reason,'not_updated');assert.equal(later.periodCount,null);
  const day=A.fireSelection(d,A.blockStart('2026-12-19',12),'day',now);
- assert.equal(day.available,true);assert.equal(day.dailyCount,1);assert.equal(day.periodCount,null);assert.equal(day.partial,true);
+ assert.equal(day.available,true);assert.equal(day.dailyCount,1);assert.equal(day.periodCount,1);assert.equal(day.partial,true);
 });
 test('Air4Thai IDW uses only fresh PM2.5 readings and preserves unavailable station markers',()=>{
  const station=(id,pm25,time)=>({stationID:id,pm25,observed_at_utc:time,lat:14,long:100});
@@ -93,8 +94,35 @@ test('ET hourly selection does not change daily hotspots, and choosing a fire ro
  h.nodes['air-hour'].handlers.change({target:{value:'21'}});
  assert.match(h.nodes['air-map-legend'].innerHTML,/ทั้งวัน/);
  h.nodes['air-time-source'].handlers.change({target:{value:'fire'}});
- h.nodes['air-hour'].handlers.change({target:{value:'0'}});
+ h.nodes['air-fire-mode'].handlers.change({target:{value:'am'}});
  assert.match(h.nodes['air-map-legend'].innerHTML,/00:00–12:00/);
  h.nodes['air-time-source'].handlers.change({target:{value:'et'}});
  assert.equal(h.nodes['air-clock-time'].textContent,'2026-12-19T14:00:00.000Z');
+});
+test('Air4Thai has no clock, docks its legend on desktop, and starts with station markers enabled',async()=>{
+ const h=harness(true);h.env.enabled.air4thai=true;h.api.syncUI();
+ assert.equal(h.nodes['air-clock-chip'].hidden,true);assert.equal(h.nodes['air-static-controls'].hidden,false);
+ assert.equal(h.nodes['air-map-legend'].parentElement,h.nodes['air-clock-stack']);
+ assert.equal(h.nodes['air4thai-map-stations'].checked,true);
+ h.nodes['air4thai-map-stations'].handlers.change({target:{checked:false}});
+ assert.equal(h.nodes['air4thai-stations-show'].checked,false);assert.equal(h.requests.length,0);
+ h.env.enabled.air4thai=false;h.api.layerChanged('air4thai',false,true);
+ h.env.enabled.air4thai=true;h.api.layerChanged('air4thai',true,false);
+ assert.equal(h.nodes['air4thai-map-stations'].checked,true);assert.equal(h.nodes['air-clock-chip'].hidden,true);
+});
+test('hotspots remain whole-day when stepping through days, and half-day mode is explicitly selected',()=>{
+ const h=harness();h.env.enabled.hotspots=true;h.api.syncUI();
+ assert.equal(h.nodes['air-fire-mode'].value,'day');assert.equal(h.nodes['air-slider'].max,4);
+ h.nodes['air-chip-prev'].handlers.click();assert.equal(h.nodes['air-fire-mode'].value,'day');
+ h.nodes['air-fire-mode'].handlers.change({target:{value:'pm'}});
+ assert.equal(h.nodes['air-fire-mode'].value,'pm');assert.equal(h.nodes['air-slider'].max,9);
+ h.api.layerChanged('hotspots',true,true);assert.equal(h.nodes['air-fire-mode'].value,'pm');
+ h.api.layerChanged('hotspots',true,false);assert.equal(h.nodes['air-fire-mode'].value,'day');
+});
+test('station illustrations follow the source PM2.5 colour category, without classifying estimated IDW or missing data',()=>{
+ const station={pm25:10,AQILast:{PM25:{color_id:'1',aqi:'18'}}};
+ assert.equal(A.stationBand(station).label,'ดีมาก');assert.match(A.stationBand(station).image,/level-1\.png$/);
+ station.AQILast.PM25.color_id='5';assert.equal(A.stationBand(station).rank,5);
+ station.pm25=null;assert.equal(A.stationBand(station).rank,null);assert.equal(A.stationBand(station).image,null);
+ assert.equal(A.stationBand({pm25:10}).rank,null);
 });

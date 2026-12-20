@@ -4,7 +4,7 @@
 class WorkspacePanels {
   constructor(mobile=false){
     this.mobile=mobile;
-    this.open={sidebar:!mobile,display:false,maptools:false,basemap:false,weather:false,timeline:false,advance:false,development:false,windtime:false,airtime:false};
+    this.open={sidebar:!mobile,display:false,maptools:false,basemap:false,weather:false,timeline:false,advance:false,development:false,windtime:false,airtime:false,airmenu:false};
     this.minimized={};
   }
   setOpen(name,on){
@@ -38,9 +38,9 @@ function initWorkspaceUI(){
    controls.querySelector('[data-clock-play]').addEventListener('click',()=>{if(kind==='model')window.forecastLayers?.togglePlayback('model');else $('radar-play').click();});
    controls.querySelectorAll('[data-clock-step]').forEach(b=>b.addEventListener('click',()=>{const direction=Number(b.dataset.clockStep);if(kind==='model')window.forecastLayers?.step('model',direction);else{stopRadar();if(radarFrames.length)showRadarFrame((Number($('radar-slider').value)+direction+radarFrames.length)%radarFrames.length);}}));
   }
-  const panels={sidebar:'sidebar',display:'display-panel',maptools:'maptools-panel',basemap:'basemap-panel',weather:'overview-panel',timeline:'radar-player',advance:'advance-forecast-panel',development:'development-timeline',windtime:'wind-forecast-panel',airtime:'air-timeline'};
-  const launchers={sidebar:'layers-toggle',display:'display-toggle',maptools:'maptools-toggle',basemap:'basemap-toggle',timeline:'timeline-toggle',advance:'advance-forecast-toggle',development:'development-timeline-toggle',windtime:'wind-timeline-toggle',airtime:'air-timeline-toggle'};
-  const captions={sidebar:'ชั้นข้อมูล',display:'ชั้นข้อมูลและการแสดงผล',maptools:'เครื่องมือแผนที่',basemap:'แผนที่ฐาน',weather:'สภาพอากาศ',windy:'ตัวเลือกแผนที่อากาศ',seven:'พยากรณ์ 7 วัน',timeline:'ภาพและเวลา',development:'แบบจำลองพยากรณ์',windtime:'พยากรณ์ลม',airtime:'คุณภาพอากาศและจุดความร้อน'};
+  const panels={sidebar:'sidebar',display:'display-panel',maptools:'maptools-panel',basemap:'basemap-panel',weather:'overview-panel',timeline:'radar-player',advance:'advance-forecast-panel',development:'development-timeline',windtime:'wind-forecast-panel',airtime:'air-timeline',airmenu:'airmenu-panel'};
+  const launchers={sidebar:'layers-toggle',display:'display-toggle',maptools:'maptools-toggle',basemap:'basemap-toggle',timeline:'timeline-toggle',advance:'advance-forecast-toggle',development:'development-timeline-toggle',windtime:'wind-timeline-toggle',airtime:'air-timeline-toggle',airmenu:'airmenu-toggle'};
+  const captions={sidebar:'ชั้นข้อมูล',display:'ชั้นข้อมูลและการแสดงผล',maptools:'เครื่องมือแผนที่',basemap:'แผนที่ฐาน',weather:'สภาพอากาศ',windy:'ตัวเลือกแผนที่อากาศ',seven:'พยากรณ์ 7 วัน',timeline:'ภาพและเวลา',development:'แบบจำลองพยากรณ์',windtime:'พยากรณ์ลม',airtime:'คุณภาพอากาศและจุดความร้อน',airmenu:'คุณภาพอากาศ'};
   const minimizeButtons={};
   const advanceSelection=new WindyPointSelection();
 
@@ -184,7 +184,7 @@ function initWorkspaceUI(){
   $('map-zoom-out').addEventListener('click',()=>map.gl.zoomOut());
   $('reset-layers').addEventListener('click',()=>{radarSelected=true;const catalogue=state.open.sidebar;state.closeAll();state.open.sidebar=catalogue;render();});
   media.addEventListener('change',event=>{const previous=state.open.timeline;state.setMobile(event.matches);if(previous&&!state.open.timeline)restoreLatest();render();});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'){setOpen('timeline',false);setOpen('weather',false);setOpen('advance',false);setOpen('development',false);setOpen('windtime',false);setOpen('airtime',false);if(desktopWebsite())pinCatalogue();}});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'){setOpen('timeline',false);setOpen('weather',false);setOpen('advance',false);setOpen('development',false);setOpen('windtime',false);setOpen('airtime',false);setOpen('airmenu',false);if(desktopWebsite())pinCatalogue();}});
   document.addEventListener('pointerdown',event=>{
     if(event.target.closest('dialog'))return;
     if(desktopWebsite()&&!event.target.closest('#sidebar,#development-dialog,.category-nav,#development-open,#weather-map-panel'))pinCatalogue();

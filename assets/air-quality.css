@@ -1,6 +1,23 @@
 .art-airquality{background:linear-gradient(135deg,#95dcff,#beea8f 55%,#ffe593)}
 .art-hotspots{background:linear-gradient(135deg,#fae3bb,#e69758 55%,#d85f3e)}
 .art-air4thai{background:linear-gradient(135deg,#8ed4e7,#9bd5ab 55%,#e5de9e)}
+.art-smoke{background:linear-gradient(135deg,#e3d5e8,#b79bc3 55%,#a56b8e)}
+#airmenu-toggle{position:relative}
+#air-quality-active-count{position:absolute;right:3px;top:2px;display:grid;place-items:center;min-width:14px;height:14px;padding:0 3px;border-radius:8px;background:var(--accent);color:#fff;font-size:8px;line-height:1}
+#air-quality-active-count[hidden],#air-static-controls[hidden]{display:none!important}
+#airmenu-panel{width:min(310px,calc(100% - 24px))}
+.air-menu-option{padding:10px 0;border-bottom:1px solid var(--line)}
+.air-menu-option>label{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}
+.air-menu-option>label>span{display:grid;gap:3px}
+.air-menu-option strong{font-size:12px}.air-menu-option small{font-size:10px;color:var(--muted)}
+.air-menu-option input{accent-color:var(--accent);width:17px;height:17px;flex-shrink:0}
+.air-menu-option .air-marker-setting{font-size:10px;color:var(--muted);margin:8px 0 0;padding-left:10px}
+.air-menu-time{border:0;background:var(--soft);color:var(--accent);font:inherit;font-size:10px;padding:4px 8px;border-radius:6px;margin-top:7px;cursor:pointer}
+#air-menu-status{font-size:10px;color:var(--muted);line-height:1.5;margin:9px 0 0}
+.air-static-controls{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--surface) 93%,transparent);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:10px;box-shadow:0 3px 12px #173b3215}
+.air-static-controls>span{font-weight:600}.air-static-controls label{display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--muted);cursor:pointer}
+.air-static-controls input{accent-color:var(--accent);margin:0}
+.smoke-legend-heading{margin-top:6px}.smoke-legend-note{font-size:9px;color:var(--muted);margin-top:3px}
 #air-clock-stack{display:flex;flex-direction:column;align-items:center;min-width:0}
 #air-clock-stack[hidden],#air-timeline [hidden]{display:none!important}
 #air-clock-chip[hidden],#air-timeline[hidden],#air-map-legend[hidden]{display:none!important}
@@ -45,4 +62,22 @@
 .air-station-list{display:grid;gap:5px;margin-top:10px}
 .air-station-row{display:grid;gap:2px;width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--ink);text-align:left;cursor:pointer}
 .air-station-row strong{font-size:11px}.air-station-row span{font-size:10px;color:var(--muted)}
+#map .air-station-popup{z-index:1100}
+.air-station-popup .maplibregl-popup-content{padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 10px 36px #173b3230;max-height:min(400px,calc(100dvh - 160px));overflow:auto}
+.air-station-popup .maplibregl-popup-close-button{right:7px;top:6px;width:24px;height:24px;border-radius:50%;color:var(--muted);font-size:17px;z-index:2}
+.air-station-card{width:258px;padding:15px 14px 10px;box-sizing:border-box;font-family:Sarabun,sans-serif;text-align:center;line-height:1.35}
+.air-station-card>header{display:flex;gap:7px;text-align:left;padding-right:18px}
+.air-station-card>header>svg{width:15px;height:15px;flex-shrink:0;margin-top:3px;fill:none;stroke:var(--station-colour);stroke-width:1.8}
+.air-station-card h3{font-size:14px;line-height:1.45;margin:0 0 3px;font-weight:700}
+.air-station-card>header p{font-size:10px;color:var(--muted);line-height:1.45;margin:0}
+.air-station-time{font-size:9px;color:var(--muted);margin-top:9px;line-height:1.5}.air-station-time span{white-space:nowrap}
+.air-station-coordinates{font-size:8px;letter-spacing:.2px;color:var(--muted);margin-top:2px}
+.air-station-hero{display:grid;place-items:center;min-height:90px;margin:5px auto 0;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--station-colour) 23%,transparent),transparent 65%)}
+.air-station-hero img{display:block;width:84px;height:92px;object-fit:contain}.air-station-no-data{font-size:40px;color:var(--muted)}
+.air-station-badge{display:inline-block;max-width:100%;padding:4px 9px;border-radius:15px;background:color-mix(in srgb,var(--station-colour) 20%,var(--surface));color:var(--ink);font-size:10px;font-weight:600}
+.air-station-value{font-size:30px;line-height:1.15;font-weight:750;letter-spacing:-1px;margin:6px 0 8px}.air-station-value small{display:block;font-size:10px;font-weight:400;letter-spacing:0;color:var(--muted);margin-top:4px}
+.air-station-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);border-radius:10px;padding:7px}
+.air-station-metrics>div{display:grid;gap:2px}.air-station-metrics span{font-size:8px;color:var(--muted)}.air-station-metrics strong{font-size:11px;font-weight:600}
+.air-station-card>footer{font-size:8px;color:var(--muted);margin-top:8px}
 @media(max-width:700px){#air-timeline{width:min(320px,calc(100% - 24px));max-height:40vh;padding:8px 10px}#air-map-legend{top:66px;width:min(270px,calc(100% - 100px))}}
+@media(max-width:700px){.air-static-controls{font-size:9px;gap:4px;flex-direction:column;align-items:flex-start;padding:5px 7px}.air-station-card{width:250px;padding:13px 12px 9px}}

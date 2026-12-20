@@ -1,0 +1,1952 @@
+{
+  "manifest": {
+    "frames": [
+      {
+        "forecast_hour": 0,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f000.geojson.gz",
+        "valid_time_utc": "2026-12-19T21:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f000.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 389165.57959598326,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5261.455634911986,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.89072738471441e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 159.79341291506327,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 1,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f001.geojson.gz",
+        "valid_time_utc": "2026-12-19T22:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f001.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 389160.04645856924,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5266.988772325942,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.897366696037352e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 148.60951144904604,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 2,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f002.geojson.gz",
+        "valid_time_utc": "2026-12-19T23:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f002.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 389156.60680186155,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5270.428429033612,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.89945853385143e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 143.07278908476843,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 3,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f003.geojson.gz",
+        "valid_time_utc": "2026-12-20T00:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f003.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 389151.676154913,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5275.359075982143,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.90382410841994e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 135.67511222590537,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 4,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f004.geojson.gz",
+        "valid_time_utc": "2026-12-20T01:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f004.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 389147.00994644244,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5280.025284452654,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.90582499676384e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 130.73764246316935,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 5,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f005.geojson.gz",
+        "valid_time_utc": "2026-12-20T02:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f005.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 389142.00689237413,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5285.028338520923,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.9096448745112866e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 146.8042183744177,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 6,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f006.geojson.gz",
+        "valid_time_utc": "2026-12-20T03:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f006.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 389085.8229242643,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5341.212306630702,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.915283741662279e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 123.66507712062565,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 7,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f007.geojson.gz",
+        "valid_time_utc": "2026-12-20T04:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f007.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 389045.23959657794,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5381.795634316929,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.9281985664274544e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 138.31166006676202,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 8,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f008.geojson.gz",
+        "valid_time_utc": "2026-12-20T05:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f008.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 389024.1058187403,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5402.929412154437,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.939203452318907e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 136.87879600816035,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 9,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f009.geojson.gz",
+        "valid_time_utc": "2026-12-20T06:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f009.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 388997.6416028125,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5429.393628082132,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.951299731852487e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 137.83329750728348,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 10,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f010.geojson.gz",
+        "valid_time_utc": "2026-12-20T07:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f010.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 388969.69585821975,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5457.339372674846,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.9553015085402876e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 164.7516821031851,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 11,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f011.geojson.gz",
+        "valid_time_utc": "2026-12-20T08:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f011.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 388872.26743206923,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5554.767798825693,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.9230144466273487e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 194.90642064018948,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 12,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f012.geojson.gz",
+        "valid_time_utc": "2026-12-20T09:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f012.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 388827.8074269046,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5599.227803990526,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.9009137253742665e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 236.95337763170696,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 13,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f013.geojson.gz",
+        "valid_time_utc": "2026-12-20T10:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f013.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 388783.2766753112,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5643.758555584142,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.880359145114198e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 221.39998748669143,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 14,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f014.geojson.gz",
+        "valid_time_utc": "2026-12-20T11:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f014.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 388713.0061059699,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5714.029124925532,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.87290128855966e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 218.33622798272873,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 15,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f015.geojson.gz",
+        "valid_time_utc": "2026-12-20T12:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f015.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 388548.1324814473,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 5878.902749448201,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.8648977351840585e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 223.2129698442918,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 16,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f016.geojson.gz",
+        "valid_time_utc": "2026-12-20T13:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f016.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 388040.20567878353,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 6386.829552112334,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.8288817449938506e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 186.269386446994,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 17,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f017.geojson.gz",
+        "valid_time_utc": "2026-12-20T14:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f017.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 387458.1025086477,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 6968.932722247991,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.8447069528046995e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 181.12850669430847,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 18,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f018.geojson.gz",
+        "valid_time_utc": "2026-12-20T15:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f018.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 387413.70785794774,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7013.327372948082,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.833429218502715e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 218.7964580568853,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 19,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f019.geojson.gz",
+        "valid_time_utc": "2026-12-20T16:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f019.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 387392.17098793364,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7034.86424296225,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.8263351598288864e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 267.4804632222585,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 20,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f020.geojson.gz",
+        "valid_time_utc": "2026-12-20T17:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f020.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 387391.58585819375,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7035.449372702113,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.8291545934043825e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 337.44625868731464,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 21,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f021.geojson.gz",
+        "valid_time_utc": "2026-12-20T18:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f021.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 387247.1949912649,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7179.840239630975,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.8279722502920777e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 375.8851557256346,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 22,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f022.geojson.gz",
+        "valid_time_utc": "2026-12-20T19:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f022.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 387152.63950740197,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7274.39572349394,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.824698069365695e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 387.5495173452465,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 23,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f023.geojson.gz",
+        "valid_time_utc": "2026-12-20T20:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f023.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 387018.41296822566,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7408.622262670167,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.8326106732711196e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 473.7532817745177,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 24,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f024.geojson.gz",
+        "valid_time_utc": "2026-12-20T21:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f024.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386833.36057546287,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7593.67465543303,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.8257894630078226e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 444.3997023326689,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 25,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f025.geojson.gz",
+        "valid_time_utc": "2026-12-20T22:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f025.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386828.1562435359,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7598.878987360022,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.820969141088426e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 569.3568394189167,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 26,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f026.geojson.gz",
+        "valid_time_utc": "2026-12-20T23:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f026.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386819.85526032746,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7607.1799705685235,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.817240212811157e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 613.8273119518049,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 27,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f027.geojson.gz",
+        "valid_time_utc": "2026-12-21T00:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f027.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386810.9691473791,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7616.066083516888,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.816330718109384e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 639.0060075897976,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 28,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f028.geojson.gz",
+        "valid_time_utc": "2026-12-21T01:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f028.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386803.8099721489,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7623.225258747121,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.8120560930110514e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 761.3609003787676,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 29,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f029.geojson.gz",
+        "valid_time_utc": "2026-12-21T02:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f029.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386802.7027599268,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7624.332470969196,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.816876414930448e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 731.4271759668353,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 30,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f030.geojson.gz",
+        "valid_time_utc": "2026-12-21T03:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f030.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386796.0018839927,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7631.033346903234,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.822788130491972e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 611.6251499479501,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 31,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f031.geojson.gz",
+        "valid_time_utc": "2026-12-21T04:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f031.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386767.47735342116,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7659.557877473887,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.911100066034123e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 647.9948796109434,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 32,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f032.geojson.gz",
+        "valid_time_utc": "2026-12-21T05:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f032.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386740.0444571733,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7686.990773720976,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.9854057831689715e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 651.7343059644826,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 33,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f033.geojson.gz",
+        "valid_time_utc": "2026-12-21T06:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f033.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386697.94249815133,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7729.092732743016,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.980858309660107e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 524.5481144646999,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 34,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f034.geojson.gz",
+        "valid_time_utc": "2026-12-21T07:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f034.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386673.7611893876,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7753.27404150686,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.97067196900025e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 462.70368936024965,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 35,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f035.geojson.gz",
+        "valid_time_utc": "2026-12-21T08:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f035.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386635.03514881176,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7792.000082082848,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.9546648622490466e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 505.9166336727548,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 36,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f036.geojson.gz",
+        "valid_time_utc": "2026-12-21T09:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f036.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 386605.9354919175,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 7821.099738976988,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.9685801311861724e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 423.0718031431288,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 37,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f037.geojson.gz",
+        "valid_time_utc": "2026-12-21T10:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f037.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 385400.728688822,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 9026.306542072667,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.947570803575218e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 411.96880532201214,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 38,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f038.geojson.gz",
+        "valid_time_utc": "2026-12-21T11:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f038.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 384501.9832333095,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 9925.051997584025,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 4.060348146595061e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 435.661434019376,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 39,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f039.geojson.gz",
+        "valid_time_utc": "2026-12-21T12:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f039.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 382850.2604976369,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 11576.774733257684,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.95521055907011e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 432.29337793175085,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 40,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f040.geojson.gz",
+        "valid_time_utc": "2026-12-21T13:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f040.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 382609.20686729765,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 11817.828363597155,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.9353835745714605e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 392.5741590164301,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 41,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f041.geojson.gz",
+        "valid_time_utc": "2026-12-21T14:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f041.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 381623.1131013788,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 12803.922129516795,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.8577127270400524e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 352.77906808765397,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 42,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f042.geojson.gz",
+        "valid_time_utc": "2026-12-21T15:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f042.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 381459.64553455403,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 12967.38969634194,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.818422555923462e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 272.0225122337141,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 43,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f043.geojson.gz",
+        "valid_time_utc": "2026-12-21T16:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f043.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 381381.1728139249,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 13045.862416971251,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.800050762947649e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 240.39708424703093,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 44,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f044.geojson.gz",
+        "valid_time_utc": "2026-12-21T17:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f044.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 381332.7351917317,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 13094.300039164462,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.797867975663394e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 226.59808931895634,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 45,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f045.geojson.gz",
+        "valid_time_utc": "2026-12-21T18:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f045.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 381266.5963793232,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 13160.438851572939,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.7993231671862304e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 239.96211680984013,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 46,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f046.geojson.gz",
+        "valid_time_utc": "2026-12-21T19:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f046.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 380889.7933930057,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 13537.241837890397,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.808236215263605e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 250.49046011101723,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 47,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f047.geojson.gz",
+        "valid_time_utc": "2026-12-21T20:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f047.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 380388.13226908044,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 14038.902961816011,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.770583134610206e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 278.7212185498774,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 48,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f048.geojson.gz",
+        "valid_time_utc": "2026-12-21T21:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f048.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 380081.54577151564,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 14345.489459380975,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.754212229978293e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 294.92805323370783,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 49,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f049.geojson.gz",
+        "valid_time_utc": "2026-12-21T22:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f049.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 379960.6732061841,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 14466.36202471253,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.750756150111556e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 304.85095057656736,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 50,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f050.geojson.gz",
+        "valid_time_utc": "2026-12-21T23:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f050.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 379872.4601224027,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 14554.575108494113,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.734203346539289e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 321.2129899693495,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 51,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f051.geojson.gz",
+        "valid_time_utc": "2026-12-22T00:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f051.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 379814.72628170403,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 14612.308949192808,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.73147486243397e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 305.16502141054025,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 52,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f052.geojson.gz",
+        "valid_time_utc": "2026-12-22T01:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f052.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 379458.0308402917,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 14969.004390605127,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.732748155016452e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 309.2259070299072,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 53,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f053.geojson.gz",
+        "valid_time_utc": "2026-12-22T02:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f053.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 378968.02413506294,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 15459.011095834105,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.711284080054611e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 342.85045552150024,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 54,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f054.geojson.gz",
+        "valid_time_utc": "2026-12-22T03:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f054.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 375908.81843986857,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 18518.216791029736,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.584864316508174e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 338.64008045562326,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 55,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f055.geojson.gz",
+        "valid_time_utc": "2026-12-22T04:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f055.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 375521.7398967556,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 18905.295334142593,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.59541445504874e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 322.0585958928253,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 56,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f056.geojson.gz",
+        "valid_time_utc": "2026-12-22T05:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f056.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 375387.35104377905,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 19039.684187119456,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.5644916351884604e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 361.6319259825002,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 57,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f057.geojson.gz",
+        "valid_time_utc": "2026-12-22T06:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f057.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 374937.6044755662,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 19489.430755333393,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.457535058259964e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 376.14444477210105,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 58,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f058.geojson.gz",
+        "valid_time_utc": "2026-12-22T07:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f058.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 374541.23140641977,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 19885.8038244804,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.398236003704369e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 357.8625230738839,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 59,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f059.geojson.gz",
+        "valid_time_utc": "2026-12-22T08:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f059.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 374244.01362967526,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 20183.021601224937,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.395689418539405e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 374.83909863601787,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 60,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f060.geojson.gz",
+        "valid_time_utc": "2026-12-22T09:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f060.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 373907.19813140586,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 20519.837099494616,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.3673131838440895e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 392.651606127095,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 61,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f061.geojson.gz",
+        "valid_time_utc": "2026-12-22T10:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f061.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 373680.94320246857,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 20746.092028432064,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.3523974707350135e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 389.9418339679712,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 62,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f062.geojson.gz",
+        "valid_time_utc": "2026-12-22T11:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f062.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 372985.37770136056,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 21441.65752954123,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.236709744669497e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 447.4130377962509,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 63,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f063.geojson.gz",
+        "valid_time_utc": "2026-12-22T12:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f063.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 372213.27169881895,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 22213.763532083252,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.1952367862686515e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 458.6171104993307,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 64,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f064.geojson.gz",
+        "valid_time_utc": "2026-12-22T13:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f064.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 371734.6181007741,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 22692.417130128724,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.130480763502419e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 459.73519836119516,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 65,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f065.geojson.gz",
+        "valid_time_utc": "2026-12-22T14:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f065.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 369781.32192566065,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 24645.713305244128,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 2.937304088845849e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 408.38052430431077,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 66,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f066.geojson.gz",
+        "valid_time_utc": "2026-12-22T15:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f066.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 365110.2814912149,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 29316.753739689768,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 2.9511284083127975e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 379.6251051832507,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 67,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f067.geojson.gz",
+        "valid_time_utc": "2026-12-22T16:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f067.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 361298.96695198055,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 33128.06827892453,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 2.907472662627697e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 345.80309387548084,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 68,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f068.geojson.gz",
+        "valid_time_utc": "2026-12-22T17:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f068.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 358263.62036244926,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 36163.41486845475,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.0144292395561934e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 336.14095391915,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 69,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f069.geojson.gz",
+        "valid_time_utc": "2026-12-22T18:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f069.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 357887.84190959734,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 36539.19332130641,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.040622686967254e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 273.2982792634163,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 70,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f070.geojson.gz",
+        "valid_time_utc": "2026-12-22T19:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f070.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 357486.0935338272,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 36940.941697076145,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.0784576665610075e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 262.3359402204747,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 71,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f071.geojson.gz",
+        "valid_time_utc": "2026-12-22T20:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f071.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 356854.7745715196,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 37572.26065938303,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.1548552215099335e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 252.23922915437245,
+        "surface_display_state": "available"
+      },
+      {
+        "forecast_hour": 72,
+        "trajectory_path": "runs/1797714000-d19c146a19be3631/trajectories/f072.geojson.gz",
+        "valid_time_utc": "2026-12-22T21:00:00Z",
+        "concentration_path": "runs/1797714000-d19c146a19be3631/surface/f072.geojson.gz",
+        "mass_balance": {
+          "airborne_kg": 356254.3236573442,
+          "deposited_kg": 0,
+          "dry_deposited_kg": 0,
+          "exported_kg": 38172.711573559056,
+          "pending_kg": 5.820766091346741e-11,
+          "pruned_kg": 0,
+          "released_kg": 394427.03523093415,
+          "residual_kg": 3.088644007220864e-8,
+          "scenario_mass_kg": 394427.0352309342,
+          "unresolved_kg": 0,
+          "wet_removed_kg": 0
+        },
+        "surface_max_ug_m3": 262.34868398761466,
+        "surface_display_state": "available"
+      }
+    ],
+    "mock": false,
+    "note": "GFAS observed 24h PM2.5 flux × WGS84 cell area × real interval; uniform within actual source period. Original quasi3D H30/Kz1/2m assumptions preserved, 5km output grid. FIRMS tracks are massless and not added as emissions. Experimental, not observationally validated; no future GFAS source persistence.",
+    "reference_time_utc": "2026-12-19T21:00:00Z",
+    "schema_version": 1,
+    "scientific_mode": "quasi_3d_gaussian_puff",
+    "source_count": 2576,
+    "unresolved_sources": 0,
+    "wind_runs": [
+      "2026-12-18T00:00:00Z",
+      "2026-12-19T12:00:00Z"
+    ],
+    "generated_at_utc": "2026-12-19T21:34:12.850556Z",
+    "domain": "southeast_asia",
+    "trajectory_display": "128 deterministic representative paths; all eligible sources integrated privately",
+    "display_source_count": 128,
+    "concentration_available": true,
+    "wind_paths": [
+      "runs/1797714000-d19c146a19be3631/wind/0.json.gz",
+      "runs/1797714000-d19c146a19be3631/wind/1.json.gz"
+    ],
+    "trajectory_mode": "massless_firms_trajectories",
+    "gfas_periods": [
+      {
+        "start_utc": "2026-12-18T00:00:00+00:00",
+        "end_utc": "2026-12-19T00:00:00+00:00",
+        "interval_seconds": 86400,
+        "native_resolution_degrees": 0.1,
+        "valid_cells": 57200,
+        "positive_cells": 727,
+        "units": "kg m**-2 s**-1"
+      }
+    ],
+    "gfas_mass_kg": 394427.0352309345,
+    "gfas_source_sha256": "aa7e713f0436ff324005a84c28d1fc029405c4f5657ec0c3fd3950dd5c7c133c",
+    "physics": {
+      "mode": "quasi_3d_gaussian_puff",
+      "kx_m2_s": 25,
+      "ky_m2_s": 25,
+      "source_width_m": 1000,
+      "grid_m": 5000,
+      "cutoff_sigma": 4,
+      "vertical": {
+        "scenario_id": "unallocated_grid_reference_H30_Kz1",
+        "declaration": "experimental_sensitivity_not_calibrated",
+        "transport": "surface_wind_transport",
+        "injection_height_agl_m": 30,
+        "initial_sigma_z_m": 10,
+        "kz_m2_s": 1,
+        "receptor_height_agl_m": 2,
+        "boundary": "ground_reflection",
+        "dry_velocity_m_s": 0,
+        "wet_enabled": false
+      }
+    },
+    "output_grid_m": 5000,
+    "numerical_gates": "preserved raster/geometry/mass gates passed; no observational calibration",
+    "engine_and_gate_seconds": 129.470101352
+  },
+  "surface": {
+    "bands_exclusive": true,
+    "concentration_available": true,
+    "diagnostics": {
+      "averaging_period": "instantaneous",
+      "blh_treatment": "dynamic HPBL sampled at puff centers; ground-only Gaussian not confined to BLH; no entrainment/detrainment",
+      "cell_value": "horizontal exact Gaussian cell-area mean times per-puff vertical density at 2m; vertical density spatially uniform within each puff",
+      "crop_surface_integral_ug_m3_km2": 21.784109168918803,
+      "cutoff_surface_integral_ug_m3_km2": 76.05374940636102,
+      "grid_resolution_m": 5000,
+      "hpbl_max_m": 1268.3849981525839,
+      "hpbl_min_m": 60.96157573189956,
+      "mass_above_hpbl_kg": 123381.22101394343,
+      "maximum_ugm3": 146.8042183744177,
+      "meteorological_bounds": [
+        90,
+        0,
+        112,
+        26
+      ],
+      "puffs_used": 103740,
+      "receptor_height_agl_m": 2,
+      "requested_grid_resolution_m": 5000,
+      "shape": [
+        586,
+        400
+      ],
+      "surface_integral_ug_m3_km2": 600258.7774586212,
+      "threshold_area_km2": [
+        102400,
+        25500,
+        5750,
+        2750,
+        1225,
+        275
+      ]
+    },
+    "display_state": "available",
+    "features": [
+      {
+        "geometry": {
+          "type": "MultiPolygon",
+          "coordinates": [
+            [
+              [
+                [
+                  100.86688554524984,
+                  9.791122221540347
+                ],
+                [
+                  100.82124020578114,
+                  9.78310640948497
+                ],
+                [
+                  100.80167228410362,
+                  9.797902289087437
+                ],
+                [
+                  100.80140964483671,
+                  9.842873545764377
+                ],
+                [
+                  100.82141760238952,
+                  9.85803366433
+                ],
+                [
+                  100.8670226476271,
+                  9.845991657433682
+                ],
+                [
+                  100.87426075399162,
+                  9.842719069557182
+                ],
+                [
+                  100.89529453467895,
+                  9.797701486907203
+                ],
+                [
+                  100.86688554524984,
+                  9.791122221540347
+                ]
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "averaging_period": "instantaneous",
+          "concentration_band": 1,
+          "concentration_lower_ugm3": 1,
+          "concentration_upper_ugm3": 5,
+          "forecast_hour": 5,
+          "model_run_utc": null,
+          "model_status": "experimental",
+          "output_resolution_m": 5000,
+          "quantity": "source_specific_surface_smoke_pm25",
+          "receptor_height_agl_m": 2,
+          "unit": "ug/m3",
+          "valid_time_utc": "2026-12-20T02:00:00Z",
+          "vertical_configuration": {
+            "boundary": "ground_reflection",
+            "declaration": "experimental_sensitivity_not_calibrated",
+            "dry_velocity_m_s": 0,
+            "initial_sigma_z_m": 10,
+            "injection_height_agl_m": 30,
+            "kz_m2_s": 1,
+            "receptor_height_agl_m": 2,
+            "scenario_id": "unallocated_grid_reference_H30_Kz1",
+            "transport": "surface_wind_transport",
+            "wet_enabled": false
+          }
+        },
+        "type": "Feature"
+      }
+    ],
+    "geometry_representation": "exclusive_isobands",
+    "mass_loading_available": false,
+    "type": "FeatureCollection",
+    "geometry_validation": {
+      "method": "Exact native WGS84 GEOS set difference and domain clip; no simplification, buffering or reprojection",
+      "simplification_tolerance_m": 0,
+      "max_shift_m": 0
+    }
+  },
+  "tracks": {
+    "features": [
+      {
+        "geometry": {
+          "coordinates": [
+            [
+              95.22025,
+              16.72478
+            ],
+            [
+              95.29504480705101,
+              16.705733958040067
+            ],
+            [
+              95.42865144958756,
+              16.66244227311697
+            ],
+            [
+              95.55847479749346,
+              16.60388356104236
+            ],
+            [
+              95.68622823999108,
+              16.527927855947414
+            ],
+            [
+              95.80443168566929,
+              16.449290976765894
+            ],
+            [
+              95.91495115676621,
+              16.385996513241913
+            ],
+            [
+              96.03105295298188,
+              16.33021115586984
+            ],
+            [
+              96.16387850431097,
+              16.262233801282015
+            ],
+            [
+              96.31614543969984,
+              16.1679052937346
+            ],
+            [
+              96.46652154982638,
+              16.05332985960719
+            ],
+            [
+              96.60737892124422,
+              15.922608844656708
+            ],
+            [
+              96.71976335164985,
+              15.79035390407351
+            ],
+            [
+              96.81278301653519,
+              15.655168752113914
+            ],
+            [
+              96.8862598333199,
+              15.516765004999968
+            ],
+            [
+              96.94104037279222,
+              15.368495013697897
+            ],
+            [
+              96.97860907149295,
+              15.210808954929037
+            ],
+            [
+              97.00208332691604,
+              15.036411378980654
+            ],
+            [
+              97.01450362159643,
+              14.855169360408938
+            ],
+            [
+              97.02104829748104,
+              14.682737409458236
+            ],
+            [
+              97.03316719442941,
+              14.511657592349614
+            ],
+            [
+              97.06216974070196,
+              14.335834883854242
+            ],
+            [
+              97.11136154114976,
+              14.15267772931896
+            ],
+            [
+              97.17315461869555,
+              13.973511809693607
+            ],
+            [
+              97.24829470265433,
+              13.79555292278795
+            ],
+            [
+              97.34401827899627,
+              13.616138180143164
+            ],
+            [
+              97.45404433738229,
+              13.438221330938518
+            ],
+            [
+              97.54606703530497,
+              13.264061697630545
+            ],
+            [
+              97.5752552868265,
+              13.081171018943156
+            ],
+            [
+              97.60063080189927,
+              12.903378690507758
+            ],
+            [
+              97.62178964811262,
+              12.736639058676378
+            ],
+            [
+              97.62943936264092,
+              12.578888706318883
+            ],
+            [
+              97.62963300644982,
+              12.42686001618685
+            ],
+            [
+              97.63203061224665,
+              12.27989961248928
+            ],
+            [
+              97.62712915948526,
+              12.142765885630945
+            ],
+            [
+              97.61100834908845,
+              12.014557852975233
+            ],
+            [
+              97.59287148809446,
+              11.886204958667044
+            ],
+            [
+              97.57477888170536,
+              11.764859614304518
+            ],
+            [
+              97.54333487623087,
+              11.6549097733868
+            ],
+            [
+              97.49081285441125,
+              11.551599612478453
+            ],
+            [
+              97.41933544465404,
+              11.439589448313328
+            ],
+            [
+              97.34995555375426,
+              11.328230068456616
+            ]
+          ],
+          "type": "LineString"
+        },
+        "properties": {
+          "acquired_utc": "2026-12-18T09:30:00Z",
+          "point_times_utc": [
+            "2026-12-18T09:30:00Z",
+            "2026-12-18T10:00:00Z",
+            "2026-12-18T11:00:00Z",
+            "2026-12-18T12:00:00Z",
+            "2026-12-18T13:00:00Z",
+            "2026-12-18T14:00:00Z",
+            "2026-12-18T15:00:00Z",
+            "2026-12-18T16:00:00Z",
+            "2026-12-18T17:00:00Z",
+            "2026-12-18T18:00:00Z",
+            "2026-12-18T19:00:00Z",
+            "2026-12-18T20:00:00Z",
+            "2026-12-18T21:00:00Z",
+            "2026-12-18T22:00:00Z",
+            "2026-12-18T23:00:00Z",
+            "2026-12-19T00:00:00Z",
+            "2026-12-19T01:00:00Z",
+            "2026-12-19T02:00:00Z",
+            "2026-12-19T03:00:00Z",
+            "2026-12-19T04:00:00Z",
+            "2026-12-19T05:00:00Z",
+            "2026-12-19T06:00:00Z",
+            "2026-12-19T07:00:00Z",
+            "2026-12-19T08:00:00Z",
+            "2026-12-19T09:00:00Z",
+            "2026-12-19T10:00:00Z",
+            "2026-12-19T11:00:00Z",
+            "2026-12-19T12:00:00Z",
+            "2026-12-19T13:00:00Z",
+            "2026-12-19T14:00:00Z",
+            "2026-12-19T15:00:00Z",
+            "2026-12-19T16:00:00Z",
+            "2026-12-19T17:00:00Z",
+            "2026-12-19T18:00:00Z",
+            "2026-12-19T19:00:00Z",
+            "2026-12-19T20:00:00Z",
+            "2026-12-19T21:00:00Z",
+            "2026-12-19T22:00:00Z",
+            "2026-12-19T23:00:00Z",
+            "2026-12-20T00:00:00Z",
+            "2026-12-20T01:00:00Z",
+            "2026-12-20T02:00:00Z"
+          ],
+          "quantity": "massless_trajectory",
+          "source_id": "07e860c748e1c07c33b12576",
+          "status": "active",
+          "terminal_time_utc": "2026-12-20T02:00:00Z",
+          "valid_time_utc": "2026-12-20T02:00:00Z"
+        },
+        "type": "Feature"
+      }
+    ],
+    "type": "FeatureCollection"
+  }
+}

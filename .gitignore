@@ -23,3 +23,6 @@ android/local.properties
 *.p12
 signing-private.json
 android/distribution/
+
+_smoke-cache/
+_smoke-plan.json
