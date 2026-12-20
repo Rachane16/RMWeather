@@ -2,10 +2,9 @@
 .local-air-reading{border:0;background:none;padding:0;width:100%;color:inherit;font:inherit;text-align:left;cursor:pointer}.local-air-reading:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
 #local-air-card[hidden]{display:none!important}
 #local-air-card.local-air-handheld{top:66px;bottom:auto!important;left:12px;right:auto;width:118px;padding:5px 7px;border-radius:12px;max-height:none!important;overflow:visible!important;visibility:visible}
-.local-air-handheld .local-air-heading,.local-air-handheld .local-air-band,.local-air-handheld time,.local-air-handheld>small,.local-air-handheld .local-air-extras{display:none!important}
-.local-air-handheld .local-air-main{gap:7px}.local-air-handheld .local-air-main img{width:34px;height:38px}.local-air-handheld .local-air-main strong{font-size:24px;line-height:1.1}.local-air-handheld .local-air-main strong span{display:none}
+.local-air-handheld .local-air-heading,.local-air-handheld .local-air-band,.local-air-handheld>small,.local-air-handheld .local-air-extras{display:none!important}
+.local-air-handheld .local-air-main{gap:7px}.local-air-handheld .local-air-main img{width:34px;height:38px}.local-air-handheld .local-air-main strong{font-size:24px;line-height:1.1}.local-air-handheld .local-air-main strong span{display:block;font-size:9px;line-height:1.2}.local-air-handheld time{display:block!important;font-size:8px!important;line-height:1.4;margin-top:3px;text-align:center;white-space:nowrap}
 .local-air-handheld .local-air-empty{font-size:9px;margin:3px 0}.local-air-handheld .local-air-locate{font-size:9px;padding:3px 5px}
-.workspace:has(#local-air-card.local-air-handheld:not([hidden])) #air-map-legend:not(.air-legend-below){top:124px}
 .air-quality-launcher{position:absolute;top:20px;left:332px;z-index:950;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.air-quality-launcher svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
 #firemenu-panel{width:min(310px,calc(100% - 24px))}#firemenu-panel .air-menu-option>label>span{display:grid;gap:3px}#fire-menu-status{font-size:10px;line-height:1.5;color:var(--muted);margin:9px 0 0}
 #firemenu-toggle{position:relative}#fire-active-count{position:absolute;right:3px;top:2px;display:grid;place-items:center;min-width:14px;height:14px;padding:0 3px;border-radius:8px;background:#d17439;color:#fff;font-size:8px;line-height:1}#fire-active-count[hidden]{display:none}
@@ -19,3 +18,17 @@
 @media(max-width:700px){#layers-toggle,#development-open{min-width:0!important;width:98px!important;font-size:10px!important;padding:7px 5px!important;gap:4px!important}#layers-toggle{left:12px!important}#development-open{left:118px!important}}
 @media(max-width:370px){#layers-toggle,#development-open{width:86px!important;font-size:9px!important}#development-open{left:106px!important}}
 @media(max-width:340px){#layers-toggle,#development-open,.air-quality-launcher{width:76px!important;font-size:8px!important;padding:6px 3px!important;gap:3px!important;white-space:nowrap}#development-open{left:96px!important}.air-quality-launcher{left:180px}#layers-toggle svg,#development-open svg,.air-quality-launcher svg{width:13px;height:13px}.layers-launcher .layers-count{min-width:14px;padding:1px 2px;font-size:8px}}
+
+/* One shared green palette for all air, fire and smoke controls and details. */
+:is(#airmenu-panel,#firemenu-panel,#air-timeline,#air-clock-stack,#air-map-legend,#local-air-card,#air-quality-quick,#airmenu-toggle,#firemenu-toggle,.air-data-popup,.air-station-popup,dialog:has(.air-detail)){--surface:#18372e;--soft:#22453a;--ink:#edf6ef;--muted:#b3c9ba;--line:#35584a;--accent:#b9e3cb}
+:is(#airmenu-panel,#firemenu-panel,#air-timeline,#air-map-legend,#local-air-card,#air-quality-quick,#airmenu-toggle,#firemenu-toggle,dialog:has(.air-detail)){background:var(--surface);color:var(--ink);border-color:var(--line)}
+.workspace .right-launchers :is(#airmenu-toggle,#firemenu-toggle){background:var(--surface)!important;color:var(--ink)}
+:is(#airmenu-panel,#firemenu-panel,#air-timeline) :is(h2,strong,label){color:var(--ink)}
+.air-fire-card header svg{color:var(--accent);background:var(--soft)}.air-fire-card .air-reading-facts{background:var(--soft)}
+#air-clock-stack .playback-chip-buttons [data-clock-play],#air-play{color:#18372e!important}#air-quality-active-count,#fire-active-count{background:#b9e3cb;color:#18372e}
+:is(.air-data-popup,.air-station-popup).maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:var(--surface)}
+.air-estimate-hero{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0;background:radial-gradient(ellipse,color-mix(in srgb,var(--estimate-colour) 20%,transparent),transparent 72%)}.air-estimate-hero>img{width:74px;height:82px;object-fit:contain}.air-estimate-hero .air-reading-value{width:110px;height:94px;margin:0;background:none}.air-estimate-hero .air-reading-value strong{font-size:32px}
+/* Match RainViewer's lower-center anchor, and stack above it when both are on. */
+.workspace #air-map-legend{position:absolute;left:50%;right:auto;top:auto;bottom:var(--air-legend-bottom,23px);transform:translateX(-50%);width:min(430px,calc(100% - 200px));margin:0;z-index:1011;pointer-events:none}
+.workspace[data-advance-open=true] #air-map-legend{display:none!important}
+@media(max-width:700px){.workspace #air-map-legend{width:calc(100% - 118px);padding:5px 8px}.air-legend-heading{font-size:9px}.air-colour-scale span{font-size:8px;padding:1px 0}.smoke-legend-note{font-size:8px}}

@@ -21,7 +21,7 @@
 
 `sync_air4thai.py` ของ RMWeather เก็บ PM2.5 และขยาย `AQILast` ให้คงค่าดิบของ PM10, O3, CO, NO2, SO2 และ AQI รวมแล้ว หน้าต่างสถานีซ่อนรายการที่ไม่มีค่าโดยไม่เปลี่ยนเป็นศูนย์
 
-ตรวจเพิ่มเติมพบ [API ประวัติทางการ](https://air4thai.pcd.go.th/webV2/history/api/data.php) รองรับ `stationID=…&param=PM25&type=hr&sdate=YYYY-MM-DD&edate=YYYY-MM-DD&stime=00&etime=24` ส่ง `DATETIMEDATA` เวลาไทยและ `PM25` รายชั่วโมงจริง ในรอบตรวจมีข้อมูลชั่วโมงล่าสุดใช้ได้ 105 สถานี ค่าเหล่านี้ต่างจากค่าเฉลี่ย 24 ชั่วโมงใน `AQILast` จึงนำมาใช้เฉพาะ [การ์ด IDW ณ ตำแหน่งปัจจุบัน](local-air-card.md) ผ่าน snapshot รายชั่วโมงแยกต่างหาก ไม่ใช้ timestamp อัปเดตของ `AQILast` เป็นหลักฐานว่าเป็นค่าเฉลี่ย 1 ชั่วโมง
+ตรวจเพิ่มเติมพบ [API ประวัติทางการ](https://air4thai.pcd.go.th/webV2/history/api/data.php) รองรับ `stationID=…&param=PM25&type=hr&sdate=YYYY-MM-DD&edate=YYYY-MM-DD&stime=00&etime=24` ส่ง `DATETIMEDATA` เวลาไทยและ `PM25` รายชั่วโมงจริง ในรอบตรวจมีข้อมูลชั่วโมงล่าสุดใช้ได้ 105 สถานี ค่าเหล่านี้ต่างจากค่าเฉลี่ย 24 ชั่วโมงใน `AQILast` จึงเผยแพร่ผ่าน snapshot รายชั่วโมงแยกต่างหาก การ์ดตำแหน่งปัจจุบันเปลี่ยนมาใช้ ET-IDW ตามคำขอรอบถัดมา ดู [สัญญาข้อมูลปัจจุบัน](local-air-card.md) ไม่ใช้ timestamp อัปเดตของ `AQILast` เป็นหลักฐานว่าเป็นค่าเฉลี่ย 1 ชั่วโมง
 
 ## IQAir / AirVisual
 

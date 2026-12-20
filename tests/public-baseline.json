@@ -11,7 +11,7 @@
     ".github/workflows/lab-forecast.yml": "551fe31f740aba2317b2f36c67c34cc18e527a1f",
     ".github/workflows/pages.yml": "1c39592f16ab824a8f59b122b42a440b3362b44a",
     ".gitignore": "54ea01a8fc9f9a8cdbf17dbefd465d4e880dcf60",
-    "README.md": "f2d6b74276a784f12fc03053f1ae225e6a771d3c",
+    "README.md": "d307201eff9b0dc4fda96663f71f618100f4c690",
     "android/README.md": "d14f33ab74794158fb53d9ee2bd574d23b991fe3",
     "android/app/build.gradle": "b55cc3006f1661b7e5647cbc4af2e24449b1e11b",
     "android/app/src/main/AndroidManifest.xml": "f607186c12860e6e87df36d0af77c5241696d741",
@@ -86,7 +86,7 @@
     "assets/windy-embed.js": "8c44b2641705304f089342eb8d2e0bbe765fe6bd",
     "assets/windy-widget.css": "b7148d25f9fd7a892ea79a23951a7794ffd53e6a",
     "assets/workspace-ui.css": "6eebdcca3f153dda4c005a1c2d37a1f2d295a64e",
-    "assets/workspace-ui.js": "232e870de3a38d424689b0f0969d3f7b062e7314",
+    "assets/workspace-ui.js": "29cf99522940dfcab33e2be0c5f8d05729706245",
     "data/config/model-rain-palettes.json": "8ce63d446a0efb2e2251f96df70ac75129991fb5",
     "data/radargis-fallback/05b682ef6d1adb98362b90af.png": "17f54cba9f67168093f86f59a93f0f5bd535790b",
     "data/radargis-fallback/14c28c87adf16742366ebe1f.png": "6f9adfacd59ae36d73c8ca5f70b19429a43b7f1c",
@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "f2d9a5617bdc01b38392cf84839084fc97091b0f",
+    "index.html": "a6b0a90d8068bf0d6233cedd4aaebdb9c6ab556b",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -217,14 +217,14 @@
   "remote_verified_date_bangkok": "2026-11-29",
   "approved_public_ui_changes": {
     "index.html": {
-      "previous_blob": "24740d1b795e103c63a66fcf39837f7a48bd4fe2",
-      "approved_blob": "f2d9a5617bdc01b38392cf84839084fc97091b0f",
-      "reason": "Owner-requested three map launcher boxes: prevent overlap with the right toolbar on 320px mobile screens; cache version only."
+      "previous_blob": "f2d9a5617bdc01b38392cf84839084fc97091b0f",
+      "approved_blob": "a6b0a90d8068bf0d6233cedd4aaebdb9c6ab556b",
+      "reason": "Owner requested ET-IDW device readings near current time, mobile unit and timestamp, illustrations in map estimates, lower-center air/smoke legends and one green palette for all air/fire/smoke controls."
     },
     "assets/workspace-ui.js": {
-      "previous_blob": "6d8cdf2eb3eae35689e2922c998c8de0981b4905",
-      "approved_blob": "232e870de3a38d424689b0f0969d3f7b062e7314",
-      "reason": "Owner requested actual one-hour Air4Thai IDW at device location, a compact mobile card, modern IDW/hotspot popups, separate fire/smoke controls and a third air-quality launcher; existing unrelated datasets and desktop card placement remain unchanged."
+      "previous_blob": "232e870de3a38d424689b0f0969d3f7b062e7314",
+      "approved_blob": "29cf99522940dfcab33e2be0c5f8d05729706245",
+      "reason": "Owner requested ET-IDW device readings near current time, mobile unit and timestamp, illustrations in map estimates, lower-center air/smoke legends and one green palette for all air/fire/smoke controls."
     },
     "assets/lab.js": {
       "previous_blob": "3e65bd29866bcb6597f186887cc79884de632ea8",
@@ -252,9 +252,9 @@
       "reason": "Owner requested actual one-hour Air4Thai IDW at device location, a compact mobile card, modern IDW/hotspot popups, separate fire/smoke controls and a third air-quality launcher; existing unrelated datasets and desktop card placement remain unchanged."
     },
     "README.md": {
-      "previous_blob": "31c941fdb23add97ae17f3bbb316892265b90fc9",
-      "approved_blob": "f2d6b74276a784f12fc03053f1ae225e6a771d3c",
-      "reason": "Owner requested actual one-hour Air4Thai IDW at device location, a compact mobile card, modern IDW/hotspot popups, separate fire/smoke controls and a third air-quality launcher; existing unrelated datasets and desktop card placement remain unchanged."
+      "previous_blob": "f2d6b74276a784f12fc03053f1ae225e6a771d3c",
+      "approved_blob": "d307201eff9b0dc4fda96663f71f618100f4c690",
+      "reason": "Owner requested ET-IDW device readings near current time, mobile unit and timestamp, illustrations in map estimates, lower-center air/smoke legends and one green palette for all air/fire/smoke controls."
     },
     "assets/layers.js": {
       "previous_blob": "1ecfb1c4e9c985b9bb87904e36752d99c9d58cc4",

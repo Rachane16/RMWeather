@@ -201,7 +201,10 @@ function initWorkspaceUI(){
   }));
   document.querySelectorAll('[data-toggle-layer],[data-quick-layer],[data-layer-detail],.category-nav [data-view]').forEach(b=>b.addEventListener(b.type==='checkbox'?'change':'click',()=>{const key=b.dataset.toggleLayer||b.dataset.quickLayer||b.dataset.layerDetail;if(b.dataset.view)radarSelected=['radar','overview'].includes(b.dataset.view);else if(rainSources.includes(key))radarSelected=true;renderDock();}));
   document.addEventListener('change',e=>{if(['radar-source','radar-timeline-source'].includes(e.target.id)){radarSelected=true;renderDock();}});
-  const observer=new ResizeObserver(()=>{const legend=$('development-map-legend'),h=legend.getClientRects().length?legend.getBoundingClientRect().height:0;document.querySelector('.workspace').style.setProperty('--playback-bottom',`${h+26}px`);});observer.observe($('development-map-legend'));
+  const observer=new ResizeObserver(()=>{
+    const height=id=>{const e=$(id);return e.getClientRects().length?e.getBoundingClientRect().height:0;},rain=height('development-map-legend'),air=height('air-map-legend'),gap=rain&&air?6:0,style=document.querySelector('.workspace').style;
+    style.setProperty('--air-legend-bottom',`${23+rain+gap}px`);style.setProperty('--playback-bottom',`${rain+air+gap+26}px`);
+  });observer.observe($('development-map-legend'));observer.observe($('air-map-legend'));
   render();
 }
 if(typeof document!=='undefined'&&typeof window!=='undefined')initWorkspaceUI();

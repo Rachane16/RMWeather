@@ -77,12 +77,12 @@ test('new layers start off without fetching or taking over existing map clicks',
  const h=harness();assert.equal(h.requests.length,0);assert.equal(h.nodes['air-clock-stack'].hidden,true);assert.equal(h.nodes['air-map-legend'].hidden,true);
  h.env.map.onMapClick({lng:100,lat:15});assert.equal(h.oldClicks.length,1);
 });
-test('ET follows current time initially and failed refresh preserves selection while desktop alone docks the legend below the clock',async()=>{
+test('ET follows current time, retains failed refresh selection, and keeps its legend anchored outside playback on all devices',async()=>{
  const h=harness(true);h.env.enabled.airquality=true;const loading=h.api.refresh();
  await h.answer(0,{schema_version:2,pack:'data/live/air-quality/snapshot-aaaaaaaaaaaaaaaaaaaa.json.gz'});await h.answer(1,bundle());await loading;
  assert.equal(h.nodes['air-clock-time'].textContent,'2026-12-19T15:00:00.000Z');
- assert.equal(h.nodes['air-map-legend'].parentElement,h.nodes['air-clock-stack']);
- h.open(true);assert.equal(h.nodes['air-map-legend'].parentElement,h.nodes['air-timeline']);
+ assert.equal(h.nodes['air-map-legend'].parentElement,h.home);
+ h.open(true);assert.equal(h.nodes['air-map-legend'].parentElement,h.home);
  const before=h.nodes['air-selected-time'].textContent,again=h.api.refresh();h.requests[2].reject(Error('offline'));await again;
  assert.equal(h.nodes['air-selected-time'].textContent,before);assert.match(h.nodes['air-status'].textContent,/คงข้อมูลเดิม/);
  const mobile=harness(false);mobile.env.enabled.airquality=true;mobile.api.syncUI();assert.equal(mobile.nodes['air-map-legend'].parentElement,mobile.home);
@@ -99,10 +99,10 @@ test('ET hourly selection does not change daily hotspots, and choosing a fire ro
  h.nodes['air-time-source'].handlers.change({target:{value:'et'}});
  assert.equal(h.nodes['air-clock-time'].textContent,'2026-12-19T14:00:00.000Z');
 });
-test('Air4Thai has no clock, docks its legend on desktop, and starts with station markers enabled',async()=>{
+test('Air4Thai has no clock, keeps a separate lower-map legend, and starts with station markers enabled',async()=>{
  const h=harness(true);h.env.enabled.air4thai=true;h.api.syncUI();
  assert.equal(h.nodes['air-clock-chip'].hidden,true);assert.equal(h.nodes['air-static-controls'].hidden,false);
- assert.equal(h.nodes['air-map-legend'].parentElement,h.nodes['air-clock-stack']);
+ assert.equal(h.nodes['air-map-legend'].parentElement,h.home);
  assert.equal(h.nodes['air4thai-map-stations'].checked,true);
  h.nodes['air4thai-map-stations'].handlers.change({target:{checked:false}});
  assert.equal(h.nodes['air4thai-stations-show'].checked,false);assert.equal(h.requests.length,0);
