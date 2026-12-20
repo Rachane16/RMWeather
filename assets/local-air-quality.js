@@ -48,6 +48,6 @@
  function layerSelected(layer){visibility.choose(layer);render();}
  card.addEventListener('click',event=>{if(event.target.closest('[data-local-air-locate]'))requestCurrentLocation(true);if(event.target.closest('[data-local-air-detail]')&&selected)root.airQuality?.showEstimate(root.currentLocation,{...selected,source:'Air4Thai',period:'เฉลี่ย 1 ชม.',location:true});});
  document.addEventListener('click',event=>{const model=event.target.closest('[data-model-preset],[data-forecast-layer],[data-model-switch],[data-tool],[data-tool-toggle]');if(model)layerSelected('model');if(event.target.closest('#airmenu-toggle,#air-quality-quick'))layerSelected('airquality');if(event.target.closest('#firemenu-toggle'))layerSelected('hotspots');if(event.target.closest('#reset-layers')){visibility.reset();render();}});
- root.addEventListener('rm-current-location',render);root.addEventListener('rm-air4thai-change',render);root.addEventListener('resize',render);
+ root.addEventListener('rm-current-location',render);root.addEventListener('rm-air4thai-change',render);root.addEventListener('resize',render);root.matchMedia?.('(max-width:700px)').addEventListener('change',render);
  root.localAirQuality={render,refresh,layerSelected};refresh();
 })(typeof window!=='undefined'?window:globalThis);

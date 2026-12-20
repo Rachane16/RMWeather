@@ -27,10 +27,10 @@ test('modern IDW/fire popups distinguish estimates from stations and escape sour
  const fire=A.hotspotHTML(loc,{satellite:'<script>',product:'VIIRS',frp_mw:0,confidence:'h',acquired_utc:'2026-12-20T07:00:00Z'});assert.match(fire,/0 <small>MW/);assert.match(fire,/&lt;script&gt;/);assert.match(fire,/สูง/);
 });
 test('desktop keeps its card while mobile can hide it; card fetches only the public hourly/station snapshots',async()=>{
- const {stations,hourly}=bundle(),events={},card={innerHTML:'',hidden:false,classList:{toggle(){}},setAttribute(){},addEventListener(){}},root={PM25IDW:IDW,currentLocation:loc,workspaceUI:{desktopWebsite:()=>true},addEventListener:(k,fn)=>events[k]=fn,airQuality:{stationData:()=>stations,loadStations:()=>Promise.resolve()}};
+ const {stations,hourly}=bundle(),events={},card={innerHTML:'',hidden:false,classList:{toggle(){}},setAttribute(){},addEventListener(){}},root={PM25IDW:IDW,currentLocation:loc,workspaceUI:{desktopWebsite:()=>true},addEventListener:(k,fn)=>events[k]=fn,matchMedia:()=>({addEventListener:(k,fn)=>events['media-'+k]=fn}),airQuality:{stationData:()=>stations,loadStations:()=>Promise.resolve()}};
  class Clock extends Date{static now(){return now;}}
  const env={window:root,document:{getElementById:()=>card,addEventListener(){}},navigator:{userAgent:'Desktop',platform:'Win32',maxTouchPoints:0},Date:Clock,AbortSignal,esc:String,number:String,bangkokTime:String,fetch:async()=>({ok:true,json:async()=>hourly})};
  vm.runInNewContext(fs.readFileSync(require.resolve('../assets/local-air-quality.js'),'utf8'),env);await new Promise(r=>setImmediate(r));assert.match(card.innerHTML,/เฉลี่ย 1 ชม/);assert.match(card.innerHTML,/20/);
- root.localAirQuality.layerSelected('wind');assert.equal(card.hidden,false);root.workspaceUI.desktopWebsite=()=>false;root.localAirQuality.render();assert.equal(card.hidden,true);
+ root.localAirQuality.layerSelected('wind');assert.equal(card.hidden,false);root.workspaceUI.desktopWebsite=()=>false;events['media-change']();assert.equal(card.hidden,true);
  root.localAirQuality.layerSelected('hotspots');assert.equal(card.hidden,false);
 });
