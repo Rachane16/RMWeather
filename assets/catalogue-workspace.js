@@ -14,7 +14,7 @@
  let current='data',overlay=false;
  const controls={data:node('layers-toggle'),air:node('air-quality-quick'),model:node('development-open')};
  controls.data.after(controls.air,controls.model);
- const title={data:'เลือกชั้นข้อมูล',air:'คุณภาพอากาศ',model:'แบบจำลองพยากรณ์'};
+ const title={data:'สภาพอากาศ',air:'คุณภาพอากาศ',model:'แบบจำลองพยากรณ์'};
  groups.forEach(g=>g.dataset.catalogueGroup=g.hasAttribute('data-air-quality-group')?'air':g.querySelector('[data-model-preset],[data-forecast-layer]')?'model':'data');
  const overlayLabel=document.createElement('label');overlayLabel.className='catalogue-overlay';overlayLabel.innerHTML='<span>เปิดซ้อนกับชั้นข้อมูลปัจจุบัน</span><input id="catalogue-overlay" type="checkbox" aria-label="เปิดซ้อนกับชั้นข้อมูลปัจจุบัน">';
  node('layer-catalog').querySelector('.layer-search').after(overlayLabel);
@@ -30,7 +30,7 @@
   groups.forEach(g=>g.hidden=g.dataset.catalogueGroup!==group||![...g.querySelectorAll('.layer-card')].some(c=>!c.hidden));
   node('no-layers-found').hidden=groups.some(g=>!g.hidden);
   node('sidebar').querySelector('.drawer-header h1').textContent=title[group];
-  node('sidebar').querySelector('.drawer-header .eyebrow').textContent={data:'MAP LAYERS',air:'AIR QUALITY',model:'FORECAST MODELS'}[group];
+  node('sidebar').querySelector('.drawer-header .eyebrow').textContent={data:'WEATHER & WATER MONITOR',air:'AIR QUALITY',model:'FORECAST MODELS'}[group];
   node('sidebar').setAttribute('aria-label',title[group]);
  }
  function badge(id,value){const b=node(id);b.textContent=String(value);b.hidden=!value;}

@@ -71,11 +71,12 @@
    if(cache.size>2)cache.delete(cache.keys().next().value);
    return prepared;
   }
-  function image(input,options={}){
+  function image(input,options={},exclude=null){
    const samples=input.filter(usable);if(!samples.length)return null;
    const p=prepare(samples,options),out=ctx.createImageData(width,height);
+   const blocked=exclude?.samples?.length?prepare(exclude.samples,exclude.options).counts:null;
    for(let pixel=0;pixel<p.counts.length;pixel++){
-    if(!p.counts[pixel])continue;
+    if(!p.counts[pixel]||blocked?.[pixel])continue;
     let sum=0,total=0;
     for(let k=0;k<p.counts[pixel];k++){const i=pixel*p.count+k,w=p.weights[i];sum+=w*samples[p.indices[i]].value;total+=w;}
     const color=rgba(sum/total);color[3]=Math.round(color[3]*mask[pixel*4+3]/255);out.data.set(color,pixel*4);
