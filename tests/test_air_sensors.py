@@ -1,8 +1,16 @@
 import unittest
 from datetime import datetime,timezone
-from scripts.sync_air_sensors import normalize
+from scripts.sync_air_sensors import normalize,hourly_records
 
 class Sensors(unittest.TestCase):
+    def test_hourly_records_exclude_open_hours_and_preserve_other_measurements(self):
+        now=datetime(2026,12,22,13,30,tzinfo=timezone.utc)
+        payload={'sensors':{key:{'data':[['2026-12-22T12:00:00Z',value],['2026-12-22T13:00:00Z',999],['2026-12-22T13:17:00Z',888]]} for key,value in [('pm_2_5',8),('pm_10',12),('temperature',27),('humidity',70)]}}
+        rows=hourly_records(payload,now)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]['pm25'],8)
+        self.assertEqual(rows[0]['temperature'],27)
+        self.assertEqual(rows[0]['humidity'],70)
     def test_no_duplicate_stale_offline_or_invalid_coordinates(self):
         now=datetime(2026,12,22,8,tzinfo=timezone.utc)
         def row(**kw):
@@ -21,4 +29,4 @@ class Sensors(unittest.TestCase):
         copy=dict(lat=7,lng=100,name='PSU',online=True,pm25=8,time=now.isoformat())
         result=normalize([('PSU AirThai','object-id',original),('Geoint sensor','pm25_eng',copy)],now)
         self.assertEqual(len(result['stations']),1)
-        self.assertEqual(result['stations'][0]['source'],'PSU AirThai')
+        self.assertEqual(result['stations'][0]['source'],'LCS PSU CALLAB')
