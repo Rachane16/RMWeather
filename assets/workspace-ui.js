@@ -203,7 +203,7 @@ function initWorkspaceUI(){
   document.addEventListener('change',e=>{if(['radar-source','radar-timeline-source'].includes(e.target.id)){radarSelected=true;renderDock();}});
   const observer=new ResizeObserver(()=>{
     const height=id=>{const e=$(id);return e.getClientRects().length?e.getBoundingClientRect().height:0;},rain=height('development-map-legend'),air=height('air-map-legend'),gap=rain&&air?6:0,style=document.querySelector('.workspace').style;
-    style.setProperty('--air-legend-bottom',`${23+rain+gap}px`);style.setProperty('--playback-bottom',`${rain+air+gap+26}px`);
+    style.setProperty('--air-legend-height',`${air}px`);style.setProperty('--air-legend-bottom',`${23+rain+gap}px`);style.setProperty('--playback-bottom',`${rain+air+gap+26}px`);
   });observer.observe($('development-map-legend'));observer.observe($('air-map-legend'));
   render();
 }

@@ -64,7 +64,7 @@ test('IDW preserves exact sample values, equal-distance means, and constant fiel
 });
 function harness(desktop=false,mobileDevice=false){
  const nodes={},requests=[],oldClicks=[],home={append(child){child.parentElement=this;}};
- const node=id=>nodes[id]??={innerHTML:'',handlers:{},classes:new Set(),classList:{toggle(c,on){if(on)node(id).classes.add(c);else node(id).classes.delete(c);}},parentElement:home,append(child){child.parentElement=this;},setAttribute(){},addEventListener(name,fn){this.handlers[name]=fn;}};
+ const node=id=>nodes[id]??={innerHTML:'',handlers:{},classes:new Set(),classList:{toggle(c,on){if(on)node(id).classes.add(c);else node(id).classes.delete(c);}},parentElement:home,append(child){child.parentElement=this;},prepend(child){child.parentElement=this;},setAttribute(){},addEventListener(name,fn){this.handlers[name]=fn;}};
  let open=false;const window={workspaceUI:{isOpen:()=>open,setOpen:(name,on)=>{open=on;},desktopWebsite:()=>desktop},syncPlaybackDock(){},addEventListener(){},PM25IDW:IDW};
  class Clock extends Date{static now(){return now;}}
  const env={window,navigator:{userAgent:mobileDevice?'Android':'Desktop',platform:'Win32',maxTouchPoints:0},document:{hidden:false,getElementById:node,addEventListener(){}},enabled:{wind:true,radar:true,airquality:false,hotspots:false,air4thai:false},view:'overview',map:{ready:false,gl:{on(){}},onMapClick:p=>oldClicks.push(p)},bangkokTime:String,number:String,esc:String,renderResults(){},fetch:url=>new Promise((resolve,reject)=>requests.push({url,resolve,reject})),AbortSignal,TextDecoder,Uint8Array,Response,Blob,DecompressionStream,Date:Clock,setInterval:()=>123,clearInterval(){},console};

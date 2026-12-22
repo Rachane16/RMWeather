@@ -74,7 +74,7 @@
  const displayTime=value=>validTime(value)?new Intl.DateTimeFormat('th-TH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'}).format(new Date(value)):'ตามเวลารายสถานี';
  function estimateHTML(point,d){
   const source=d.source==='Air4Thai'?'Air4Thai':'ET-PM₂.₅',band=estimateBand(d.value);
-  return `<article class="air-reading-card" style="--estimate-colour:${band.colour}"><header><svg><use href="#i-air"/></svg><div><span class="air-data-eyebrow">PM2.5 · IDW</span><h3>${source} · IDW</h3></div></header><div class="air-estimate-badge">${d.location?'ณ ตำแหน่งปัจจุบัน':'ค่าประมาณบนแผนที่'}</div><div class="air-estimate-hero">${band.image?`<img src="${band.image}" width="84" height="92" alt="ภาพประกอบระดับฝุ่นโดยประมาณ ${band.rank} จาก 5">`:''}<div class="air-reading-value"><strong>${displayValue(d.value)}</strong><small>µg/m³</small></div></div><div class="air-reading-facts"><div><span>เวลาข้อมูล · ไทย</span><strong>${escapeHTML(d.timeText||displayTime(d.time))}</strong></div><div><span>ช่วงเวลา</span><strong>${escapeHTML(d.period||(source==='Air4Thai'?'เฉลี่ย 24 ชม.':'แบบจำลองรายชั่วโมง'))}</strong></div></div><div class="air-reading-location">${point.lat.toFixed(4)}, ${(point.lng??point.lon).toFixed(4)} · ${d.count?d.count+' จุดข้อมูล':'IDW'}</div>${d.nearest?`<section class="air-nearest-station"><strong>สถานีตรวจวัดจริงที่ใกล้ที่สุด</strong><div>${escapeHTML(d.nearest.nameTH||d.nearest.stationID)}</div><b>${displayValue(d.nearest.pm25)} µg/m³</b> · ${displayValue(d.nearest.distance)} กม.<div>${escapeHTML(displayTime(d.nearest.observed_at_utc))}</div><small>${escapeHTML(d.nearest.source||'Air4Thai')} · ${escapeHTML(d.nearest.period||'เฉลี่ย 24 ชม.')} · ค่ารายสถานี ไม่ใช่ค่า IDW</small></section>`:''}<footer>ค่าประมาณ IDW · ภาพประกอบช่วงความเข้มข้น ไม่ใช่ AQI ทางการ</footer></article>`;
+  return `<article class="air-reading-card${d.compact?' air-reading-compact':''}" style="--estimate-colour:${band.colour}"><header><svg><use href="#i-air"/></svg><div><span class="air-data-eyebrow">PM2.5 · IDW</span><h3>${source} · IDW</h3></div></header><div class="air-estimate-badge">${d.location?'ณ ตำแหน่งปัจจุบัน':'ค่าประมาณบนแผนที่'}</div><div class="air-estimate-hero">${band.image?`<img src="${band.image}" width="84" height="92" alt="ภาพประกอบระดับฝุ่นโดยประมาณ ${band.rank} จาก 5">`:''}<div class="air-reading-value"><strong>${displayValue(d.value)}</strong><small>µg/m³</small></div></div><div class="air-reading-facts"><div><span>เวลาข้อมูล · ไทย</span><strong>${escapeHTML(d.timeText||displayTime(d.time))}</strong></div><div class="air-period-fact"><span>ช่วงเวลา</span><strong>${escapeHTML(d.period||(source==='Air4Thai'?'เฉลี่ย 24 ชม.':'แบบจำลองรายชั่วโมง'))}</strong></div></div>${d.compact?'<details class="air-reading-more"><summary>แสดงเพิ่มเติม</summary><p>'+escapeHTML(d.period||(source==='Air4Thai'?'เฉลี่ย 24 ชม.':'แบบจำลองรายชั่วโมง'))+'</p>':''}<div class="air-reading-location">${point.lat.toFixed(4)}, ${(point.lng??point.lon).toFixed(4)} · ${d.count?d.count+' จุดข้อมูล':'IDW'}</div>${d.nearest?`<section class="air-nearest-station"><strong>สถานีตรวจวัดจริงที่ใกล้ที่สุด</strong><div>${escapeHTML(d.nearest.nameTH||d.nearest.stationID)}</div><b>${displayValue(d.nearest.pm25)} µg/m³</b> · ${displayValue(d.nearest.distance)} กม.<div>${escapeHTML(displayTime(d.nearest.observed_at_utc))}</div><small>${escapeHTML(d.nearest.source||'Air4Thai')} · ${escapeHTML(d.nearest.period||'เฉลี่ย 24 ชม.')} · ค่ารายสถานี ไม่ใช่ค่า IDW</small></section>`:''}<footer>ค่าประมาณ IDW · ภาพประกอบช่วงความเข้มข้น ไม่ใช่ AQI ทางการ</footer>${d.compact?'</details>':''}</article>`;
  }
  function hotspotHTML(point,p){
   const confidence={l:'ต่ำ',n:'ปกติ',h:'สูง'}[p.confidence]??p.confidence??'—';
@@ -146,16 +146,22 @@
   }
   return {...base,samples,sensorCount:samples.length-base.samples.length};
  }
- const api={thaiDay,hourStart,blockStart,halfStart,halfLabel,validate,etTimeline,initialET,fireTimeline,fireDays,stationBand,stationPollutants,estimateBand,estimateHTML,hotspotHTML,airFrame,etSamples,fireSelection,validateStations,stationSamples,hourlyStations,stationField,distanceKm,nearestStation,declutter,combinedHourly};
+ function handheldLayout({width=Infinity,userAgent='',platform='',maxTouchPoints=0}={}){return width<=700||/Android|iPhone|iPad|iPod|RMWeatherAndroid/i.test(userAgent)||(platform==='MacIntel'&&maxTouchPoints>1);}
+ function markerRadii(station,mobile){return station?(mobile?[4,7]:[5,8]):[2.5,5.5];}
+ const api={thaiDay,hourStart,blockStart,halfStart,halfLabel,validate,etTimeline,initialET,fireTimeline,fireDays,stationBand,stationPollutants,estimateBand,estimateHTML,hotspotHTML,airFrame,etSamples,fireSelection,validateStations,stationSamples,hourlyStations,stationField,distanceKm,nearestStation,declutter,combinedHourly,handheldLayout,markerRadii};
  if(typeof module!=='undefined')module.exports=api;
  if(typeof document==='undefined')return;
 
  const node=id=>document.getElementById(id),format=value=>bangkokTime(new Date(value).toISOString());
  const etOptions={radiusKm:120,count:8,minimum:3},stationOptions={radiusKm:200,count:8,minimum:3};
- let hourly=null,sensors=null,domain=null,domainPending=null,stationMode='auto';
+ let hourly=null,sensors=null,domain=null,domainPending=null;const stationMode='auto';
  let data=null,stations=null,loadedPack='',selectedET=hourStart(),selectedFire=halfStart(Date.now()),followET=true,followFire=true,mode='day',subject='et';
  let timer=null,mirrorPending=null,stationPending=null,mirrorWarning='',stationWarning='',renderer=null,popup=null,lastMapKey='',stationMarkersVisible=true;
  const surfaceKeys={};
+ const handheld=()=>handheldLayout({width:root.matchMedia?.('(max-width:700px)').matches?700:Infinity,userAgent:navigator.userAgent,platform:navigator.platform,maxTouchPoints:navigator.maxTouchPoints});
+ const inspectionHTML=(point,d)=>estimateHTML(point,{...d,compact:handheld()});
+ function positionStationControl(){const control=node('air-static-controls'),parent=handheld()?legendHome:node('air-clock-stack');if(control.parentElement!==parent){if(handheld())parent.append(control);else parent.prepend(control);}}
+
  const badgeMarkers=new Map();let badgesVisible=true;
  function renderBadges(){
   const rows=enabled.air4thai&&stationMarkersVisible&&badgesVisible?[...(stations?.stations||[]),...extraStations()].filter(s=>stationSamples({stations:[s]}).length):[];
@@ -165,7 +171,7 @@
    m.setLngLat([s.long,s.lat]);const button=m.getElement();button.textContent=String(Math.round(s.pm25*10)/10);button.setAttribute('aria-label',(s.nameTH||s.stationID)+' PM2.5 '+button.textContent+' µg/m³ · '+(s.source?'เซนเซอร์ล่าสุด':'เฉลี่ย 24 ชม.'));button.title=button.getAttribute('aria-label');button.style.setProperty('--badge-colour',`rgb(${root.PM25IDW.rgba(s.pm25).slice(0,3).join(',')})`);
   }
  }
- const field=()=>{const h=combinedHourly(hourly,stations,sensors);return stationMode==='hourly'||stationMode==='auto'&&h.time?h:stationField(stations,hourly,stationMode);};
+ const field=()=>stationField(stations,hourly,'auto');
  const fallbackTime=()=>initialET(data);
  const extraStations=()=>sensors?.stations||[];
  const active=()=>Boolean(enabled.airquality||enabled.hotspots||enabled.air4thai||enabled.smoke);
@@ -196,7 +202,8 @@
   }else{
    if(stationPending&&!stations)text.push('กำลังโหลด Air4Thai…');
    else if(!stations)text.push('ข้อมูล Air4Thai ยังไม่พร้อม');
-   else{const n=field().samples.length;text.push('IDW '+number(n,0)+' สถานี · '+(field().time?'ค่าเฉลี่ย 1 ชม. รอบเดียวกัน':stationMode==='et'?'เลือก ET รายชั่วโมง':'Air4Thai เฉลี่ย 24 ชม. ล่าสุด'));if(stationMode==='auto')text.push('พื้นที่สถานีไม่พอ ใช้ ET รายชั่วโมงสำรอง');if(stationMode==='hourly'&&n<3)text.push('ยังไม่มีรอบรายชั่วโมงที่มีสถานีเพียงพอ');text.push('LCS PSU CALLAB '+extraStations().length+' จุด'+((stationMode==='hourly'||stationMode==='auto'&&field().time)?' · ร่วม IDW '+(field().sensorCount||0)+' จุดที่จับคู่ชั่วโมงได้':' · เลือกค่าเฉลี่ย 1 ชม. เพื่อรวมเซนเซอร์ที่ยืนยันเวลาได้'));}
+   else{text.push('Air4Thai · ค่าเฉลี่ย 24 ชั่วโมง · IDW จาก '+field().samples.length+' สถานีล่าสุด');text.push('ใช้ ET รายชั่วโมงสำรองเมื่อสถานีไม่พอหรือข้อมูลเก่า');}
+
    if(stationWarning||stations?.warning)text.push('โหลด Air4Thai รอบใหม่ไม่สำเร็จ · คงเวลาตรวจวัดเดิม');
    if(stations&&!domain&&!data?.air?.grid)text.push('ขอบเขต IDW ยังไม่พร้อม · แสดงเฉพาะสถานี');
   }
@@ -214,7 +221,7 @@
  function setOptions(id,options){const target=node(id);if(target.innerHTML!==options)target.innerHTML=options;}
  function placeLegend(){
   const legend=node('air-map-legend');legend.classList.toggle('air-legend-below',false);
-  if(legend.parentElement!==legendHome)legendHome.append(legend);
+  if(legend.parentElement!==legendHome)legendHome.append(legend);positionStationControl();
  }
  function syncUI(){
   const on=active(),subjects=availableSubjects(),hasClock=subjects.length>0;if(!subjects.includes(subject))subject=subjects[0]||'air4thai';
@@ -251,7 +258,7 @@
   node('air-time-help').textContent=isStation?'จุดสถานีเป็นค่ารายงานจริง · พื้นสีเป็นค่าประมาณ IDW':subject==='smoke'?(root.smokeLayer?.pathsVisible()?'เส้นและลูกศรแสดงทิศทางควันตัวแทน':'แสดงกลุ่มควัน · เปิดเส้นทิศทางควันเพิ่มได้'):subject==='fire'?'ย้อนหลัง 5 วันรวมวันนี้ · เริ่มต้นแสดงทั้งวัน':'IDW จากค่า ET รายชั่วโมง · เวลาเริ่มต้นใกล้ปัจจุบัน';
   node('fire-menu-status').textContent=enabled.smoke?stateText('smoke'):enabled.hotspots?stateText('fire'):'เลือกจุดความร้อนหรือควันเพื่อแสดงบนแผนที่';node('air-menu-status').textContent=!(enabled.airquality||enabled.air4thai)?'เลือกชุดข้อมูลคุณภาพอากาศเพื่อแสดงบนแผนที่':enabled.air4thai?stateText('air4thai'):enabled.smoke?stateText('smoke'):stateText(enabled.airquality?'et':'fire');
   const legend=node('air-map-legend');legend.hidden=!on;
-  node('air-station-surface').value=stationMode;
+  document.documentElement?.classList.toggle('air-handheld',handheld());
  const pm=enabled.air4thai?`Air4Thai · IDW · ${stationMode==='et'?'ET รายชั่วโมง':stationMode==='hourly'?'สถานี 1 ชม. '+(field().time?format(Date.parse(field().time)):'ไม่มีข้อมูล'):field().time?'สถานี 1 ชม. · '+format(Date.parse(field().time))+' · ET สำรอง':'สถานี 24 ชม. · ET สำรองเมื่อสถานีไม่พอ'}`:enabled.airquality?`ET-PM₂.₅ · IDW · ${esc(format(selectedET))}${airFrame(data,selectedET)?'':' · ไม่มีข้อมูล'}`:enabled.air4thai?'Air4Thai · PM₂.₅ · IDW · ค่าล่าสุดตามสถานี':'';
   legend.innerHTML=(pm?`<div class="air-legend-heading">${pm} · µg/m³</div><div class="air-colour-scale air-idw-scale"><span>0</span><span>15</span><span>25</span><span>37.5</span><span>≥75</span></div>`:'')+(enabled.hotspots?`<div class="air-fire-legend"><i></i>จุดความร้อน · ${thaiDay(selectedFire)} · ${mode==='day'?'ทั้งวัน':halfLabel(selectedFire)} · ${fire.available?number(fire.features.length,0)+' จุด':'ไม่มีข้อมูล'}</div>`:'');
   if(enabled.smoke)legend.innerHTML+=`<div class="air-legend-heading smoke-legend-heading">ควัน PM₂.₅ · 2 เมตร · µg/m³ · ${esc(format(root.smokeLayer?.selected()??hourStart()))}</div><div class="air-colour-scale">${(root.smokeLayer?.colours||[]).map((c,i)=>`<span style="--air-colour:${c}">${['1–5','5–15','15–25','25–37.5','37.5–75','≥75'][i]}</span>`).join('')}</div><div class="smoke-legend-note">${root.smokeLayer?.pathsVisible()?'➤ เส้นทางควันตัวแทน':'แบบจำลอง GFAS / GFS · กลุ่มควัน'}</div>`;
@@ -273,7 +280,7 @@
   renderBadges();
   const gl=map.gl,ids=['rm-et-idw','rm-air4thai-idw','rm-air4thai-points','rm-air-hotspots-point'];
   if(!active()){for(const id of ids)if(gl.getLayer(id))gl.setLayoutProperty(id,'visibility','none');lastMapKey='';popup?.remove();return;}
-  const key=[loadedPack,stations?.retrieved_at_utc,selectedET,selectedFire,mode,enabled.airquality,enabled.air4thai,enabled.hotspots,stationMode,hourly?.retrieved_at_utc,sensors?.retrieved_at_utc,stationMarkersVisible,Math.floor(Date.now()/60000)].join('|');
+  const key=[loadedPack,stations?.retrieved_at_utc,selectedET,selectedFire,mode,enabled.airquality,enabled.air4thai,enabled.hotspots,stationMode,hourly?.retrieved_at_utc,sensors?.retrieved_at_utc,stationMarkersVisible,handheld(),Math.floor(Date.now()/60000)].join('|');
   if(!force&&key===lastMapKey)return;lastMapKey=key;
   if(!renderer&&(domain||data?.air?.grid))renderer=root.PM25IDW.createRenderer(domain||data.air.grid);
   const before=gl.getStyle().layers.find(layer=>layer.type==='symbol'||layer.id.startsWith('rm-')&&!layer.id.startsWith('rm-base-')&&!layer.id.startsWith('rm-rain-')&&!ids.includes(layer.id))?.id;
@@ -283,8 +290,8 @@
   const fire={type:'FeatureCollection',features:enabled.hotspots?fireState().features:[]};
   for(const [id,collection,on] of [['rm-air4thai-points',points,enabled.air4thai&&stationMarkersVisible],['rm-air-hotspots-point',fire,enabled.hotspots]]){
    if(gl.getSource(id))gl.getSource(id).setData(collection);
-   else if(on){gl.addSource(id,{type:'geojson',data:collection});gl.addLayer({id,type:'circle',source:id,paint:{'circle-radius':['interpolate',['linear'],['zoom'],4,id.includes('air4thai')?5:3.5,10,id.includes('air4thai')?8:6.5],'circle-color':id.includes('air4thai')?['get','colour']:'#e46b31','circle-opacity':.95,'circle-stroke-color':id.includes('air4thai')?'#234e40':'#fff8ed','circle-stroke-width':1.2}});}
-   if(gl.getLayer(id))gl.setLayoutProperty(id,'visibility',on?'visible':'none');
+   else if(on){gl.addSource(id,{type:'geojson',data:collection});gl.addLayer({id,type:'circle',source:id,paint:{'circle-radius':['interpolate',['linear'],['zoom'],4,markerRadii(id.includes('air4thai'),handheld())[0],10,markerRadii(id.includes('air4thai'),handheld())[1]],'circle-color':id.includes('air4thai')?['get','colour']:'#e46b31','circle-opacity':.95,'circle-stroke-color':id.includes('air4thai')?'#234e40':'#fff8ed','circle-stroke-width':1.2}});}
+   if(gl.getLayer(id)){gl.setPaintProperty(id,'circle-radius',['interpolate',['linear'],['zoom'],4,markerRadii(id.includes('air4thai'),handheld())[0],10,markerRadii(id.includes('air4thai'),handheld())[1]]);gl.setLayoutProperty(id,'visibility',on?'visible':'none');}
   }
  }
  function render(){
@@ -339,8 +346,9 @@
   return `<article class="air-station-card" style="--station-colour:${band.colour}"><header><svg><use href="#i-pin"/></svg><div><h3>${esc(s.nameTH||s.stationID)}</h3><p>${esc(s.areaTH)}</p></div></header><div class="air-station-time">รายงาน ${esc(date)} <span>(UTC+7)</span></div><div class="air-station-coordinates">${s.lat.toFixed(5)}, ${s.long.toFixed(5)} · ${esc(s.stationID)}</div><div class="air-station-hero">${band.image?`<img src="${band.image}" alt="สัญลักษณ์ PM2.5 ระดับ${esc(band.label)}" width="100" height="110">`:'<div class="air-station-no-data">—</div>'}</div><div class="air-station-badge">PM₂.₅ · ${esc(band.label)}</div><div class="air-station-value">${s.pm25==null?'—':number(s.pm25,1)}<small>µg/m³ · เฉลี่ย 24 ชม.</small></div><div class="air-station-metrics"><div><span>AQI · PM₂.₅</span><strong>${Number.isFinite(aqi)&&aqi>=0?number(aqi,0):'—'}</strong></div><div><span>ข้อมูลสถานี</span><strong>${fresh?'ล่าสุด':s.observed_at_utc?'ข้อมูลเก่า':'ไม่ทราบเวลา'}</strong></div></div>${stationPollutants(s).length?`<section class="air-station-pollutants" aria-label="มลพิษอื่นและ AQI รวม">${stationPollutants(s).map(p=>`<div><span>${p.label}</span><strong>${esc(p.reported)} <small>${p.unit}</small></strong>${p.param?`<small>มลพิษหลัก ${esc(p.param)}</small>`:''}</div>`).join('')}</section>`:''}<footer>Air4Thai · กรมควบคุมมลพิษ</footer></article>`;
  }
  function openPopup(point,html,kind='',zoom=null){
-  popup?.remove();const station=kind==='station',modern=station||['estimate','fire','smoke'].includes(kind);
-  popup=new maplibregl.Popup({closeButton:true,closeOnClick:true,maxWidth:station?'280px':'285px',className:station?'air-station-popup':modern?'air-data-popup':'',...(modern?{anchor:'bottom',offset:10}:{})}).setLngLat([point.lng,point.lat]).setHTML(html).addTo(map.gl);
+  popup?.remove();const station=kind==='station',compact=kind==='estimate'&&handheld(),modern=station||['estimate','fire','smoke'].includes(kind);
+  popup=new maplibregl.Popup({closeButton:true,closeOnClick:true,maxWidth:station?'280px':'285px',className:station?'air-station-popup':compact?'air-data-popup air-area-compact-popup':modern?'air-data-popup':'',...(compact?{anchor:'center',offset:0}:modern?{anchor:'bottom',offset:10}:{})}).setLngLat([point.lng,point.lat]).setHTML(html).addTo(map.gl);
+  if(compact){map.gl.easeTo({center:[point.lng,point.lat],zoom:zoom??map.gl.getZoom(),offset:[0,-20],duration:280});return;}
   if(modern){
    const container=map.gl.getContainer(),viewHeight=container.clientHeight,dock=node('bottom-map-actions');let footer=160;
    if(!station&&dock?.offsetHeight){const top=dock.getBoundingClientRect().top-container.getBoundingClientRect().top;if(top>120){footer=Math.max(footer,viewHeight-top+12);popup.getElement().querySelector('.maplibregl-popup-content').style.maxHeight=Math.max(120,Math.min(410,top-32))+'px';}}
@@ -362,7 +370,7 @@
     let samples=enabled.air4thai&&stationMode!=='et'?field().samples:etSamples(data,enabled.air4thai?fallbackTime():selectedET),options=enabled.air4thai&&stationMode!=='et'?stationOptions:etOptions;
     let value=root.PM25IDW.idw(samples,point.lng,point.lat,options),source=enabled.air4thai&&stationMode!=='et'?'Air4Thai':'ET';
     if(value===null&&enabled.air4thai&&stationMode==='auto'){samples=etSamples(data,fallbackTime());options=etOptions;value=root.PM25IDW.idw(samples,point.lng,point.lat,options);source='ET';}
-    if(value!==null){const count=root.PM25IDW.neighbours(samples,point.lng,point.lat,options).length;openPopup(point,estimateHTML(point,{source,value,count,nearest:nearestStation(point,[...(stations?.stations||[]),...extraStations()]),period:source==='ET'?'แบบจำลองรายชั่วโมง · สำรองเมื่อสถานีไม่พอ':field().time?'เฉลี่ย 1 ชม.':'เฉลี่ย 24 ชม.',time:source==='ET'?new Date(enabled.air4thai?fallbackTime():selectedET).toISOString():field().time,timeText:source==='Air4Thai'&&!field().time?'ล่าสุดตามเวลารายสถานี':null}),'estimate');return;}
+    if(value!==null){const count=root.PM25IDW.neighbours(samples,point.lng,point.lat,options).length;openPopup(point,inspectionHTML(point,{source,value,count,nearest:nearestStation(point,[...(stations?.stations||[]),...extraStations()]),period:source==='ET'?'แบบจำลองรายชั่วโมง · สำรองเมื่อสถานีไม่พอ':field().time?'เฉลี่ย 1 ชม.':'เฉลี่ย 24 ชม.',time:source==='ET'?new Date(enabled.air4thai?fallbackTime():selectedET).toISOString():field().time,timeText:source==='Air4Thai'&&!field().time?'ล่าสุดตามเวลารายสถานี':null}),'estimate');return;}
 
    }
   }
@@ -370,8 +378,6 @@
  };
  map.gl.on('moveend',renderBadges);map.gl.on('zoomend',renderBadges);
  map.gl.on('style.load',()=>{lastMapKey='';Object.keys(surfaceKeys).forEach(k=>delete surfaceKeys[k]);renderMap(true);});
- node('air-station-badges').addEventListener('change',event=>{badgesVisible=event.target.checked;renderBadges();});
- node('air-station-surface').addEventListener('change',event=>{stationMode=['auto','hourly','et'].includes(event.target.value)?event.target.value:'auto';popup?.remove();lastMapKey='';render();});
  node('air-timeline-toggle').addEventListener('click',()=>show(!window.workspaceUI.isOpen('airtime')));
  node('air-timeline-close').addEventListener('click',()=>show(false));
  node('air-time-source').addEventListener('change',event=>{stop();subject=event.target.value;render();});
@@ -391,9 +397,9 @@
   const timeline=event.target.closest('[data-open-air-timeline]');if(timeline){stop();subject=timeline.dataset.openAirTimeline;const layer={et:'airquality',fire:'hotspots',smoke:'smoke'}[subject];if(layer&&!enabled[layer])setEnabled(layer,true);show(true);render();}
   const station=event.target.closest('[data-air4thai-station]');if(station){const s=stations?.stations.find(s=>s.stationID===station.dataset.air4thaiStation);if(s)openPopup({lng:s.long,lat:s.lat},stationHTML(s),'station',11);}
  });
- root.addEventListener('resize',syncUI);
+ root.addEventListener('resize',()=>{syncUI();renderMap(true);});
  root.addEventListener('rm-smoke-change',render);
- root.airQuality={showEstimate(point,d){const p={lng:point.lng??point.lon,lat:point.lat};openPopup(p,estimateHTML(p,{...d,nearest:nearestStation(p,[...(stations?.stations||[]),...extraStations()])}),'estimate');},active,refresh,syncUI,detailHTML,loadMirror,modelData:()=>data,modelWarning:()=>mirrorWarning,etSamples,estimateBand,loadStations,stationData:()=>stations,stationBand,stationPollutants,stationWarning:()=>stationWarning,layerChanged(name,on,wasOn=false){
+ root.airQuality={handheld,showEstimate(point,d){const p={lng:point.lng??point.lon,lat:point.lat};openPopup(p,inspectionHTML(p,{...d,nearest:nearestStation(p,[...(stations?.stations||[]),...extraStations()])}),'estimate');},active,refresh,syncUI,detailHTML,loadMirror,modelData:()=>data,modelWarning:()=>mirrorWarning,etSamples,estimateBand,loadStations,stationData:()=>stations,stationBand,stationPollutants,stationWarning:()=>stationWarning,layerChanged(name,on,wasOn=false){
   popup?.remove();
   if(on&&!wasOn&&name==='airquality'){followET=true;selectedET=initialET(data);subject='et';}
   if(on&&!wasOn&&name==='hotspots'){followFire=true;selectedFire=halfStart(Date.now());mode='day';if(!enabled.airquality)subject='fire';}

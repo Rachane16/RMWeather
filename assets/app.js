@@ -62,7 +62,7 @@ function setActiveCategory(next){
  document.querySelectorAll('.category-nav .nav-item:not(#lab-open)').forEach(button=>{const active=(button.dataset.view||button.dataset.tool)===(next==='windycams'?'cameras':['hotspots','air4thai','smoke'].includes(next)?'airquality':next);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
 }
 function applyCategoryLayers(next){
- const points=next==='overview'?['cameras','water','windycams']:next==='water'?['water']:next==='airquality'?['airquality','hotspots']:['cameras','weather','wind'].includes(next)?[next]:[];
+ const points=next==='overview'?['cameras','windycams']:next==='water'?['water']:next==='airquality'?['airquality','hotspots']:['cameras','weather','wind'].includes(next)?[next]:[];
  ['cameras','water','thaiwater','rain','dam','weather','windycams','wind','airquality','hotspots','air4thai','smoke'].forEach(key=>setEnabled(key,points.includes(key)||(next==='overview'&&key==='wind')));
  const rain=next==='overview'?'rainviewer':next==='radar'?radarKind:null;
  Object.keys(rainVisibility).forEach(key=>{if(rainVisibility[key]&&key!==rain)setRainEnabled(key,false);});
