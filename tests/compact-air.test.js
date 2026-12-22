@@ -16,5 +16,5 @@ test('mobile IDW inspection keeps secondary measurements inside a closed disclos
 });
 test('mobile unified catalogue order is explicit and removed IDW switches stay absent',()=>{
  assert.deepEqual([['data','ฝนและลม'],['air','คุณภาพอากาศและจุดความร้อน'],['model','แบบจำลอง'],['data','ภาพเรดาร์'],['data','กล้องและสถานีตรวจวัด (สงขลา)'],['data','ข้อมูลทั่วประเทศ']].map(([g,t])=>catalogueRank(g,t)),[0,1,2,3,4,5]);
- const html=fs.readFileSync(require.resolve('../index.html'),'utf8');assert.doesNotMatch(html,/id="air-station-(surface|badges)"/);assert.match(html,/ค่าเฉลี่ย 24 ชั่วโมง · พื้นสี IDW/);
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');assert.doesNotMatch(html,/id="air-station-(surface|badges)"/);assert.match(html,/รายชั่วโมงใกล้ปัจจุบัน · พื้นสี IDW/);
 });

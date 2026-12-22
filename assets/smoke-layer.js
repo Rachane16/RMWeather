@@ -30,7 +30,12 @@
    return [{type:'Feature',geometry:{type:'Point',coordinates:b},properties:{...f.properties,bearing}}];
   })};
  }
- const api={validateManifest,validatePair,initialFrame,trackArrows,colours};
+ function coverage(m){
+  const b=m?.coverage?.bounds||m?.meteorological_coverage?.bounds;
+  if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[0]>=b[2]||b[1]>=b[3])return {bounds:null,complete:false};
+  return {bounds:b,complete:b[0]<=94&&b[1]<=-12&&b[2]>=142&&b[3]>=21};
+ }
+ const api={validateManifest,validatePair,initialFrame,trackArrows,colours,coverage};
  if(typeof module!=='undefined')module.exports=api;
  if(typeof document==='undefined')return;
 
@@ -70,7 +75,7 @@
   const before=gl.getStyle().layers.find(l=>l.type==='symbol'&&!layers.includes(l.id))?.id;
   if(!gl.getLayer(layers[0]))gl.addLayer({id:layers[0],type:'fill',source:'rm-smoke-surface-data',paint:{'fill-opacity':.55,'fill-color':['match',['get','concentration_band'],1,colours[0],2,colours[1],3,colours[2],4,colours[3],5,colours[4],6,colours[5],colours[0]]}},before);
   if(!gl.getLayer(layers[1]))gl.addLayer({id:layers[1],type:'line',source:'rm-smoke-surface-data',paint:{'line-color':'#986260','line-width':.35,'line-opacity':.5}},before);
-  if(!gl.getLayer('rm-smoke-tracks'))gl.addLayer({id:'rm-smoke-tracks',type:'line',source:'rm-smoke-track-data',paint:{'line-color':'#77546d','line-width':1.05,'line-opacity':.8}});
+  if(!gl.getLayer('rm-smoke-tracks'))gl.addLayer({id:'rm-smoke-tracks',type:'line',source:'rm-smoke-track-data',paint:{'line-color':'#77546d','line-width':1.05,'line-opacity':.8,'line-dasharray':[3,2]}});
   if(!gl.hasImage('rm-smoke-direction')){
    const canvas=document.createElement('canvas');canvas.width=24;canvas.height=24;const ctx=canvas.getContext('2d');
    ctx.beginPath();ctx.moveTo(12,2);ctx.lineTo(21,21);ctx.lineTo(12,16);ctx.lineTo(3,21);ctx.closePath();ctx.fillStyle='#68415f';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke();gl.addImage('rm-smoke-direction',ctx.getImageData(0,0,24,24));
@@ -105,7 +110,7 @@
  function select(value){const f=manifest?.frames.find(f=>stamp(f.valid_time_utc)===Number(value));if(!f)return;selected=stamp(f.valid_time_utc);followNow=false;return loadFrame();}
  function now(){followNow=true;if(manifest){selected=stamp(initialFrame(manifest).valid_time_utc);return loadFrame();}}
  function detailHTML(){
-  return `<div class="air-detail smoke-detail"><p class="eyebrow">GFAS / NOAA GFS · ระบบควนเคร็ง</p><h3>ควัน PM₂.₅ · ระดับ 2 เมตร</h3><p>${selected?esc(bangkokTime(new Date(selected).toISOString())):'กำลังโหลดข้อมูล…'} · ${frame()?'+'+frame().forecast_hour+' ชม.':''}</p><p>ค่าควันจากแหล่งไฟตามแบบจำลอง · ความเข้มข้น µg/m³ · เปิดเส้นทิศทางควันเพิ่มได้จากแถบเวลา</p><button class="popup-button" data-open-air-timeline="smoke">เลือกเวลาควัน / พยากรณ์</button><p class="muted">${esc(status())}</p><p>แบบจำลองเชิงทดลองจาก GFAS / GFS · ค่าควันระดับรับสัมผัส 2 เมตร · เส้นทางอาศัยลมผิวพื้นจากต้นทาง</p><details><summary>ที่มาข้อมูล</summary><p>ผลควันเป็นส่วนจากแหล่งไฟที่ต้นทางคำนวณ ไม่ใช่ค่าฝุ่นรวมในอากาศ และไม่ได้นำไปบวกกับ ET หรือ Air4Thai</p><p>รอบควัน ${esc(manifest?bangkokTime(manifest.reference_time_utc):'—')} · ช่วงพยากรณ์ 0–72 ชม. · พื้นที่คำนวณ 5 กม.</p><p>เส้นทาง ${number(manifest?.display_source_count,0)} เส้นตัวแทนจาก FIRMS เป็นเส้นทางติดตามการเคลื่อนที่ ไม่มีการกำหนดมวลฝุ่นให้จุดความร้อน</p><a href="https://rachane16.github.io/kuan-kreng-monitoring-platform/#smoke" target="_blank" rel="noopener">เปิดระบบควนเคร็ง</a></details></div>`;
+  return `<div class="air-detail smoke-detail"><p class="eyebrow">GFAS / NOAA GFS · ระบบควนเคร็ง</p><h3>ควัน PM₂.₅ · ระดับ 2 เมตร</h3><p>${selected?esc(bangkokTime(new Date(selected).toISOString())):'กำลังโหลดข้อมูล…'} · ${frame()?'+'+frame().forecast_hour+' ชม.':''}</p><p>ค่าควันจากแหล่งไฟตามแบบจำลอง · ความเข้มข้น µg/m³ · เปิดเส้นทิศทางควันเพิ่มได้จากแถบเวลา</p><button class="popup-button" data-open-air-timeline="smoke">เลือกเวลาควัน / พยากรณ์</button><p class="muted">${esc(status())}</p><p>${coverage(manifest).complete?'ขอบเขตคำนวณครอบคลุมไทย มาเลเซีย และอินโดนีเซีย':'ขอบเขตคำนวณเดิมครอบคลุมมาเลเซียและอินโดนีเซียบางส่วน'}${coverage(manifest).bounds?' · '+coverage(manifest).bounds.join(', '):''}</p><p>แบบจำลองเชิงทดลองจาก GFAS / GFS · ค่าควันระดับรับสัมผัส 2 เมตร · เส้นทางอาศัยลมผิวพื้นจากต้นทาง</p><details><summary>ที่มาข้อมูล</summary><p>ผลควันเป็นส่วนจากแหล่งไฟที่ต้นทางคำนวณ ไม่ใช่ค่าฝุ่นรวมในอากาศ และไม่ได้นำไปบวกกับ ET หรือ Air4Thai</p><p>รอบควัน ${esc(manifest?bangkokTime(manifest.reference_time_utc):'—')} · ช่วงพยากรณ์ 0–72 ชม. · พื้นที่คำนวณ 5 กม.</p><p>เส้นทาง ${number(manifest?.display_source_count,0)} เส้นตัวแทนจาก FIRMS เป็นเส้นทางติดตามการเคลื่อนที่ ไม่มีการกำหนดมวลฝุ่นให้จุดความร้อน</p><a href="https://rachane16.github.io/kuan-kreng-monitoring-platform/#smoke" target="_blank" rel="noopener">เปิดระบบควนเคร็ง</a></details></div>`;
  }
  function inspect(point){
   if(!active()||!ready()||!map.ready)return null;const gl=map.gl,p=gl.project([point.lng,point.lat]);
