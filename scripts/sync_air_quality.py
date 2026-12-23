@@ -5,6 +5,7 @@ No model files, model inference, CAMS Direct substitution or smoke data are used
 """
 from __future__ import annotations
 import argparse
+import csv
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 import gzip
@@ -28,6 +29,11 @@ BASE = 'https://rachane16.github.io/kuan-kreng-monitoring-platform/data/thailand
 CACHE = ROOT/'_air-cache'
 OUT = ROOT/'data/live'
 THAI = timezone(timedelta(hours=7))
+NEIGHBOUR_FEEDS={
+    'neighbours/modis.csv':'modis-c6.1/csv/MODIS_C6_1_SouthEast_Asia_7d.csv',
+    'neighbours/noaa20.csv':'noaa-20-viirs-c2/csv/J1_VIIRS_C2_SouthEast_Asia_7d.csv',
+    'neighbours/noaa21.csv':'noaa-21-viirs-c2/csv/J2_VIIRS_C2_SouthEast_Asia_7d.csv',
+}
 
 
 def stamp():
@@ -46,6 +52,11 @@ def finite(value):
 
 
 def read(path):
+    if path in NEIGHBOUR_FEEDS:
+        url='https://firms.modaps.eosdis.nasa.gov/data/active_fire/'+NEIGHBOUR_FEEDS[path]
+        with open_url(urllib.request.Request(url,headers={'User-Agent':'RMWeather neighbouring FIRMS observations'}),timeout=35) as response:raw=response.read(20*1024*1024+1)
+        if len(raw)>20*1024*1024:raise ValueError('Neighbour FIRMS CSV byte budget')
+        return raw.decode('utf-8-sig')
     if not re.fullmatch(r'(?:status\.json|cams\.json\.gz|cams-grid\.geojson\.gz|fire/index\.json|fire/\d{4}-\d{2}-\d{2}\.geojson\.gz)', path):
         raise ValueError('Unapproved ET/fire public path')
     request = urllib.request.Request(BASE+path, headers={'User-Agent': 'RMWeather ET-PM2.5 public snapshot', 'Accept': 'application/json,application/gzip'})
@@ -71,7 +82,7 @@ def plan(fetch=read):
         raise ValueError('Upstream ET/fire refresh time unavailable')
     for value in times:
         instant(value)
-    fingerprint = hashlib.sha256(json.dumps(['hourly-et-five-fire-days-v3-neighbours', *times]).encode()).hexdigest()[:20]
+    fingerprint = hashlib.sha256(json.dumps(['hourly-et-five-fire-days-v4-direct-neighbours', *times,int(datetime.now(timezone.utc).timestamp())//1800]).encode()).hexdigest()[:20]
     return dict(fingerprint=fingerprint, cache_key='et-fire-v3-'+fingerprint)
 
 
@@ -178,7 +189,43 @@ def collect_fire(fetch=read):
         raise ValueError('FIRMS index/day changed during refresh')
     neighbours=[dict(date=d['date'],generated_at_utc=d['generated_at_utc'],features=d.pop('neighbour_features'),country_codes=list(COUNTRIES)) for d in normalized]
     for d in neighbours:d['neighbour_count']=len(d['features'])
-    return dict(status='available', source_url=BASE+'fire/index.json', generated_at_utc=index['generated_at_utc'], sources=index.get('sources', []), time_zone='Asia/Bangkok', quantity='active_fire_detections', days=normalized,neighbour_days=neighbours,neighbour_countries=COUNTRIES)
+    thai_ids={f['properties']['id'] for d in normalized for f in d['features']}
+    sources=[];warning=None
+    try:neighbours,sources=collect_neighbours(fetch,thai_ids)
+    except (OSError,ValueError,KeyError,TypeError):warning='direct_firms_unavailable_using_retained_regional_coverage'
+    return dict(status='available', source_url=BASE+'fire/index.json', generated_at_utc=index['generated_at_utc'], sources=index.get('sources', []), time_zone='Asia/Bangkok', quantity='active_fire_detections', days=normalized,neighbour_days=neighbours,neighbour_countries=COUNTRIES,neighbour_sources=sources,neighbour_warning=warning)
+
+
+def collect_neighbours(fetch=read,thai_ids=None,now=None):
+    """Unclipped regional CSVs include northern Myanmar; do not alter smoke domain."""
+    now=now or datetime.now(timezone.utc);today=now.astimezone(THAI).date();first=today-timedelta(days=4)
+    days={(first+timedelta(days=i)).isoformat():{} for i in range(5)};sources=[]
+    def one(path):
+        try:return path,fetch(path),None
+        except (OSError,ValueError,KeyError,TypeError) as error:return path,None,type(error).__name__
+    with ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(one,NEIGHBOUR_FEEDS))
+    for path,text,error in results:
+        if error:sources.append(dict(path=path,status='unavailable',reason=error));continue
+        rows=list(csv.DictReader(io.StringIO(text)))
+        if len(rows)>100000:raise ValueError('Neighbour FIRMS source row budget')
+        if not rows and not all(k in (text.splitlines()[0] if text else '') for k in ['latitude','longitude','acq_date','acq_time']):raise ValueError('Invalid FIRMS CSV header')
+        for row in rows:
+            lon,lat=float(row['longitude']),float(row['latitude']);clock=str(row['acq_time']).zfill(4)
+            at=instant(row['acq_date']+'T'+clock[:2]+':'+clock[2:]+':00+00:00');day=at.astimezone(THAI).date().isoformat()
+            if day not in days or at>now:continue
+            if not finite(lon) or not finite(lat) or not -180<=lon<=180 or not -90<=lat<=90:raise ValueError('Invalid FIRMS coordinate')
+            code=country(lon,lat)
+            if not code:continue
+            product={'neighbours/modis.csv':'MODIS','neighbours/noaa20.csv':'NOAA-20','neighbours/noaa21.csv':'NOAA-21'}[path];satellite=row.get('satellite') or product
+            identity=hashlib.sha256(f'{satellite}|{at.isoformat()}|{lon}|{lat}|{row.get("instrument","")}'.encode()).hexdigest()[:24]
+            if identity in (thai_ids or set()):continue
+            frp=float(row['frp']) if row.get('frp') else None
+            if frp is not None and (not finite(frp) or frp<0):raise ValueError('Invalid neighbour FRP')
+            days[day][identity]=dict(type='Feature',geometry=dict(type='Point',coordinates=[lon,lat]),properties=dict(id=identity,satellite=satellite,product=product,acquired_utc=at.isoformat().replace('+00:00','Z'),thai_date=day,frp_mw=frp,confidence=row.get('confidence'),inside_thailand=False,country_code=code,country_name=COUNTRIES[code]))
+        sources.append(dict(path=path,status='available',url='https://firms.modaps.eosdis.nasa.gov/data/active_fire/'+NEIGHBOUR_FEEDS[path],sha256=hashlib.sha256(text.encode()).hexdigest()))
+    if not any(s['status']=='available' for s in sources):raise ValueError('No real neighbouring FIRMS feed available')
+    generated=stamp()
+    return [dict(date=day,features=list(points.values()),neighbour_count=len(points),generated_at_utc=generated,country_codes=list(COUNTRIES)) for day,points in sorted(days.items())],sources
 
 
 def atomic(path, raw):

@@ -220,6 +220,8 @@
    if(fire.partial||fire.reason==='not_updated')text.push('ข้อมูลต้นทางถึง '+format(fire.coverageEnd));
    if(mirrorWarning)text.push(mirrorWarning);
    if(data?.warnings?.fire)text.push('ใช้จุดความร้อนชุดเดิมตามเวลาต้นทาง');
+   if(enabled.neighbourfires&&data?.fire?.neighbour_warning)text.push('จุดไฟเพื่อนบ้านใช้ขอบเขตชุดสำรอง · FIRMS โดยตรงยังไม่พร้อม');
+   else if(enabled.neighbourfires&&data?.fire?.neighbour_sources?.some(s=>s.status==='unavailable'))text.push('จุดไฟเพื่อนบ้าน · บางดาวเทียมยังไม่พร้อม');
   }else{
    if(stationPending&&!stations)text.push('กำลังโหลด Air4Thai…');
    else if(!stations)text.push('ข้อมูล Air4Thai ยังไม่พร้อม');
