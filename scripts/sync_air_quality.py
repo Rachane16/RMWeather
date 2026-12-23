@@ -18,8 +18,10 @@ import re
 import urllib.request
 try:
     from scripts.sync_data import open_url
+    from scripts.fire_countries import country,COUNTRIES
 except ModuleNotFoundError:
     from sync_data import open_url
+    from fire_countries import country,COUNTRIES
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://rachane16.github.io/kuan-kreng-monitoring-platform/data/thailand/'
@@ -69,8 +71,8 @@ def plan(fetch=read):
         raise ValueError('Upstream ET/fire refresh time unavailable')
     for value in times:
         instant(value)
-    fingerprint = hashlib.sha256(json.dumps(['hourly-et-five-fire-days-v2', *times]).encode()).hexdigest()[:20]
-    return dict(fingerprint=fingerprint, cache_key='et-fire-v2-'+fingerprint)
+    fingerprint = hashlib.sha256(json.dumps(['hourly-et-five-fire-days-v3-neighbours', *times]).encode()).hexdigest()[:20]
+    return dict(fingerprint=fingerprint, cache_key='et-fire-v3-'+fingerprint)
 
 
 def coordinates(value):
@@ -133,7 +135,7 @@ def normalize_day(payload, day, now=None):
     if payload.get('mock') is not False or payload.get('type') != 'FeatureCollection' or payload.get('date') != day or payload.get('time_zone') != 'Asia/Bangkok' or payload.get('quantity') != 'active_fire_detections':
         raise ValueError('Invalid daily FIRMS contract')
     instant(payload['generated_at_utc'])
-    features = [];seen = set()
+    features = [];neighbours=[];seen = set()
     if len(payload.get('features', [])) > 30000:
         raise ValueError('Daily FIRMS point budget')
     for feature in payload['features']:
@@ -150,9 +152,12 @@ def normalize_day(payload, day, now=None):
         seen.add(p['id'])
         if p['inside_thailand']:
             features.append(feature)
+        else:
+            code=country(*g['coordinates'])
+            if code:neighbours.append(dict(feature,properties=dict(p,country_code=code,country_name=COUNTRIES[code])))
     if len(features) != payload.get('national_count'):
         raise ValueError('FIRMS national count mismatch')
-    return dict(date=day, generated_at_utc=payload['generated_at_utc'], features=features, national_count=len(features))
+    return dict(date=day, generated_at_utc=payload['generated_at_utc'], features=features, national_count=len(features),neighbour_features=neighbours)
 
 
 def collect_fire(fetch=read):
@@ -171,7 +176,9 @@ def collect_fire(fetch=read):
     normalized = [normalize_day(payload, d['date']) for payload, d in zip(payloads, days)]
     if any(day['national_count'] != record.get('national_count') for day, record in zip(normalized, days)):
         raise ValueError('FIRMS index/day changed during refresh')
-    return dict(status='available', source_url=BASE+'fire/index.json', generated_at_utc=index['generated_at_utc'], sources=index.get('sources', []), time_zone='Asia/Bangkok', quantity='active_fire_detections', days=normalized)
+    neighbours=[dict(date=d['date'],generated_at_utc=d['generated_at_utc'],features=d.pop('neighbour_features'),country_codes=list(COUNTRIES)) for d in normalized]
+    for d in neighbours:d['neighbour_count']=len(d['features'])
+    return dict(status='available', source_url=BASE+'fire/index.json', generated_at_utc=index['generated_at_utc'], sources=index.get('sources', []), time_zone='Asia/Bangkok', quantity='active_fire_detections', days=normalized,neighbour_days=neighbours,neighbour_countries=COUNTRIES)
 
 
 def atomic(path, raw):
@@ -247,7 +254,7 @@ def main():
         except (OSError, ValueError, KeyError):
             selection = None
         atomic(ROOT/'_air-plan.json', json.dumps(selection).encode())
-        key = selection['cache_key'] if selection else 'et-fire-v2-unavailable'
+        key = selection['cache_key'] if selection else 'et-fire-v3-unavailable'
         if os.environ.get('GITHUB_OUTPUT'):
             with open(os.environ['GITHUB_OUTPUT'], 'a') as handle:
                 handle.write('cache_key='+key+'\n')

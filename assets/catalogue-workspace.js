@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const DEFAULTS={data:['rainviewer','wind'],air:['air4thai','hotspots'],model:['ecmwf_ifs']};
- const AIR=['airquality','air4thai','hotspots','smoke'];
+ const AIR=['airquality','air4thai','hotspots','neighbourfires','smoke'];
  function selection(current,next,overlay,counts){
   if(!DEFAULTS[next])throw Error('Unknown catalogue');
   const off=current===next&&counts[next]>0;

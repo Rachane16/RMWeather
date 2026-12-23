@@ -17,6 +17,15 @@ class HourlyAirTests(unittest.TestCase):
     def test_request_explicitly_selects_hourly_pm25_and_known_stations(self):
         url=a.source_url(self.stations,self.now);self.assertIn('type=hr',url);self.assertIn('param=PM25',url);self.assertIn('stationID=',url)
 
+    def test_full_24h_window_includes_delayed_stations_but_excludes_older_and_future(self):
+        raw=copy.deepcopy(self.raw);at=self.now.replace(minute=0,second=0,microsecond=0)
+        for s in raw['stations']:
+            s['data']=[dict(DATETIMEDATA=(at-timedelta(hours=h)).astimezone(a.THAI).strftime('%Y-%m-%d %H:%M:%S'),PM25=h) for h in range(-1,27)]
+        d=a.validate(a.normalize(raw,self.stations,self.now));self.assertGreater(len(d['frames']),4)
+        for f in d['frames']:
+            age=self.now-datetime.fromisoformat(f['valid_time_utc'].replace('Z','+00:00'))
+            self.assertGreaterEqual(age,timedelta());self.assertLessEqual(age,timedelta(hours=24))
+
     def test_missing_negative_future_malformed_and_duplicate_observations_are_not_fabricated(self):
         raw=copy.deepcopy(self.raw)
         for s in raw['stations']:

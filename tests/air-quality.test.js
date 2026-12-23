@@ -47,9 +47,9 @@ test('a hotspot round ahead of upstream coverage is NoData rather than zero fire
  const day=A.fireSelection(d,A.blockStart('2026-12-19',12),'day',now);
  assert.equal(day.available,true);assert.equal(day.dailyCount,1);assert.equal(day.periodCount,1);assert.equal(day.partial,true);
 });
-test('Air4Thai IDW uses only fresh PM2.5 readings and preserves unavailable station markers',()=>{
+test('Air4Thai IDW uses actual PM2.5 readings within 24h and keeps the source catalogue separate',()=>{
  const station=(id,pm25,time)=>({stationID:id,pm25,observed_at_utc:time,lat:14,long:100});
- const d=A.validateStations({schema_version:1,quantity:'pm25',unit:'ug/m3',retrieved_at_utc:new Date(now).toISOString(),stations:[station('fresh',0,new Date(now-3600000).toISOString()),station('old',80,new Date(now-4*3600000).toISOString()),station('missing',null,null),station('future',22,new Date(now+3600000).toISOString())]});
+ const d=A.validateStations({schema_version:1,quantity:'pm25',unit:'ug/m3',retrieved_at_utc:new Date(now).toISOString(),stations:[station('fresh',0,new Date(now-3600000).toISOString()),station('old',80,new Date(now-25*3600000).toISOString()),station('missing',null,null),station('future',22,new Date(now+3600000).toISOString())]});
  assert.deepEqual(A.stationSamples(d,now).map(s=>s.id),['fresh']);assert.equal(A.stationSamples(d,now)[0].value,0);assert.equal(d.stations.length,4);
 });
 test('IDW preserves exact sample values, equal-distance means, and constant fields without inventing remote coverage',()=>{

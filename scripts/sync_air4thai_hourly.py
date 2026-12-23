@@ -26,7 +26,7 @@ def source_url(stations,now):
     return HISTORY+'?'+urlencode(dict(stationID=','.join(ids),param='PM25',type='hr',sdate=str(today-timedelta(days=1)),edate=str(today),stime='00',etime='24'))
 
 def normalize(payload,stations,now=None):
-    now=now or datetime.now(timezone.utc);cutoff=now.replace(minute=0,second=0,microsecond=0)-timedelta(hours=3)
+    now=now or datetime.now(timezone.utc);cutoff=now-timedelta(hours=24)
     if payload.get('result')!='OK' or payload.get('error') or not isinstance(payload.get('stations'),list):raise ValueError('Unavailable hourly Air4Thai response')
     allowed={s['stationID'] for s in stations['stations']};frames={};used=set()
     for station in payload['stations']:
@@ -43,11 +43,11 @@ def normalize(payload,stations,now=None):
             stamp=at.isoformat().replace('+00:00','Z');cells=frames.setdefault(stamp,{})
             if identity in cells:raise ValueError('Duplicate hourly observation')
             cells[identity]=value
-    if not frames or max(map(len,frames.values()))<3:raise ValueError('Insufficient real hourly observations')
+    if not frames:raise ValueError('No real hourly observations within 24 hours')
     return dict(schema_version=1,source='Air4Thai hourly history',source_url=HISTORY,query_type='hr',quantity='pm25',unit='ug/m3',averaging_hours=1,time_zone='Asia/Bangkok',retrieved_at_utc=now.isoformat().replace('+00:00','Z'),frames=[dict(valid_time_utc=t,cells=[list(item) for item in sorted(cells.items())]) for t,cells in sorted(frames.items())],warning=None)
 
 def validate(data):
-    if data.get('schema_version')!=1 or data.get('averaging_hours')!=1 or data.get('query_type')!='hr' or data.get('unit')!='ug/m3' or data.get('quantity')!='pm25' or not 1<=len(data.get('frames',[]))<=4:raise ValueError('Invalid real hourly snapshot')
+    if data.get('schema_version')!=1 or data.get('averaging_hours')!=1 or data.get('query_type')!='hr' or data.get('unit')!='ug/m3' or data.get('quantity')!='pm25' or not 1<=len(data.get('frames',[]))<=25:raise ValueError('Invalid real hourly snapshot')
     times=set()
     for f in data['frames']:
         at=datetime.fromisoformat(f['valid_time_utc'].replace('Z','+00:00'))

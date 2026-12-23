@@ -10,7 +10,7 @@ test('screen collision gives highest concentration priority, is deterministic an
  assert.deepEqual(A.declutter([...rows].reverse(),zoom(100),800,500).map(s=>s.stationID),['high','far']);
 });
 test('nearest real station uses distance and fresh observations, never an ET model point',()=>{
- const old={...station('old',99,100),observed_at_utc:'2026-12-22T08:00:00Z'};
+ const old={...station('old',99,100),observed_at_utc:'2026-12-21T08:00:00Z'};
  const result=A.nearestStation({lat:7,lng:100},[station('far',10,101),station('near',20,100.01),old],now);
  assert.equal(result.stationID,'near');assert.ok(result.distance>1&&result.distance<1.2);
 });

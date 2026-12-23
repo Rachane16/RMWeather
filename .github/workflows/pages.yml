@@ -102,7 +102,9 @@ jobs:
         with:
           path: _air-cache
           key: ${{ steps.air_plan.outputs.cache_key }}
-          restore-keys: et-fire-v2-
+          restore-keys: |
+            et-fire-v3-
+            et-fire-v2-
       - name: Mirror validated ET-PM2.5 and daily hotspots only
         id: air_sync
         continue-on-error: true
