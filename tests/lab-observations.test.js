@@ -1,19 +1,9 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {cameraUrl}=require('../assets/lab-observations.js');
 const {provinceFeatures,airStationPoints}=require('../assets/lab-observation-map.js');
 const {readFileSync}=require('node:fs');
 const path=require('node:path');
-
-test('DDPM views use the provider public JPEG endpoint and supported camera identifiers',()=>{
- const url=new URL(cameraUrl('KRI03-02',123456));
- assert.equal(url.origin,'https://cctv.disaster.go.th');
- assert.equal(url.pathname,'/api/webrtc/public-frame.jpeg');
- assert.equal(url.searchParams.get('src'),'KRI03-02');
- assert.equal(url.searchParams.get('t'),'123456');
- assert.throws(()=>cameraUrl('KRI03-03',123456));
-});
 
 test('province layers cover 77 regions with reference pins separate from measured station locations',()=>{
  const shape=JSON.parse(readFileSync(path.join(__dirname,'../data/lab-thailand-provinces.geojson')));

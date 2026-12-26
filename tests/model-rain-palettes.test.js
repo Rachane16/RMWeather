@@ -13,7 +13,7 @@ test('all model rain rates use the same inclusive TMD thresholds, without dBZ co
  for(const value of [null,undefined,NaN,Infinity,-1,0,.099])assert.deepEqual(p.colour(value),[0,0,0,0]);
  for(const value of [.1,.3,1,8,20,30,60,1000])assert.ok(p.colour(value)[3]>0);
  assert.deepEqual(p.legend('ECMWF').secondary,['0.1–5','>5–25','>25–50','>50']);
- for(const model of ['ECMWF','WeatherNext 3','GFS','ICON','UKMO','AIFS','JMA','ARPEGE','CMA','Best Match']){
+ for(const model of ['ECMWF','GFS','ICON','UKMO','AIFS','JMA','ARPEGE','CMA','Best Match']){
   const key=p.legend(model);assert.equal(key.unit,'mm/h');assert.deepEqual(key.stops,p.legend('ECMWF').stops);
  }
 });

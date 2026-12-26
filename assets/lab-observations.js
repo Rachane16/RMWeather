@@ -2,17 +2,6 @@
 
 const LabObservations = (() => {
  const gistda='https://api.air.gistda.or.th/api/v1/admin';
- const ddpm='https://cctv.disaster.go.th/api/webrtc/public-frame.jpeg';
- const cameras=[
-  ['KRI01','สะพานบ้านแม่น้ำน้อย'],
-  ['KRI02','สะพานปากแกแซง'],
-  ['KRI03','สะพานวังโพ'],
-  ['KRI04','สะพานวัดหินแท่น'],
-  ['KRI05','สะพานหนองหญ้า'],
-  ['KRI06','สะพานบ้านช่องสะเดา'],
-  ['KRI07','สะพานหลวงพ่อลำใย (ลาดหญ้า)'],
-  ['KRI09','สะพาน ยธ. หนองปรือ']
- ];
  const dateTime=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'});
  const number=new Intl.NumberFormat('th-TH',{maximumFractionDigits:2});
  const unit='µg/m³';
@@ -26,16 +15,6 @@ const LabObservations = (() => {
   if(className)node.className=className;
   return node;
  };
- function select(label,options){
-  const field=element('label',label),control=element('select');
-  for(const [id,text] of options){
-   const option=element('option',text);
-   option.value=id;
-   control.append(option);
-  }
-  field.append(control);
-  return {field,control};
- }
  function button(label,action){
   const control=element('button',label,'lab-secondary');
   control.type='button';control.onclick=action;
@@ -71,10 +50,6 @@ const LabObservations = (() => {
   const response=await fetch(url,{signal,credentials:'omit',redirect:'error',cache:'no-cache'});
   if(!response.ok)throw Error('HTTP '+response.status);
   return response.json();
- }
- function cameraUrl(id,minute){
-  if(!cameras.some(([station])=>id===station+'-01'||id===station+'-02'))throw Error('รหัสกล้องไม่อยู่ในรายการ');
-  return ddpm+'?'+new URLSearchParams({src:id,t:String(minute)});
  }
  function create(panel){
   let kind='forecast',pending=null,pointRequest=null,mapLayers=null;
@@ -185,30 +160,8 @@ const LabObservations = (() => {
     mapLayers?.setAir(boundary,provinces,stations);
    }catch{if(!signal.aborted)rows.replaceChildren(element('p','โหลดค่าฝุ่นรายจังหวัดไม่สำเร็จ'));}
   }
-  function camera(){
-   const selector=select('จุดเฝ้าระวัง',cameras.map(([id,name])=>[id,name]));
-   const channel=select('กล้อง',[['01','กล้อง 1'],['02','กล้อง 2']]);
-   const card=element('div','','lab-camera-card'), live=element('p');
-   live.setAttribute('aria-live','polite');
-   const show=()=>{
-    const id=selector.control.value+'-'+channel.control.value;
-    const image=element('img');
-    image.alt='ภาพนิ่งจาก '+selector.control.selectedOptions[0].textContent+' · '+channel.control.selectedOptions[0].textContent;
-    image.referrerPolicy='no-referrer';
-    image.onload=()=>{if(image.isConnected)live.textContent='ภาพนิ่งล่าสุดที่ต้นทางส่ง · โหลด '+dateTime.format(Date.now())+' น.';};
-    image.onerror=()=>{if(image.isConnected){image.remove();live.textContent='ต้นทางยังไม่มีภาพจากกล้องนี้ ลองเลือกกล้องอื่นหรือโหลดใหม่';}};
-    live.textContent='กำลังโหลดภาพ…';
-    card.replaceChildren(image);
-    image.src=cameraUrl(id,Math.floor(Date.now()/60000));
-   };
-   selector.control.onchange=channel.control.onchange=show;
-   panel.append(element('h3','กล้อง ปภ. · กาญจนบุรี'),selector.field,channel.field,
-    button('โหลดภาพใหม่',show),card,live,source('ที่มา ระบบกล้อง ปภ.','https://cctv.disaster.go.th/'));
-   show();
-  }
   function open(next){
    cancel();kind=next;
-   if(kind==='camera'){camera();return;}
    if(kind!=='air')return;
    pending=new AbortController();
    const request=pending;
@@ -227,7 +180,7 @@ const LabObservations = (() => {
   }
   return {open,cancel,onMapClick,setMap};
  }
- return Object.freeze({create,cameraUrl});
+ return Object.freeze({create});
 })();
 
 if(typeof module!=='undefined')module.exports=LabObservations;

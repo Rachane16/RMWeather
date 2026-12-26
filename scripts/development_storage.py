@@ -11,12 +11,15 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data' / 'live' / 'development'
-PATTERN = re.compile(r'(?:manifest|health|ecmwf_ifs|google_weathernext3_ensemble_mean|best_match|ecmwf_aifs025_single|icon_global|gfs_global|ukmo_global_deterministic_10km|meteofrance_arpege_world|jma_gsm|cma_grapes_global)\.json')
+PATTERN = re.compile(r'(?:manifest|health|ecmwf_ifs|best_match|ecmwf_aifs025_single|icon_global|gfs_global|ukmo_global_deterministic_10km|meteofrance_arpege_world|jma_gsm|cma_grapes_global)\.json')
+RETIRED = 'google_weathernext3_ensemble_mean.json'
 
 
-def validate(files):
+def validate(files, *, restoring=False):
     decoded = {}
     for name, item in files.items():
+        if restoring and name == RETIRED:
+            continue  # The previous gateway snapshot is needed for the other models.
         if not PATTERN.fullmatch(name):
             raise ValueError('Unexpected snapshot filename')
         content = base64.b64decode(item['data'], validate=True)
@@ -61,7 +64,7 @@ def transfer(restore=False, folder=OUT, config=None):
         raise ValueError('Snapshot too large')
     payload = json.loads(content)
     if restore:
-        decoded = validate(payload['files'])
+        decoded = validate(payload['files'], restoring=True)
         root = folder.resolve()
         for name, value in decoded.items():
             target = (root/name).resolve()

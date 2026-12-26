@@ -55,3 +55,12 @@ class PrivatePackageTests(unittest.TestCase):
         del files['manifest.json']
         with self.assertRaises(ValueError):
             validate(files)
+
+    def test_retired_forecast_can_be_left_behind_when_restoring_other_models(self):
+        files = self.snapshot()
+        name = 'google_weathernext3_ensemble_mean.json'
+        files[name] = {'data': base64.b64encode(b'{}').decode()}
+        self.assertIn('ecmwf_ifs.json', validate(files, restoring=True))
+        self.assertNotIn(name, validate(files, restoring=True))
+        with self.assertRaises(ValueError):
+            validate(files)

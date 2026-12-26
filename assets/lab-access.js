@@ -2,7 +2,7 @@
 
 // Passwords go only to the existing HTTPS gateway. Sessions never enter storage.
 function createLabAccess({fetcher=(...args)=>fetch(...args),base='https://rmweather-development-access.rachane-16.chatgpt.site',now=()=>Date.now(),schedule=setTimeout,cancel=clearTimeout}={}){
- const files=/^(?:manifest|health|settings|forecast\/(?:ecmwf_ifs|weathernext_3))\.json$/;
+ const files=/^(?:manifest|health|settings|forecast\/ecmwf_ifs)\.json$/;
  let token='',user=null,generation=0,expiryTimer=null;
  const controllers=new Set(),listeners=new Set();
  const failure=(message,status)=>Object.assign(Error(message),{status});

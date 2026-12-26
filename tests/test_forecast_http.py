@@ -83,10 +83,10 @@ class ForecastTransportTests(unittest.TestCase):
         with patch.object(sync, 'model_grid', return_value={'north': 7, 'west': 100, 'step': 1, 'nx': 1, 'ny': 1}), \
              patch.object(sync, 'read_forecast_json', return_value=[row]), patch.object(sync.time, 'sleep'):
             with self.assertRaisesRegex(ValueError, 'no future coverage'):
-                sync.fetch_model('google_weathernext3_ensemble_mean')
+                sync.fetch_model('gfs_global')
 
     def test_targeted_failure_preserves_cached_bytes_and_exits_unsuccessfully(self):
-        model = 'google_weathernext3_ensemble_mean'
+        model = 'gfs_global'
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/(model+'.json')
             old = json.dumps({'schema_version': 3, 'domain': sync.DOMAIN,
