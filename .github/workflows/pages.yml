@@ -61,6 +61,7 @@ jobs:
       - run: node --check assets/lab-weathernext.js
       - run: node --check service-worker.js
       - run: node --check assets/lab.js
+      - run: node --check assets/lab-observations.js
       - run: node --test tests/*.test.js
   deploy:
     if: github.event_name != 'pull_request'
@@ -169,6 +170,26 @@ jobs:
         env:
           DEVELOPMENT_UPLOAD_TOKEN: ${{ secrets.DEVELOPMENT_UPLOAD_TOKEN }}
       - uses: actions/configure-pages@v5
+      - name: Select the Dev Beta water snapshot interval
+        id: dwr_slot
+        shell: bash
+        run: echo "key=dwr-public-v1-$(( $(date -u +%s) / 14400 ))" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: dwr_cache
+        with:
+          path: data/live/dwr-lab.json
+          key: ${{ steps.dwr_slot.outputs.key }}
+          restore-keys: dwr-public-v1-
+      - name: Refresh the public DWR water snapshot
+        id: dwr_sync
+        if: steps.dwr_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: python scripts/sync_lab_water.py
+      - uses: actions/cache/save@v4
+        if: steps.dwr_cache.outputs.cache-hit != 'true' && hashFiles('data/live/dwr-lab.json') != ''
+        with:
+          path: data/live/dwr-lab.json
+          key: ${{ steps.dwr_slot.outputs.key }}
       - name: Package public files only
         run: python scripts/package_public.py
       - uses: actions/upload-pages-artifact@v4
