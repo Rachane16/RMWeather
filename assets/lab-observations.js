@@ -14,16 +14,11 @@ const LabObservations = (() => {
   ['KRI09','สะพาน ยธ. หนองปรือ']
  ];
  const dateTime=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'});
- const dateOnly=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium'});
  const number=new Intl.NumberFormat('th-TH',{maximumFractionDigits:2});
  const unit='µg/m³';
  const timestamp=value=>typeof value==='string'
   ?Date.parse(value.replace(' ','T').replace(/([+-]\d{2})$/,'$1:00')):NaN;
  const formatTime=value=>{const time=timestamp(value);return Number.isFinite(time)?dateTime.format(time):'–';};
- function formatDate(value){
-  const time=Date.parse(value);
-  return typeof value==='string'&&Number.isFinite(time)?dateOnly.format(time):'–';
- }
  const display=value=>Number.isFinite(value)?number.format(value):'–';
  const element=(tag,content,className)=>{
   const node=document.createElement(tag);
@@ -82,10 +77,33 @@ const LabObservations = (() => {
   return ddpm+'?'+new URLSearchParams({src:id,t:String(minute)});
  }
  function create(panel){
-  let kind='forecast',pending=null,pointRequest=null;
+  let kind='forecast',pending=null,pointRequest=null,mapLayers=null;
+  let stationAir=new Map(),provinceDetail=null;
   function cancel(){
    pending?.abort();pointRequest?.abort();pending=pointRequest=null;
+   mapLayers?.clear();stationAir.clear();provinceDetail=null;
    panel.replaceChildren();kind='forecast';
+  }
+  function highlight(target){
+   if(!target?.isConnected)return;
+   const bounds=target.getBoundingClientRect(), scroller=panel.closest('.lab-controls');
+   if(scroller&&bounds.top<scroller.getBoundingClientRect().top)target.scrollIntoView({block:'nearest'});
+  }
+  function showAirStation(row){
+   pointRequest?.abort();pointRequest=null;
+   const value=row.pm25==null?'ไม่มีค่าฝุ่นในรอบล่าสุด':display(row.pm25)+' '+unit;
+   provinceDetail?.replaceChildren(element('h3',row.nameTH||row.stationID),
+    element('p',['สถานีตรวจวัด Air4Thai',row.areaTH].filter(Boolean).join(' · ')),
+    element('strong',value,'lab-obs-value'),
+    element('p','ข้อมูล ณ '+formatTime(row.observed_at_utc)));
+   highlight(provinceDetail);
+  }
+  function onFeature(feature){
+   if(feature.kind==='province'&&provinceDetail){readPoint({id:feature.provinceId},provinceDetail);highlight(provinceDetail);}
+   if(feature.kind==='airStation'&&stationAir.has(feature.stationId))showAirStation(stationAir.get(feature.stationId));
+  }
+  function setMap(map){
+   mapLayers=map?LabObservationMap.create(map,onFeature):null;
   }
   async function readPoint(query,parent){
    pointRequest?.abort();
@@ -120,10 +138,19 @@ const LabObservations = (() => {
   }
   async function air(signal){
    const title=element('h3','เช็คฝุ่น GISTDA'), rows=element('div'), detail=element('div','','lab-obs-detail');
-   detail.id='lab-air-detail';detail.setAttribute('aria-live','polite');
-   panel.append(title,element('p','เลือกจังหวัดในรายการ หรือแตะแผนที่เพื่อดูค่าตามพิกัด'),detail,rows,
-    source('ที่มา GISTDA เช็คฝุ่น','https://air.gistda.or.th/service'));
+   provinceDetail=detail;detail.setAttribute('aria-live','polite');
+   const legend=element('div','','lab-air-map-legend');
+   ['0–15','15.1–25','25.1–37.5','37.6–75','>75'].forEach((label,i)=>{
+    const item=element('span',label);item.style.backgroundColor=LabObservationMap.colors[i];legend.append(item);
+   });
+   const points=element('p','หมุดขาว · จุดอ้างอิงจังหวัด');
+   panel.append(title,element('p','PM₂.₅ รายจังหวัด · '+unit),legend,points,
+    element('p','แตะหมุดจังหวัดเพื่อดูประวัติและพยากรณ์ หรือแตะพื้นที่บนแผนที่เพื่อดูค่าตามพิกัด'),detail,rows,
+    source('ข้อมูลฝุ่น GISTDA','https://air.gistda.or.th/service'),
+    element('br'),source('ขอบเขต geoBoundaries / © OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org/copyright'));
    rows.append(element('p','กำลังโหลดค่าฝุ่นรายจังหวัด…'));
+   const boundaryRequest=json('data/lab-thailand-provinces.geojson',signal).catch(()=>null);
+   const stationsRequest=json('data/live/air4thai.json',signal).catch(()=>null);
    try{
     const result=await json(gistda+'/current/provinces?country_code=THA&pollutant=pm25',signal);
     if(signal.aborted)return;
@@ -139,51 +166,24 @@ const LabObservations = (() => {
     const list=element('div');
     const update=()=>{
      const visible=provinces.filter(province=>province.provinceNameTh.includes(filter.value.trim()));
-     list.replaceChildren(visible.length?table(['จังหวัด','ล่าสุด '+unit],visible.map(province=>[
-      button(province.provinceNameTh,()=>readPoint({id:province.provinceId},detail)),display(province.currentValue)
-     ])):element('p','ไม่พบจังหวัด'));
+     list.replaceChildren(visible.length?table(['จังหวัด','ล่าสุด '+unit],visible.map(province=>{
+      const swatch=element('span',display(province.currentValue),'lab-air-value');
+      swatch.style.backgroundColor=LabObservationMap.airColor(province.currentValue);
+      return [button(province.provinceNameTh,()=>readPoint({id:province.provinceId},detail)),swatch];
+     })):element('p','ไม่พบจังหวัด'));
     };
     filter.oninput=update;rows.replaceChildren(note,filter,list);update();
-   }catch{if(!signal.aborted)rows.replaceChildren(element('p','โหลดค่าฝุ่นรายจังหวัดไม่สำเร็จ'));}
-  }
-  async function water(signal){
-   const cards=element('div','','lab-obs-cards'),stations=element('div');
-   panel.append(element('h3','สถานการณ์น้ำ DWR'),cards,stations,
-    source('ที่มา ระบบสถานการณ์น้ำ กรมทรัพยากรน้ำ','https://namsai.dwr.go.th/situation'));
-   cards.append(element('p','กำลังโหลดข้อมูลน้ำ…'));
-   try{
-    let result, saved=false;
-    try{result=await json('data/live/dwr-lab.json',signal);}
-    catch(error){
-     if(signal.aborted)throw error;
-     result=await json('data/dwr-lab-reference.json',signal);saved=true;
-    }
+    const [boundary,payload]=await Promise.all([boundaryRequest,stationsRequest]);
     if(signal.aborted)return;
-    if(!Array.isArray(result.cards)||!Array.isArray(result.stations))throw Error();
-    cards.replaceChildren(...result.cards.map(row=>{
-     const card=element('section','','lab-obs-card');
-     card.append(element('h4',row.label),element('strong',display(row.value)+' '+(row.unit||'')),
-      element('p',row.sub),element('small','ข้อมูล '+formatDate(row.asOf)));
-     if(row.note)card.append(element('p',row.note));
-     return card;
-    }));
-    cards.prepend(element('p',(saved?'ชุดสำรอง ณ ':'ดึงข้อมูลจาก DWR เมื่อ ')+formatTime(result.retrievedAt)+' น.'));
-    const provinces=[...new Set(result.stations.map(row=>row.province).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
-    const selector=select('จังหวัด',[['','ทั้งหมด'],...provinces.map(name=>[name,name])]);
-    const section=element('div');
-    const update=()=>{
-     const rows=result.stations.filter(row=>!selector.control.value||row.province===selector.control.value);
-     section.replaceChildren(element('p',rows.length+' สถานี · แสดงตามลำดับจาก DWR'),
-      table(['สถานี','ระดับน้ำ ม.รทก.','เวลาตรวจวัด'],rows.map(row=>{
-       const station=element('div');
-       station.append(element('strong',row.name_th),element('small',
-        [row.province,row.river_name,row.agency].filter(Boolean).join(' · ')));
-       return [station,display(row.waterlevel_msl),formatTime(row.waterlevel_datetime)];
-      })));
-    };
-    selector.control.onchange=update;
-    stations.replaceChildren(element('h4','ระดับน้ำรายสถานี'),selector.field,section);update();
-   }catch{if(!signal.aborted)cards.replaceChildren(element('p','ยังไม่มีข้อมูลสถานการณ์น้ำที่โหลดได้'));}
+    const stations=Array.isArray(payload?.stations)?payload.stations:[];
+    stationAir=new Map(stations.map(row=>[row.stationID,row]));
+    if(!boundary?.features?.length){
+     points.textContent='ไม่สามารถโหลดขอบเขตจังหวัดได้ ยังเปิดดูค่าจากรายการได้';
+    }else if(stations.length){
+     points.textContent='หมุดขาว · จุดอ้างอิงจังหวัด | หมุดสีขอบเข้ม · สถานี Air4Thai เมื่อซูมเข้า';
+    }
+    mapLayers?.setAir(boundary,provinces,stations);
+   }catch{if(!signal.aborted)rows.replaceChildren(element('p','โหลดค่าฝุ่นรายจังหวัดไม่สำเร็จ'));}
   }
   function camera(){
    const selector=select('จุดเฝ้าระวัง',cameras.map(([id,name])=>[id,name]));
@@ -209,12 +209,11 @@ const LabObservations = (() => {
   function open(next){
    cancel();kind=next;
    if(kind==='camera'){camera();return;}
-   if(!['air','water'].includes(kind))return;
+   if(kind!=='air')return;
    pending=new AbortController();
    const request=pending;
    const timeout=setTimeout(()=>request.abort('timeout'),12000);
-   const load=kind==='air'?air:water;
-   load(request.signal).finally(()=>{
+   air(request.signal).finally(()=>{
     clearTimeout(timeout);
     if(pending!==request)return;
     pending=null;
@@ -222,11 +221,11 @@ const LabObservations = (() => {
    });
   }
   function onMapClick(point){
+   if(mapLayers?.select(point))return;
    if(kind!=='air')return;
-   const detail=panel.querySelector('#lab-air-detail');
-   if(detail)readPoint({lat:point.lat.toFixed(4),lon:point.lng.toFixed(4)},detail);
+   if(provinceDetail)readPoint({lat:point.lat.toFixed(4),lon:point.lng.toFixed(4)},provinceDetail);
   }
-  return {open,cancel,onMapClick};
+  return {open,cancel,onMapClick,setMap};
  }
  return Object.freeze({create,cameraUrl});
 })();

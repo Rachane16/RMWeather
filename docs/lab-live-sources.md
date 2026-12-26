@@ -26,13 +26,24 @@
 
 งานหนึ่งรอบขอข้อมูลเวลาแบบจำกัดหนึ่งครั้งและขอกริดหนึ่งครั้งเมื่อพบรอบที่ครบ เมื่อขอข้อมูลไม่สำเร็จ ระบบเก็บรอบล่าสุดพร้อมเวลาและสถานะ ปริมาณฝนของชั่วโมงปัจจุบันเป็นค่าพยากรณ์ของแบบจำลอง โดย Earth Engine ตั้งเป้าเผยแพร่รอบย่อยประมาณ 7 ชั่วโมง 25 นาทีหลังเริ่มแบบจำลอง [เวลาเผยแพร่ WeatherNext](https://developers.google.com/weathernext/guides/dissemination)
 
-## DWR Open Data
+## ตรวจโควต้า WeatherNext 3 บน BigQuery
 
-เก็บคีย์ที่กรมออกให้ใน GitHub Actions secret `DWR_API_KEY` แล้วรัน [Check DWR Open Data for Dev Beta](https://github.com/Rachane16/RMWeather/actions/workflows/lab-dwr.yml) งานนี้เรียก `dwr-rain-ews?limit=1` ด้วยหัวข้อ `X-API-Key` เพื่อยืนยันสิทธิ์อ่านฝน EWS โดยไม่บันทึกระเบียน ใช้ผลเพื่อยืนยันสิทธิ์ก่อนตรวจคอลัมน์เวลา สถานี และเงื่อนไขเผยแพร่ของแต่ละชุด [เอกสาร DWR Open Data](https://namsai.dwr.go.th/open-data)
+ใช้ [ชุดข้อมูล WeatherNext 3 ที่เชื่อมจาก Analytics Hub](https://developers.google.com/weathernext/guides/bigquery) จากงาน BigQuery แบบ on-demand โดยค่าเริ่มต้นคำสั่งนี้ทำเพียง dry run เพื่อรายงานจำนวนไบต์โดยประมาณ เลือก partition ของรอบเดียว ช่วง 25 ชั่วโมง และพิกัดภาคใต้ตอนล่างกับทะเลใกล้เคียง
 
-หมวด **สถานการณ์น้ำ** แสดงสรุปน้ำท่วม สถานีเกินเกณฑ์ ปริมาณน้ำในเขื่อน และตารางระดับน้ำรายสถานีพร้อมวันเวลาตรวจวัดและตัวกรองจังหวัด จาก API สาธารณะ `summary-cards` และ `stations-table` ของหน้าสถานการณ์น้ำ DWR งาน Pages เตรียม snapshot สาธารณะหนึ่งครั้งต่อช่วงสี่ชั่วโมงและเก็บฉบับล่าสุดไว้หากต้นทางขัดข้อง
+```sh
+python -m pip install google-cloud-bigquery
+python scripts/check_lab_weathernext_bigquery.py --project BILLING_PROJECT --dataset LINKED_PROJECT.DATASET --location LOCATION
+```
+
+หากยืนยันโควต้าฟรีที่เหลือของบัญชีแล้ว สามารถใช้ `--trial --free-remaining-bytes N` เพื่อทดสอบหนึ่งครั้ง สคริปต์ใช้เพดานสูงสุด 1 GiB ต่อคำขอและลดเพดานลงตามโควต้าที่เหลือ การสแกนจริงใช้เงื่อนไข `maximum_bytes_billed` ข้อมูลที่ผ่านการตรวจจะเก็บใน `data/lab-cache/weathernext-bigquery.csv` สำหรับนำเข้า Dev Beta แบบส่วนตัว [โควต้าและราคา BigQuery](https://cloud.google.com/bigquery/pricing) · [กำหนดเพดานข้อมูลที่คิดค่าบริการ](https://docs.cloud.google.com/bigquery/docs/best-practices-costs)
+
+## สี ECMWF IFS HRES
+
+- **Rain Forecast** ใช้เฉดเขียว เหลือง แดง และชมพูจากเกณฑ์สี RainViewer ที่ 0.1, 5, 25 และ 50 มม./ชม.
+- **Rain Accumulation** ใช้สีเป็นช่วง โดยแสดงเกณฑ์ครบถึง 1,000 มม. ที่แถบสีย่อย
+- **Rain Probability** ใช้หกช่วงที่ 0, 10, 30, 50, 70 และ 90% ไปจนถึง 100% ค่าสูญหายแสดงโปร่งใส
 
 ## เช็คฝุ่น GISTDA และกล้อง ปภ.
 
-- **เช็คฝุ่น** แสดงตาราง PM₂.₅ รายจังหวัด เลือกจังหวัดจากรายการหรือแตะแผนที่เพื่ออ่านค่า PM₂.₅ ล่าสุด ประวัติสูงสุด 24 ชั่วโมง และพยากรณ์สูงสุด 3 ชั่วโมง [เอกสารเช็คฝุ่น](https://air.gistda.or.th/service)
+- **เช็คฝุ่น** แสดงแผนที่สีและหมุดอ้างอิงครบ 77 จังหวัดตามรหัสจังหวัดของ GISTDA หมุดขอบเข้มเมื่อซูมเข้าคือสถานีตรวจวัด Air4Thai ตามตำแหน่งจริง แตะจังหวัดหรือพื้นที่เพื่อดูค่าล่าสุด ประวัติสูงสุด 24 ชั่วโมง และพยากรณ์สูงสุด 3 ชั่วโมง เอกสารข้อมูลเปิดที่ตรวจพบให้ค่าตามจุดและพื้นที่ ยังไม่พบสิทธิ์ใช้ชั้นภาพกริด 1 กม. บนเว็บไซต์ภายนอก [เอกสาร GISTDA](https://air.gistda.or.th/service) · [ขอบเขต geoBoundaries และข้อมูลใบอนุญาต](https://www.geoboundaries.org/api/current/gbOpen/THA/ADM1/) · [OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright)
 - **กล้อง ปภ.** แสดงภาพ JPEG จาก endpoint ภาพสาธารณะของ ปภ. โดยให้เลือกจุดเฝ้าระวังในกาญจนบุรี เลือกมุมกล้อง หรือขอภาพใหม่ เวลาที่แสดงคือเวลาโหลดภาพใน RMWeather ส่วนการฝังหน้าเล่นสตรีมของ ปภ. ยังจำกัดอยู่ที่โดเมนของ ปภ. [เว็บกล้อง ปภ.](https://cctv.disaster.go.th/)
