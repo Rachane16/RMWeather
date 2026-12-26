@@ -10,3 +10,11 @@ test('cross-category overlays require the explicit overlay choice, including mod
  for(const group of ['data','air','model']){const p=selection('air',group,true,{data:2,air:0,model:1});assert.equal(p.replace,false);assert.equal(p.off,false);assert.equal(p.current,group);}
  assert.throws(()=>selection('data','unknown',false,{}));
 });
+test('the rain catalogue adds an ECMWF shortcut before the weather map to the same model',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const group=html.match(/<section class="layer-group" data-catalogue-group="data"><h2>ฝนและลม<\/h2>[\s\S]*?<\/section>/)[0];
+ const cards=[...group.matchAll(/data-layer-card="([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(cards,['rainviewer','wind','ecmwf-forecast','weather-map']);
+ const models=[...html.matchAll(/data-model-preset="ecmwf_ifs"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong>/g)];
+ assert.deepEqual(models.map(match=>match[1]),['ECMWF Forecast','ECMWF Forecast']);
+});

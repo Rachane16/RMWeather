@@ -21,3 +21,12 @@ test('SWIRLS has its own visible source-colour legend without an invented numeri
  assert.ok(swirls.ticks.length>1);assert.equal(swirls.unit,'');
  assert.notDeepEqual(swirls.stops,key('rainviewer').stops);
 });
+
+test('the public ECMWF key keeps the original numeric rainfall scale in the compact legend',()=>{
+ const ecmwf=key('rainviewer',null,{modelOn:true,source:'model',model:{id:'ecmwf_ifs',name:'ECMWF Forecast'}});
+ assert.equal(ecmwf.label,'ECMWF Forecast · ฝนเฉลี่ย 3 ชม.');
+ assert.equal(ecmwf.compact,true);
+ assert.equal(ecmwf.unit,'mm/h');
+ assert.deepEqual(ecmwf.ticks,['0','0.6','3','12','50','200']);
+ assert.notEqual(ecmwf.stops[0],key('rainviewer').stops[0]);
+});

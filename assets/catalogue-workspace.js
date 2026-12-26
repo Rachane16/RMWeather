@@ -19,7 +19,9 @@
  const controls={data:node('layers-toggle'),air:node('air-quality-quick'),model:node('development-open')};
  controls.data.after(controls.air,controls.model);
  const title={data:'สภาพอากาศ',air:'คุณภาพอากาศ',model:'แบบจำลองพยากรณ์'};
- groups.forEach(g=>g.dataset.catalogueGroup=g.hasAttribute('data-air-quality-group')?'air':g.querySelector('[data-model-preset],[data-forecast-layer]')?'model':'data');
+ groups.forEach(g=>{
+  if(!g.dataset.catalogueGroup)g.dataset.catalogueGroup=g.hasAttribute('data-air-quality-group')?'air':g.querySelector('[data-model-preset],[data-forecast-layer]')?'model':'data';
+ });
  const overlayLabel=document.createElement('label');overlayLabel.className='catalogue-overlay';overlayLabel.innerHTML='<span>เปิดซ้อนกับชั้นข้อมูลปัจจุบัน</span><input id="catalogue-overlay" type="checkbox" aria-label="เปิดซ้อนกับชั้นข้อมูลปัจจุบัน">';
  node('layer-catalog').querySelector('.layer-search').after(overlayLabel);
  overlayLabel.querySelector('input').addEventListener('change',e=>overlay=e.target.checked);
@@ -27,7 +29,9 @@
  for(const [key,id] of [['display','display-active-count'],['forecast-quick','model-active-count']]){const parent=node(key==='display'?'display-toggle':key),badge=document.createElement('b');badge.id=id;badge.className='map-active-count';badge.hidden=true;parent.append(badge);}
  function counts(){
   const all=[...document.querySelectorAll('#layer-catalog [data-toggle-layer]')].map(b=>b.dataset.toggleLayer).filter(k=>layerIsActive(k));
-  return {data:all.filter(k=>!AIR.includes(k)).length+(root.weatherToolVisibility?.['weather-map']?1:0),air:all.filter(k=>AIR.includes(k)).length,model:root.forecastLayers?.active('model')?1:0};
+  const model=root.forecastLayers?.active('model')?1:0;
+  const shared=model&&root.forecastLayers.model()==='ecmwf_ifs'?1:0;
+  return {data:all.filter(k=>!AIR.includes(k)).length+(root.weatherToolVisibility?.['weather-map']?1:0)+shared,air:all.filter(k=>AIR.includes(k)).length,model,shared};
  }
  function filter(){
   const group=handheld()?'data':current||'data';arrangeGroups();
@@ -39,14 +43,19 @@
  }
  function badge(id,value){const b=node(id);b.textContent=String(value);b.hidden=!value;}
  function sync(){
-  const c=counts();badge('layers-count',handheld()?c.data+c.air+c.model:c.data);badge('air-catalogue-count',c.air);badge('model-catalogue-count',c.model);
-  badge('display-active-count',c.data+c.air+c.model);badge('model-active-count',c.model);
+  const c=counts(),total=c.data+c.air+c.model-c.shared;
+  badge('layers-count',handheld()?total:c.data);badge('air-catalogue-count',c.air);badge('model-catalogue-count',c.model);
+  badge('display-active-count',total);badge('model-active-count',c.model);
   for(const [key,b] of Object.entries(controls)){b.setAttribute('aria-controls','sidebar');b.setAttribute('aria-pressed',String(c[key]>0));b.setAttribute('aria-expanded',String(current===key&&!node('sidebar').hidden));b.classList.toggle('catalogue-active',c[key]>0);}
  }
  function disableGroup(group){
   if(group==='model'){root.forecastLayers?.selectModel(root.forecastLayers.model(),false);return;}
   for(const key of Object.keys(enabled))if(Boolean(enabled[key])&&(group==='air'?AIR.includes(key):!AIR.includes(key)))setEnabled(key,false);
-  if(group==='data'){for(const key of Object.keys(rainVisibility))if(rainVisibility[key])setRainEnabled(key,false);if(root.weatherToolVisibility?.['weather-map'])setWeatherTool('weather-map',false);}
+  if(group==='data'){
+   for(const key of Object.keys(rainVisibility))if(rainVisibility[key])setRainEnabled(key,false);
+   if(root.weatherToolVisibility?.['weather-map'])setWeatherTool('weather-map',false);
+   if(root.forecastLayers?.active('model')&&root.forecastLayers.model()==='ecmwf_ifs')root.forecastLayers.selectModel('ecmwf_ifs',false);
+  }
  }
  function choose(group){
   if(handheld()&&group==='data'){const open=!root.workspaceUI.isOpen('sidebar');node('layer-search').value='';node('layer-search').dispatchEvent(new Event('input'));showLayerCatalog();filter();root.workspaceUI.setOpen('sidebar',open);return;}

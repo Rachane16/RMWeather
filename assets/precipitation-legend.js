@@ -4,7 +4,10 @@ const modelLegendPalette=typeof module!=='undefined'?require('./model-rain-palet
 
 // Source-specific keys. Never label accumulated rain or lightning with dBZ.
 function precipitationKey(kind,product,forecast){
- if(forecast?.modelOn&&forecast.model&&forecast.source==='model')return modelLegendPalette.legend(forecast.model.name);
+ if(forecast?.modelOn&&forecast.model&&forecast.source==='model'){
+  const key=modelLegendPalette.legend(forecast.model.name);
+  return forecast.model.id==='ecmwf_ifs'?{...key,label:'ECMWF Forecast · ฝนเฉลี่ย 3 ชม.',compact:true}:key;
+ }
  if(kind==='nowcast')return {label:'SWIRLS · พยากรณ์ฝนจากเรดาร์ · ระดับสีต้นทาง',unit:'',stops:['#00b900','#00ed00','#a5ff00','#ffff00','#ffc000','#ff6000','#ff0000','#c00060','#ff00ff'],ticks:['ฝนอ่อน','ปานกลาง','ฝนหนัก','หนักมาก']};
  if(kind==='rainviewer')return rainViewerLegendPalette.legend();
  if(kind==='radar')return {label:'TMD · เรดาร์ฝน · ระดับสีต้นทาง',unit:'',stops:['#00b900','#00ed00','#a5ff00','#ffff00','#ffc000','#ff6000','#ff0000','#c00060','#ff00ff','#ffb0ff','#f1e4f1'],ticks:['ฝนอ่อน','ปานกลาง','ฝนหนัก','หนักมาก']};
@@ -16,7 +19,7 @@ if(typeof window!=='undefined'){
   if(next)forecast={...forecast,...next};
   const active=typeof rainVisibility!=='undefined'&&rainVisibility[radarKind],kind=active?radarKind:null;
   const key=precipitationKey(kind,null,forecast),root=$('development-map-legend');
-  root.hidden=!key;if(!key)return;
+  root.hidden=!key;root.classList.toggle('ecmwf-legend',Boolean(key?.compact));if(!key)return;
   root.setAttribute('aria-label',key.label);$('development-legend-label').textContent=key.label;
   $('development-scale').style.background=key.stops.length?`linear-gradient(90deg,${key.stops.join(',')})`:'none';
   if(kind==='rainviewer'){

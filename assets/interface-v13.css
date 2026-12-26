@@ -24,7 +24,7 @@
 
 /* Each thumbnail is a distinct schematic, not a claim of live imagery. */
 [data-layer-card=weather-map] .layer-art{background:radial-gradient(ellipse at 26% 70%,#e9da7e 0 9%,transparent 10%),repeating-radial-gradient(ellipse at 68% 24%,#7fc7b3 0 2px,#397e8a 3px 7px)}
-[data-layer-card=ecmwf_ifs] .layer-art{background:radial-gradient(ellipse at 30% 65%,#f2e07b 0 10%,#70ce8a 12% 28%,transparent 29%),repeating-linear-gradient(0deg,#1d507b 0 7px,#2c6984 8px 9px)}
+[data-model-preset=ecmwf_ifs] .layer-art{background:radial-gradient(ellipse at 30% 65%,#f2e07b 0 10%,#70ce8a 12% 28%,transparent 29%),repeating-linear-gradient(0deg,#1d507b 0 7px,#2c6984 8px 9px)}
 [data-layer-card=gfs_global] .layer-art{background:repeating-linear-gradient(90deg,transparent 0 14px,#b9dbdf55 15px 16px),repeating-linear-gradient(0deg,#34769d 0 8px,#68ad9280 9px 10px)}
 [data-layer-card=nowcast] .layer-art{background:radial-gradient(ellipse at 70% 50%,#ffe784 0 9%,#73cd8b 10% 24%,transparent 25%),repeating-linear-gradient(135deg,#315e94 0 11px,#4f93ab 12px 24px)}
 [data-layer-card=radargis] .layer-art{background:conic-gradient(from 250deg at 50% 70%,transparent,#81c98988,transparent 120deg),repeating-radial-gradient(circle at 50% 70%,#386a86 0 8px,#73b9b1 9px 10px)}

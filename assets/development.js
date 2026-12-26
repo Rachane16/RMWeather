@@ -9,7 +9,7 @@
  let source='model',timer=null,modelRequest=0,popup=null;
  const textures=new Map();
  const modelInfo={
-  ecmwf_ifs:['ECMWF IFS HRES','โมเดลหลัก · ECMWF','9 กม.','6 ชั่วโมง',1.2,'ecmwf-api','แบบจำลองฟิสิกส์ความละเอียดสูง ใช้เปรียบเทียบฝน'],
+  ecmwf_ifs:['ECMWF Forecast','ECMWF IFS HRES','9 กม.','6 ชั่วโมง',1.2,'ecmwf-api','แบบจำลองฟิสิกส์ความละเอียดสูง ใช้เปรียบเทียบฝน'],
   gfs_global:['GFS','โมเดลหลัก · NOAA','ประมาณ 25 กม.','6 ชั่วโมง',3,'gfs-api','แบบจำลองสหรัฐฯ สำหรับเทียบแนวโน้มฝน'],
   icon_global:['ICON','โมเดลหลัก · DWD','ประมาณ 11 กม.','6 ชั่วโมง',3,'dwd-api','แบบจำลองเยอรมนี ครอบคลุมไทยและทะเลรอบข้าง'],
   ukmo_global_deterministic_10km:['UK Met Office','โมเดลหลัก · UKMO','10 กม.','6 ชั่วโมง',3,'ukmo-api','ข้อมูลเปิดมีความหน่วงเพิ่มเติมประมาณ 4 ชั่วโมง'],
@@ -54,7 +54,11 @@
  });
  $('forecast-layer-list').innerHTML=[...$('development-model').options].map(o=>`<label class="forecast-option"><span>${esc(o.textContent)}</span><input type="checkbox" data-model-switch="${o.value}" aria-label="${esc(o.textContent)}"></label>`).join('');
  async function selectModel(id,on=true){source='model';state.modelRain=on;if(on){dismissModelMenus();await changeModel(id);}else{stop();++modelRequest;popup?.remove();render();dismissModelMenus();}}
- document.querySelectorAll('[data-model-preset],[data-model-switch]').forEach(button=>button.addEventListener(button.type==='checkbox'?'change':'click',()=>{const id=button.dataset.modelPreset||button.dataset.modelSwitch;selectModel(id,!(state.modelRain&&$('development-model').value===id));}));
+ document.querySelectorAll('[data-model-preset],[data-model-switch]').forEach(button=>button.addEventListener(button.type==='checkbox'?'change':'click',()=>{
+  const id=button.dataset.modelPreset||button.dataset.modelSwitch,on=!(state.modelRain&&$('development-model').value===id);
+  if(on&&id==='ecmwf_ifs'&&window.workspaceUI?.isOpen('timeline'))window.workspaceUI.setOpen('timeline',false);
+  selectModel(id,on);
+ }));
 
  window.forecastLayers={activate,selectModel,closeMenus(){open(false);quickOpen(false);},active:key=>key==='model'?state.modelRain:state[key],model:()=>$('development-model').value,
   clock(kind){const frames=data[kind]?.frames||[],f=frames[indices[kind]];return {name:data.model?.name||modelInfo[$('development-model').value][0],time:f?date(f.time):'กำลังโหลด',playing:source===kind&&Boolean(timer),ready:Boolean(f)};},
@@ -82,7 +86,8 @@
   if(request!==modelRequest)return;
   const model=result.payload;
   if(!model.grid||!model.frames?.length||model.id!==id||model.schema_version!==3||model.rain_unit!=='mm/h'||model.domain!=='Southeast Asia and surrounding seas')throw Error('ชุดข้อมูลขอบเขตใหม่ยังไม่พร้อม กรุณาลองอีกครั้ง');
-  data.model=model;indices.model=developmentLatest(model.frames);render();
+  data.model=id==='ecmwf_ifs'?{...model,name:modelInfo[id][0]}:model;
+  indices.model=developmentLatest(model.frames);render();
  }
  async function activate(key,on){
   if(key!=='modelRain')return;
@@ -141,7 +146,11 @@
  function showPopup(point,html){popup?.remove();popup=new maplibregl.Popup({className:'development-popup',maxWidth:'285px',closeOnClick:true}).setLngLat(point).setHTML(html).addTo(map.gl);return popup;}
  function renderClock(){
   const modelOn=state.modelRain;
-  $('development-clock-title').textContent='แบบจำลองพยากรณ์';
+  const ecmwf=modelOn&&$('development-model').value==='ecmwf_ifs',timeline=$('development-timeline');
+  timeline.classList.toggle('ecmwf-timeline',ecmwf);
+  const title=ecmwf?modelInfo.ecmwf_ifs[0]:'แบบจำลองพยากรณ์';
+  $('development-clock-title').textContent=title;
+  timeline.setAttribute('aria-label',title);
   $('development-time-model').closest('label').hidden=source!=='model';
   const active=modelOn,frames=active?data[source]?.frames||[]:[],index=indices[source],f=frames[index];
   $('development-slider').max=Math.max(0,frames.length-1);$('development-slider').value=index;

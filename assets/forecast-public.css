@@ -125,3 +125,31 @@
 }
 
 @media(max-width:700px){.workspace #radar-player.is-minimized,.workspace .development-timeline.is-minimized{bottom:150px}}
+
+/* The ECMWF clock uses the existing forecast playback and a smaller panel. */
+.workspace #development-timeline.ecmwf-timeline {
+  width:min(365px,calc(100% - 32px));
+  padding:9px 11px;
+}
+.ecmwf-timeline>header{margin-bottom:5px}
+.ecmwf-timeline .development-time-model-row,.ecmwf-timeline .development-time-toolbar{margin:4px 0}
+.ecmwf-timeline .development-time-heading{margin:6px 0}
+.workspace #development-map-legend.ecmwf-legend {
+  width:min(310px,calc(100% - 72px));
+  padding:5px 9px;
+}
+.workspace .ecmwf-legend>span,.workspace .ecmwf-legend .development-scale-labels {
+  color:var(--ink);
+  font-size:11px;
+  line-height:1.25;
+}
+.workspace .ecmwf-legend .development-scale-labels {
+  font-variant-numeric:tabular-nums;
+  font-weight:600;
+  margin-top:3px;
+}
+.workspace .ecmwf-legend .development-colour-key>span{font-size:10px;line-height:12px}
+@media(max-width:700px){
+  .workspace #development-timeline.ecmwf-timeline{width:min(350px,calc(100% - 40px))}
+  .workspace #development-timeline.ecmwf-timeline.is-minimized{width:min(320px,calc(100% - 92px))}
+}
