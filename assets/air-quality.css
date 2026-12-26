@@ -55,7 +55,7 @@
 .air-legend-heading{font-size:10px;margin-bottom:3px}
 .air-colour-scale{display:flex;overflow:hidden;border-radius:4px}
 .air-colour-scale span{flex:1;text-align:center;background:var(--air-colour);color:#234337;font-size:9px;padding:2px 0}
-.air-idw-scale{background:linear-gradient(90deg,#95dcff,#beea8f,#ffe593,#ffc295,#da8b85)}
+.air-idw-scale{--map-legend-gradient:linear-gradient(90deg,#95dcff,#beea8f,#ffe593,#ffc295,#da8b85);background:var(--map-legend-gradient)}
 .air-idw-scale span{background:transparent}
 #air-map-legend.air-legend-below{position:static;transform:none;left:auto;top:auto;width:min(320px,calc(100vw - 100px));margin:6px 0 0}
 #air-timeline #air-map-legend.air-legend-below{width:auto;box-shadow:none}
