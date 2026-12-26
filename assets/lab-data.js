@@ -3,26 +3,36 @@
 // Pure scientific operations. No network, state, credentials or public-layer edits.
 const LabData=(()=>{
  const finite=x=>typeof x==='number'&&Number.isFinite(x),valid=x=>finite(x)&&x>=0;
+ const rainRateTicks=[0,.6,3,12,50,200];
+ const rainRateStops=[
+  [0,40,16,159],[.3,22,53,166],[.6,0,148,143],[1.8,0,171,131],
+  [3,73,203,92],[7.5,202,217,34],[12,243,201,9],[31,244,159,33],
+  [50,218,97,70],[125,186,49,96],[200,155,15,109]
+ ];
  const accumulationTicks=[0,3,10,25,100,300];
  const accumulationStops=[
   [0,67,85,196],[3,67,85,196],[6.7,59,133,235],[10,41,185,233],
   [17.5,37,211,207],[25,45,226,167],[47,132,235,102],[64,196,234,52],
   [100,240,162,41],[154,226,99,21],[196,211,50,4],[245,176,31,4],[300,138,11,3]
  ];
- const probabilityBands=[
-   [0,'0–<10',[224,242,254]],[10,'10–<30',[125,211,252]],[30,'30–<50',[56,189,248]],
-   [50,'50–<70',[37,99,235]],[70,'70–<90',[79,70,229]],[90,'90–100',[124,58,237]]
+ const probabilityStops=[
+  [0,224,242,254],[10,125,211,252],[30,56,189,248],[50,37,99,235],
+  [70,79,70,229],[90,124,58,237],[100,124,58,237]
  ];
- const bands=kind=>kind==='probability'?probabilityBands:undefined;
- function accumulationLegend(){
-  const positions=accumulationStops.map(([amount,...rgb])=>{
-   const firstHigher=accumulationTicks.findIndex(tick=>tick>amount);
-   const i=firstHigher<0?accumulationTicks.length-2:firstHigher-1;
-   const between=(amount-accumulationTicks[i])/(accumulationTicks[i+1]-accumulationTicks[i]);
-   return `rgb(${rgb.join(',')}) ${(i+between+.5)*100/accumulationTicks.length}%`;
+ const probabilityTicks=probabilityStops.map(([tick])=>tick);
+ const stopsByKind={rain:rainRateStops,accumulation:accumulationStops,probability:probabilityStops};
+ function gradientLegend(ticks,stops,leading=0){
+  const positions=stops.map(([amount,...rgb])=>{
+   const firstHigher=ticks.findIndex(tick=>tick>amount);
+   const i=firstHigher<0?ticks.length-2:firstHigher-1;
+   const between=(amount-ticks[i])/(ticks[i+1]-ticks[i]);
+   return `rgb(${rgb.join(',')}) ${(i+between+.5+leading)*100/(ticks.length+leading)}%`;
   });
-  return {ticks:['mm',...accumulationTicks.slice(1)],gradient:`linear-gradient(90deg,${positions.join(',')})`};
+  return `linear-gradient(90deg,${positions.join(',')})`;
  }
+ const accumulationLegend=()=>({ticks:['mm',...accumulationTicks.slice(1)],gradient:gradientLegend(accumulationTicks,accumulationStops)});
+ const rainRateLegend=()=>({ticks:['mm/h',...rainRateTicks],gradient:gradientLegend(rainRateTicks,rainRateStops,1)});
+ const probabilityLegend=()=>({ticks:[...probabilityTicks],gradient:gradientLegend(probabilityTicks,probabilityStops)});
  function validate(model,scope='lab'){
   if(model?.scope!==scope||model.schema_version!==3||model.model_id!=='ecmwf_ifs'||model.rain_unit!=='mm'||model.rain_statistic!=='preceding_hour_sum'||model.interval_hours!==1)throw Error('ชนิดข้อมูลพยากรณ์ไม่ถูกต้อง');
   const g=model.grid;if(g?.nx!==22||g.ny!==20||g.west!==97.5||g.east!==103||g.north!==10.5||g.south!==5.5||Math.abs(g.dx-5.5/21)>1e-12||Math.abs(g.dy-5/19)>1e-12)throw Error('กริด LAB ไม่ตรงกัน');
@@ -55,19 +65,16 @@ const LabData=(()=>{
   return points.reduce((s,[a,b,w])=>s+values[b*g.nx+a]*w,0);
  }
  function freshness(d,now=Date.now()/1000){return now>d.forecast_window_end?'Unavailable':now-d.collected_at>18*3600?'Stale':'Updated';}
- function colour(value,kind,palette){
-  if(!valid(value))return [0,0,0,0];
-  if(kind==='rain')return palette.colour(value);
-  if(kind==='probability'){
-   if(value>100)return [0,0,0,0];
-   return [...probabilityBands.findLast(([minimum])=>value>=minimum)[2],205];
-  }
-  if(kind!=='accumulation'||value===0)return [0,0,0,0];
-  const upper=accumulationStops.findIndex(stop=>stop[0]>=value);
-  if(upper<0)return [...accumulationStops.at(-1).slice(1),205];
-  const a=accumulationStops[upper-1],b=accumulationStops[upper],w=(value-a[0])/(b[0]-a[0]);
-  return a.slice(1).map((x,j)=>Math.round(x+(b[j+1]-x)*w)).concat(205);
+ function colour(value,kind){
+  const stops=stopsByKind[kind],probability=kind==='probability';
+  if(!Array.isArray(stops)||!valid(value)||(probability?value>100:value===0))return [0,0,0,0];
+  const alpha=kind==='rain'?Math.round(45+160*Math.min(1,value/.6)):205;
+  const upper=stops.findIndex(stop=>stop[0]>=value);
+  if(upper===0)return [...stops[0].slice(1),alpha];
+  if(upper<0)return [...stops.at(-1).slice(1),alpha];
+  const a=stops[upper-1],b=stops[upper],w=(value-a[0])/(b[0]-a[0]);
+  return a.slice(1).map((x,j)=>Math.round(x+(b[j+1]-x)*w)).concat(alpha);
  }
- return Object.freeze({validate,frame,accumulate,rain,sample,freshness,colour,bands,accumulationLegend});
+ return Object.freeze({validate,frame,accumulate,rain,sample,freshness,colour,accumulationLegend,rainRateLegend,probabilityLegend});
 })();
 if(typeof module!=='undefined')module.exports=LabData;

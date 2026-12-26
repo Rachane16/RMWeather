@@ -30,7 +30,7 @@
  function counts(){
   const all=[...document.querySelectorAll('#layer-catalog [data-toggle-layer]')].map(b=>b.dataset.toggleLayer).filter(k=>layerIsActive(k));
   const model=root.forecastLayers?.active('model')?1:0;
-  const shared=model&&root.forecastLayers.model()==='ecmwf_ifs'?1:0;
+  const shared=model&&root.forecastLayers.model()==='ecmwf_9km'?1:0;
   return {data:all.filter(k=>!AIR.includes(k)).length+(root.weatherToolVisibility?.['weather-map']?1:0)+shared,air:all.filter(k=>AIR.includes(k)).length,model,shared};
  }
  function filter(){
@@ -54,7 +54,7 @@
   if(group==='data'){
    for(const key of Object.keys(rainVisibility))if(rainVisibility[key])setRainEnabled(key,false);
    if(root.weatherToolVisibility?.['weather-map'])setWeatherTool('weather-map',false);
-   if(root.forecastLayers?.active('model')&&root.forecastLayers.model()==='ecmwf_ifs')root.forecastLayers.selectModel('ecmwf_ifs',false);
+   if(root.forecastLayers?.active('model')&&root.forecastLayers.model()==='ecmwf_9km')root.forecastLayers.selectModel('ecmwf_9km',false);
   }
  }
  function choose(group){

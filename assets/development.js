@@ -12,11 +12,12 @@
   accumulation:{title:'Rain Accumulation',unit:'mm',detail:'ฝนสะสม'},
   probability:{title:'Rain Probability',unit:'%',detail:'โอกาสฝน > 0.1 มม. · ECMWF ENS'}
  };
- const isHourly=model=>model?.id==='ecmwf_ifs'&&model.scope==='public';
+ const isHourly=model=>model?.id==='ecmwf_9km';
  let source='model',timer=null,modelRequest=0,popup=null;
  const textures=new Map();
  const modelInfo={
-  ecmwf_ifs:['ECMWF Forecast','ECMWF IFS HRES','9 กม.','6 ชั่วโมง',0.27,'ecmwf-api','พยากรณ์รายชั่วโมง 72 ชม. ครอบคลุมภาคใต้ตอนล่างและทะเลใกล้เคียง'],
+  ecmwf_ifs:['ECMWF Forecast','ECMWF IFS HRES','9 กม.','6 ชั่วโมง',1.2,'ecmwf-api','อัตราฝนเฉลี่ย 3 ชม. ครอบคลุมเอเชียตะวันออกเฉียงใต้และทะเลโดยรอบ'],
+  ecmwf_9km:['ECMWF 9km','ECMWF IFS HRES','9 กม.','6 ชั่วโมง',0.27,'ecmwf-api','พยากรณ์รายชั่วโมง 72 ชม. ครอบคลุมภาคใต้ตอนล่างและทะเลใกล้เคียง'],
   gfs_global:['GFS','โมเดลหลัก · NOAA','ประมาณ 25 กม.','6 ชั่วโมง',3,'gfs-api','แบบจำลองสหรัฐฯ สำหรับเทียบแนวโน้มฝน'],
   icon_global:['ICON','โมเดลหลัก · DWD','ประมาณ 11 กม.','6 ชั่วโมง',3,'dwd-api','แบบจำลองเยอรมนี ครอบคลุมไทยและทะเลรอบข้าง'],
   ukmo_global_deterministic_10km:['UK Met Office','โมเดลหลัก · UKMO','10 กม.','6 ชั่วโมง',3,'ukmo-api','ข้อมูลเปิดมีความหน่วงเพิ่มเติมประมาณ 4 ชั่วโมง'],
@@ -32,8 +33,8 @@
   const info=modelInfo[$('development-model').value];if(!info)return;$('development-time-model').value=$('development-model').value;
   $('development-model-name').textContent=info[0];$('development-model-kind').textContent=info[1];
   $('development-native-resolution').textContent=info[2];$('development-model-cycle').textContent=info[3];
-  $('development-cycle-times').textContent=$('development-model').value==='best_match'?'รอบเวลาขึ้นอยู่กับโมเดลที่ต้นทางเลือก':['ecmwf_ifs','gfs_global'].includes($('development-model').value)?'รอบออกแบบจำลอง 01 / 07 / 13 / 19 น. · Asia/Bangkok':'รอบต้นทางทุก '+info[3]+' · โปรดดูเวลาพร้อมใช้งานจากต้นทาง';
-  const step=data.model?.grid.step??data.model?.grid.dx??info[4];
+  $('development-cycle-times').textContent=$('development-model').value==='best_match'?'รอบเวลาขึ้นอยู่กับโมเดลที่ต้นทางเลือก':['ecmwf_ifs','ecmwf_9km','gfs_global'].includes($('development-model').value)?'รอบออกแบบจำลอง 01 / 07 / 13 / 19 น. · Asia/Bangkok':'รอบต้นทางทุก '+info[3]+' · โปรดดูเวลาพร้อมใช้งานจากต้นทาง';
+  const step=data.model?.grid.step??(data.model?.grid.dx?Number(data.model.grid.dx.toFixed(2)):info[4]);
   $('development-grid-hint').textContent=`กริดแสดงผล ${step}° ≈ ${Math.round(step*111)} กม. · การไล่สีไม่เพิ่มความละเอียด · แตะแผนที่ดูค่าประมาณ`;
   $('development-model-description').textContent=info[6];
   $('development-model-link').href='https://open-meteo.com/en/docs'+(info[5]?'/'+info[5]:'');
@@ -63,7 +64,7 @@
  async function selectModel(id,on=true){source='model';state.modelRain=on;if(on){dismissModelMenus();await changeModel(id);}else{stop();++modelRequest;popup?.remove();render();dismissModelMenus();}}
  document.querySelectorAll('[data-model-preset],[data-model-switch]').forEach(button=>button.addEventListener(button.type==='checkbox'?'change':'click',()=>{
   const id=button.dataset.modelPreset||button.dataset.modelSwitch,on=!(state.modelRain&&$('development-model').value===id);
-  if(on&&id==='ecmwf_ifs'&&window.workspaceUI?.isOpen('timeline'))window.workspaceUI.setOpen('timeline',false);
+  if(on&&['ecmwf_ifs','ecmwf_9km'].includes(id)&&window.workspaceUI?.isOpen('timeline'))window.workspaceUI.setOpen('timeline',false);
   selectModel(id,on);
  }));
 
@@ -89,17 +90,18 @@
  async function loadModel(){
   const request=++modelRequest,id=$('development-model').value;
   status('กำลังโหลดกริดแบบจำลอง…');
-  const [result]=await Promise.all([resource(id==='ecmwf_ifs'?'ecmwf-ifs-72h.json':id+'.json'),ModelRainPalettes.ready()]);
+  const [result]=await Promise.all([resource(id==='ecmwf_9km'?'ecmwf-ifs-72h.json':id+'.json'),ModelRainPalettes.ready()]);
   if(request!==modelRequest)return;
   const model=result.payload;
-  if(id==='ecmwf_ifs'){
+  if(id==='ecmwf_9km'){
    LabData.validate(model,'public');
    const sameWindow=isHourly(data.model)&&data.model.forecast_window_start===model.forecast_window_start;
    data.model={...model,id,name:modelInfo[id][0]};
-   if(!sameWindow)indices.model=developmentLatest(model.frames);
+   if(!sameWindow)indices.model=developmentCurrentFrame(forecastFrames()).index;
   }else{
    if(!model.grid||!model.frames?.length||model.id!==id||model.schema_version!==3||model.rain_unit!=='mm/h'||model.domain!=='Southeast Asia and surrounding seas')throw Error('ชุดข้อมูลขอบเขตใหม่ยังไม่พร้อม กรุณาลองอีกครั้ง');
-   data.model=model;indices.model=developmentLatest(model.frames);
+   data.model=id==='ecmwf_ifs'?{...model,name:modelInfo[id][0]}:model;
+   indices.model=developmentLatest(model.frames);
   }
   render();
  }
@@ -142,7 +144,7 @@
  function texture(frame,model){
   const hres=isHourly(model),field=hres?hourlyValues(frame,model):frame.rain;
   if(!field)return null;
-  const key=[ModelRainPalettes.id(),model.id,model.collected_at,frame.time,hres?hourly.kind:'rain',hres&&hourly.kind==='accumulation'?hourly.hours:0].join(':');
+  const key=[hres?'hourly':ModelRainPalettes.id(),model.id,model.collected_at,frame.time,hres?hourly.kind:'rain',hres&&hourly.kind==='accumulation'?hourly.hours:0].join(':');
   if(textures.has(key))return textures.get(key);
   const g=model.grid,canvas=document.createElement('canvas');canvas.width=hres?192:420;canvas.height=hres?192:560;
   const c=canvas.getContext('2d'),pixels=c.createImageData(canvas.width,canvas.height);
@@ -153,7 +155,7 @@
    for(let x=0;x<canvas.width;x++){
     const lon=g.west+(east-g.west)*x/(canvas.width-1);
     const mask=hres?1:developmentRegionMask(g,lon,lat);if(!mask)continue;
-    const colour=hres?LabData.colour(LabData.sample(field,g,lon,lat),hourly.kind,ModelRainPalettes):developmentRainColour(developmentSample(field,g,lon,lat));
+    const colour=hres?LabData.colour(LabData.sample(field,g,lon,lat),hourly.kind):developmentRainColour(developmentSample(field,g,lon,lat));
     colour[3]=Math.round(colour[3]*mask);if(!colour[3])continue;
     const i=(y*canvas.width+x)*4;
     for(let k=0;k<4;k++)pixels.data[i+k]=colour[k];
@@ -191,15 +193,15 @@
  }
  function renderClock(){
   const modelOn=state.modelRain;
-  const ecmwf=modelOn&&$('development-model').value==='ecmwf_ifs',timeline=$('development-timeline');
+  const selected=$('development-model').value,ecmwf=modelOn&&['ecmwf_ifs','ecmwf_9km'].includes(selected),timeline=$('development-timeline');
   timeline.classList.toggle('ecmwf-timeline',ecmwf);
-  const title=ecmwf?modelInfo.ecmwf_ifs[0]:'แบบจำลองพยากรณ์';
+  const title=ecmwf?modelInfo[selected][0]:'แบบจำลองพยากรณ์';
   $('development-clock-title').textContent=title;
   timeline.setAttribute('aria-label',title);
   $('development-time-model').closest('label').hidden=source!=='model';
   const active=modelOn,frames=active?forecastFrames():[],index=indices[source],f=frames[index];
   const hres=isHourly(data.model),end=f?validEnd(f):null;
-  renderHourlyOptions(ecmwf,frames,f);
+  renderHourlyOptions(modelOn&&selected==='ecmwf_9km',frames,f);
   $('development-slider').max=Math.max(0,frames.length-1);$('development-slider').value=index;
   $('development-play').disabled=hres?frames.length<2:!frames.length;$('development-slider').disabled=hres?frames.length<2:!frames.length;
   $('development-time').textContent=f?date(end):'เลือกชุดข้อมูล';
@@ -231,7 +233,7 @@
    const f=forecastFrames()[indices.model],g=data.model.grid;
    if(f&&point.lng>=g.west&&point.lng<=g.east&&point.lat>=g.south&&point.lat<=g.north){
     const value=LabData.sample(hourlyValues(f,data.model),g,point.lng,point.lat),kind=hourlyModes[hourly.kind];
-    showPopup(point,`<h3>ECMWF Forecast</h3><p>${esc(date(f.start))}–${esc(date(validEnd(f)))}</p><dl><dt>${kind.title}</dt><dd>${Number.isFinite(value)?number(value)+' '+kind.unit:'ไม่มีค่าพยากรณ์ ณ จุดนี้'}</dd></dl>`);
+    showPopup(point,`<h3>${esc(data.model.name)}</h3><p>${esc(date(f.start))}–${esc(date(validEnd(f)))}</p><dl><dt>${kind.title}</dt><dd>${Number.isFinite(value)?number(value)+' '+kind.unit:'ไม่มีค่าพยากรณ์ ณ จุดนี้'}</dd></dl>`);
     return;
    }
    originalClick?.(point);return;

@@ -4,14 +4,14 @@
  const el=id=>document.getElementById(id),dialog=el('lab-dialog'),entry=el('lab-open'),form=el('lab-login-form'),access=createLabAccess();
  let revision=0,dataset=null,labMap=null,popup=null,timer=null,index=0,layer='rain',hours=24,start=null,point={lng:100.5,lat:7.5},view='forecast';
  const views={forecast:'แบบจำลอง',air:'เช็คฝุ่น'};
- const modelName='ECMWF IFS HRES';
+ const modelName='ECMWF 9km';
  const date=t=>Number.isFinite(t)?new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(t*1000)):'Unknown';
- const hourIndex=value=>Math.max(0,value.frames.findIndex(frame=>frame.time>Date.now()/1000));
+ const hourIndex=value=>developmentCurrentFrame(value.frames).index;
  const status=text=>{el('lab-status').textContent=text;if(el('lab-map-status'))el('lab-map-status').textContent=text;};
  const dashboard=document.createElement('section');dashboard.id='lab-dashboard';dashboard.hidden=true;dashboard.tabIndex=-1;dashboard.setAttribute('role','dialog');dashboard.setAttribute('aria-modal','true');dashboard.setAttribute('aria-label','RMWeather Dev Beta แผนที่ทดลอง');
- dashboard.innerHTML=`<div id="lab-map" aria-label="แผนที่ ECMWF IFS"></div>
+ dashboard.innerHTML=`<div id="lab-map" aria-label="แผนที่ ${modelName}"></div>
  <header class="lab-topbar"><div><strong><img src="assets/rmweather-logo.png" alt="RMWeather"><span>Dev Beta</span></strong><small id="lab-map-subtitle">ภาคใต้ตอนล่างและทะเล</small></div><div class="lab-top-actions"><button id="lab-account">ข้อมูล / บัญชี</button><button id="lab-return">กลับหน้าเว็บ</button></div></header>
- <aside class="lab-controls"><div class="lab-control-title"><h2 id="lab-model-title">ECMWF IFS HRES</h2><button id="lab-controls-toggle" aria-expanded="true" aria-controls="lab-control-body">−</button></div>
+ <aside class="lab-controls"><div class="lab-control-title"><h2 id="lab-model-title">${modelName}</h2><button id="lab-controls-toggle" aria-expanded="true" aria-controls="lab-control-body">−</button></div>
  <nav class="lab-view-tabs" aria-label="หมวดข้อมูล Dev Beta">${Object.entries(views).map(([id,title])=>`<button type="button" data-lab-view="${id}" aria-pressed="${id==='forecast'}">${title}</button>`).join('')}</nav>
  <div id="lab-control-body"><div id="lab-forecast-controls">
  <label>ข้อมูล<select id="lab-layer"><option value="rain">Rain Forecast · mm/h</option><option value="accumulation">Rain Accumulation · mm</option><option id="lab-probability" value="probability">Rain Probability · %</option></select></label>
@@ -19,7 +19,7 @@
  <p id="lab-model-meta"></p><p id="lab-map-status" role="status"></p><a id="lab-model-source" href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener">Open-Meteo · ECMWF · CC BY 4.0</a>
  </div><section id="lab-observations" hidden></section></div></aside>
  <div class="lab-map-zoom"><button id="lab-region" aria-label="กลับขอบเขต Dev Beta">⌖</button><button id="lab-zoom-in" aria-label="ขยายแผนที่ Dev Beta">+</button><button id="lab-zoom-out" aria-label="ย่อแผนที่ Dev Beta">−</button></div>
- <footer class="lab-bottom"><section id="lab-clock"><div id="lab-clock-details"><div><strong id="lab-clock-model">ECMWF IFS · 72 ชั่วโมง</strong><button id="lab-clock-min" aria-label="ย่อแถบเวลา Dev Beta">−</button></div><p id="lab-valid-time"></p><p id="lab-interval"></p><label>วันและเวลา (Bangkok)<select id="lab-time-select"></select></label><label>ความเร็ว<select id="lab-speed"><option value="1400">ช้า</option><option value="900" selected>ปกติ</option><option value="450">เร็ว</option></select></label><button id="lab-now">ช่วงปัจจุบัน</button></div>
+ <footer class="lab-bottom"><section id="lab-clock"><div id="lab-clock-details"><div><strong id="lab-clock-model">${modelName} · 72 ชั่วโมง</strong><button id="lab-clock-min" aria-label="ย่อแถบเวลา Dev Beta">−</button></div><p id="lab-valid-time"></p><p id="lab-interval"></p><label>วันและเวลา (Bangkok)<select id="lab-time-select"></select></label><label>ความเร็ว<select id="lab-speed"><option value="1400">ช้า</option><option value="900" selected>ปกติ</option><option value="450">เร็ว</option></select></label><button id="lab-now">ช่วงปัจจุบัน</button></div>
  <div class="lab-playback"><button id="lab-prev" aria-label="เฟรมก่อนหน้า">‹</button><button id="lab-play" aria-label="เล่นข้อมูล Dev Beta">▶</button><button id="lab-next" aria-label="เฟรมถัดไป">›</button><input id="lab-slider" type="range" min="0" max="71" value="0" aria-label="เวลาพยากรณ์ Dev Beta"><time id="lab-mini-time"></time><button id="lab-clock-expand" hidden aria-label="ขยายแถบเวลา Dev Beta">+</button></div></section><section id="lab-legend" aria-label="เกณฑ์สี Dev Beta"></section></footer>`;
  document.body.append(dashboard);
  const observations=LabObservations.create(el('lab-observations'));
@@ -32,7 +32,7 @@
  function texture(v){
   if(!v)return null;const g=dataset.grid,c=document.createElement('canvas');c.width=c.height=192;const ctx=c.getContext('2d'),p=ctx.createImageData(192,192);
   const merc=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360)),top=merc(g.north),bottom=merc(g.south);
-  for(let y=0;y<192;y++){const lat=(2*Math.atan(Math.exp(top+(bottom-top)*y/191))-Math.PI/2)*180/Math.PI;for(let x=0;x<192;x++)p.data.set(LabData.colour(LabData.sample(v,g,g.west+(g.east-g.west)*x/191,lat),layer,ModelRainPalettes),(y*192+x)*4);}
+  for(let y=0;y<192;y++){const lat=(2*Math.atan(Math.exp(top+(bottom-top)*y/191))-Math.PI/2)*180/Math.PI;for(let x=0;x<192;x++)p.data.set(LabData.colour(LabData.sample(v,g,g.west+(g.east-g.west)*x/191,lat),layer),(y*192+x)*4);}
   ctx.putImageData(p,0,0);return {image_url:c.toDataURL(),bounds:[[g.south,g.west],[g.north,g.east]]};
  }
  function showPoint(){if(!dataset||!labMap)return;const n=document.createElement('div'),h=document.createElement('strong'),t=document.createElement('p'),v=document.createElement('p'),amount=LabData.sample(values(),dataset.grid,point.lng,point.lat);h.textContent=layer==='probability'?'ECMWF IFS ENS 0.25°':modelName;t.textContent=layer==='accumulation'?date(start)+' – '+date(start+hours*3600):date(dataset.frames[index].start)+' – '+date(dataset.frames[index].time);v.textContent=Number.isFinite(amount)?amount.toFixed(2)+' '+(layer==='rain'?'mm/h':layer==='accumulation'?'mm':'%'):'Unavailable / นอกกริด';n.append(h,t,v);popup?.remove();popup=new maplibregl.Popup({maxWidth:'270px'}).setLngLat(point).setDOMContent(n).addTo(labMap.gl);}
@@ -41,31 +41,13 @@
   row.className='lab-legend-row';
   title.textContent=layer==='rain'?'Rain Forecast · mm/h':layer==='accumulation'?'Rain Accumulation · mm':'Rain Probability · %';
   row.append(title);
-  const bands=LabData.bands(layer);
-  if(bands){
-   const legend=document.createElement('div');legend.className='lab-legend-bands';
-   for(const [,range,colour] of bands){
-    const bin=document.createElement('div'), mark=document.createElement('i'), label=document.createElement('span');
-    mark.setAttribute('aria-hidden','true');
-    mark.style.backgroundColor=`rgb(${colour.join(',')})`;
-    label.textContent=range;
-    bin.append(mark,label);legend.append(bin);
-   }
-   row.append(legend);
-  }else if(layer==='accumulation'){
-   const {gradient,ticks}=LabData.accumulationLegend(),bar=document.createElement('div');
-   bar.className='lab-accumulation-gradient';
-   bar.style.backgroundImage=gradient;
-   ticks.forEach(tick=>{const label=document.createElement('span');label.textContent=tick;bar.append(label);});
-   row.append(bar);
-  }else{
-   const ticks=[0,.6,3,12,50,200];
-   const bar=document.createElement('div'), labels=document.createElement('div');
-   bar.className='lab-gradient';labels.className='lab-legend-ticks';
-   bar.style.background='linear-gradient(90deg,'+ticks.map(x=>`rgb(${LabData.colour(x||1e-8,layer,ModelRainPalettes).slice(0,3)})`).join(',')+')';
-   ticks.forEach(x=>{const item=document.createElement('span');item.textContent=x;labels.append(item);});
-   row.append(bar,labels);
-  }
+  const legends={rain:LabData.rainRateLegend,accumulation:LabData.accumulationLegend,probability:LabData.probabilityLegend};
+  const {gradient,ticks}=legends[layer](),bar=document.createElement('div');
+  bar.className='lab-colour-gradient';
+  bar.style.backgroundImage=gradient;
+  bar.style.gridTemplateColumns=`repeat(${ticks.length},minmax(0,1fr))`;
+  ticks.forEach(tick=>{const label=document.createElement('span');label.textContent=tick;bar.append(label);});
+  row.append(bar);
   el('lab-legend').replaceChildren(row);
  }
  function render(){
@@ -129,7 +111,7 @@
   if(labMap){el('lab-region').click();render();}
  }
  async function load(){
-  const version=++revision;await ModelRainPalettes.ready();await access.validate();
+  const version=++revision;await access.validate();
   const manifest=await access.json('manifest.json');
   if(manifest.scope!=='lab'||manifest.datasets?.length!==1||manifest.datasets[0].id!=='ecmwf_ifs')throw Error('LAB simplified dataset ยังไม่พร้อม');
   const next=LabData.validate(await access.json('forecast/ecmwf_ifs.json',manifest.snapshot,manifest.datasets[0].sha256));

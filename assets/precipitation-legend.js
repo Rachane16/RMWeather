@@ -6,20 +6,19 @@ const hourlyLegendPalette=typeof module!=='undefined'?require('./lab-data.js'):L
 // Source-specific keys. Never label accumulated rain or lightning with dBZ.
 function precipitationKey(kind,product,forecast){
  if(forecast?.modelOn&&forecast.model&&forecast.source==='model'){
-  if(forecast.model.id==='ecmwf_ifs'&&forecast.model.scope==='public'){
+  if(forecast.model.id==='ecmwf_9km'){
    if(forecast.hourlyKind==='accumulation')return {
-    ...hourlyLegendPalette.accumulationLegend(), label:'ECMWF Forecast · Rain Accumulation',
+    ...hourlyLegendPalette.accumulationLegend(), label:'ECMWF 9km · Rain Accumulation',
     unit:'mm',stops:[],compact:true,style:'accumulation',
    };
-   if(forecast.hourlyKind==='probability'){
-    const bands=hourlyLegendPalette.bands('probability');
-    return {label:'ECMWF Forecast · Rain Probability (%)',unit:'%',stops:[],compact:true,style:'probability',
-     ticks:bands.map(([,label])=>label),colours:bands.map(([, ,rgb])=>rgb)};
-   }
-   return {...modelLegendPalette.legend(forecast.model.name),label:'ECMWF Forecast · ฝนรายชั่วโมง',compact:true};
+   if(forecast.hourlyKind==='probability')return {
+    ...hourlyLegendPalette.probabilityLegend(),label:'ECMWF 9km · Rain Probability (%)',
+    unit:'%',stops:[],compact:true,style:'probability',
+   };
+   return {...hourlyLegendPalette.rainRateLegend(),label:'ECMWF 9km · Rain Forecast',unit:'mm/h',stops:[],compact:true,style:'rain-rate'};
   }
   const key=modelLegendPalette.legend(forecast.model.name);
-  return key;
+  return forecast.model.id==='ecmwf_ifs'?{...key,compact:true}:key;
  }
  if(kind==='nowcast')return {label:'SWIRLS · พยากรณ์ฝนจากเรดาร์ · ระดับสีต้นทาง',unit:'',stops:['#00b900','#00ed00','#a5ff00','#ffff00','#ffc000','#ff6000','#ff0000','#c00060','#ff00ff'],ticks:['ฝนอ่อน','ปานกลาง','ฝนหนัก','หนักมาก']};
  if(kind==='rainviewer')return rainViewerLegendPalette.legend();
@@ -48,7 +47,6 @@ if(typeof window!=='undefined'){
    const span=document.createElement('span');
    span.textContent=t;
    if(key.secondary){const small=document.createElement('small');small.textContent=key.secondary[i];span.append(small);}
-   if(key.colours){const swatch=document.createElement('i');swatch.style.backgroundColor=`rgb(${key.colours[i].join(',')})`;swatch.setAttribute('aria-hidden','true');span.prepend(swatch);}
    return span;
   }));
  };

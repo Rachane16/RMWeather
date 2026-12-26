@@ -28,7 +28,7 @@ def public_forecast(snapshot):
     return {
         **{key: snapshot[key] for key in FIELDS},
         "scope": "public",
-        "name": "ECMWF Forecast",
+        "name": "ECMWF 9km",
         "source": "https://open-meteo.com/en/docs/ecmwf-api",
         "license": "CC BY 4.0",
         "probability_definition": {key: probability[key] for key in (

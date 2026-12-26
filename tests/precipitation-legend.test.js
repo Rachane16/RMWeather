@@ -22,18 +22,22 @@ test('SWIRLS has its own visible source-colour legend without an invented numeri
  assert.notDeepEqual(swirls.stops,key('rainviewer').stops);
 });
 
-test('the public hourly ECMWF view uses the Dev Beta colours and units for all three products',()=>{
+test('the hourly ECMWF 9km legends are continuous and independent of the restored 3-hour forecast palette',()=>{
  const lab=require('../assets/lab-data.js');
- const forecast={modelOn:true,source:'model',model:{id:'ecmwf_ifs',scope:'public',name:'ECMWF Forecast'}};
+ const forecast={modelOn:true,source:'model',model:{id:'ecmwf_9km',name:'ECMWF 9km'}};
  const ecmwf=key('rainviewer',null,forecast);
- assert.equal(ecmwf.label,'ECMWF Forecast · ฝนรายชั่วโมง');
+ assert.equal(ecmwf.label,'ECMWF 9km · Rain Forecast');
  assert.equal(ecmwf.compact,true);
  assert.equal(ecmwf.unit,'mm/h');
- assert.deepEqual(ecmwf.ticks,['0','0.6','3','12','50','200']);
+ assert.deepEqual(ecmwf.ticks,['mm/h',0,.6,3,12,50,200]);
+ assert.equal(ecmwf.gradient,lab.rainRateLegend().gradient);
  const accumulation=key('rainviewer',null,{...forecast,hourlyKind:'accumulation'});
  assert.equal(accumulation.unit,'mm');
  assert.equal(accumulation.gradient,lab.accumulationLegend().gradient);
  const probability=key('rainviewer',null,{...forecast,hourlyKind:'probability'});
  assert.equal(probability.unit,'%');
- assert.deepEqual(probability.colours,lab.bands('probability').map(([, ,rgb])=>rgb));
+ assert.equal(probability.gradient,lab.probabilityLegend().gradient);
+ assert.deepEqual(probability.ticks,[0,10,30,50,70,90,100]);
+ const restored=key('rainviewer',null,{...forecast,model:{id:'ecmwf_ifs',name:'ECMWF Forecast'}});
+ assert.match(restored.label,/ฝนเฉลี่ย 3 ชม/);assert.equal(restored.profile,'windy-reference-v1');assert.equal(restored.gradient,undefined);
 });
