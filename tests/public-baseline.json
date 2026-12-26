@@ -9,7 +9,7 @@
     ".gitattributes": "43efc3e8ef52e4db2697d951549479b1b0f68208",
     ".github/workflows/android.yml": "9536c0896c61a0141a382d1eac9025d1f9480849",
     ".github/workflows/lab-forecast.yml": "551fe31f740aba2317b2f36c67c34cc18e527a1f",
-    ".github/workflows/pages.yml": "87fb71e00f1a9e4f228c0b8b47443242737c5d26",
+    ".github/workflows/pages.yml": "e848121ed3d7a631ec384ee6ebe79d706d739ad8",
     ".gitignore": "54ea01a8fc9f9a8cdbf17dbefd465d4e880dcf60",
     "README.md": "bc0fa76d00466c8addc0b351fa9720a7607d2214",
     "android/README.md": "d14f33ab74794158fb53d9ee2bd574d23b991fe3",
@@ -61,7 +61,7 @@
     "assets/lab-access.js": "632d0e705cc0b7fd0ec52db5a7c47b42cdde2c44",
     "assets/lab-data.js": "8b80252b1e8f096c2f0df98b0a7022b5a20f43ed",
     "assets/lab.css": "278dc4da11c6e7d32e6c4d7af3a014b17a2a40ef",
-    "assets/lab.js": "dcdd5c809bac11cda708124b238f65e924e47fb5",
+    "assets/lab.js": "1f85e984a538b0c22290c0add423649a60f3b623",
     "assets/layer-refresh.css": "47d13598e6c6e1cccf20b02b2eb2209ce50260f2",
     "assets/layers.css": "b92888f9f2bf0dceec16fb94746e4b0bc5c2ec39",
     "assets/layers.js": "db01a8a1a80948a3ec05de2bdd9db2246305fe76",
@@ -166,7 +166,7 @@
     "docs/radargis-hydro.md": "4c2fb24b780b4fb40545e05b8dc8169ed8e4b013",
     "docs/rmweather-lab.md": "dfb3e65cadfa367071ab39550b58692329ddc1b0",
     "docs/windy-widgets.md": "531ec6a361e74235650163fcb01e836f131c3a66",
-    "index.html": "029b0b7c136e2c7d38336ab3f9489c6a01a9c4e7",
+    "index.html": "903a5a3254667e4b576f6d880712bc25483d97e1",
     "legacy.html": "1b7a978db2102dc49013994b537eb3f274373ec4",
     "manifest.webmanifest": "79511793aa35e4dfc72b4e9d24c2e47efa9b95d9",
     "scripts/api_budget.py": "1922b66f90c4a73bdbaa23f92d6178ae06cb08b8",
@@ -217,9 +217,9 @@
   "remote_verified_date_bangkok": "2026-11-29",
   "approved_public_ui_changes": {
     "index.html": {
-      "previous_blob": "a6b0a90d8068bf0d6233cedd4aaebdb9c6ab556b",
-      "approved_blob": "90ac9aa9275f65b3e83fc3338950a671b4ce9a1a",
-      "reason": "Owner requested ordered exclusive data/air/model presets with opt-in overlays, a shared left air catalogue, white map details and clocks, restored layer counts, and hide/minimize/close controls for the ET location card on every device."
+      "previous_blob": "029b0b7c136e2c7d38336ab3f9489c6a01a9c4e7",
+      "approved_blob": "903a5a3254667e4b576f6d880712bc25483d97e1",
+      "reason": "Owner requested Google WeatherNext in Dev Beta. Adds an attributed historical forecast and browser-only CSV import alongside the protected ECMWF feed."
     },
     "assets/workspace-ui.js": {
       "previous_blob": "29cf99522940dfcab33e2be0c5f8d05729706245",
@@ -227,9 +227,9 @@
       "reason": "Owner requested ordered exclusive data/air/model presets with opt-in overlays, a shared left air catalogue, white map details and clocks, restored layer counts, and hide/minimize/close controls for the ET location card on every device."
     },
     "assets/lab.js": {
-      "previous_blob": "3e65bd29866bcb6597f186887cc79884de632ea8",
-      "approved_blob": "dcdd5c809bac11cda708124b238f65e924e47fb5",
-      "reason": "Owner explicitly authorized publishing Split Panel Map, compact playback, desktop timeline click fix and Dev Beta UI rename on 2026-11-30. Authentication, pipeline, Gateway and data contracts unchanged."
+      "previous_blob": "dcdd5c809bac11cda708124b238f65e924e47fb5",
+      "approved_blob": "1f85e984a538b0c22290c0add423649a60f3b623",
+      "reason": "Owner requested Google WeatherNext in Dev Beta. Adds an attributed historical forecast and browser-only CSV import alongside the protected ECMWF feed."
     },
     "assets/lab.css": {
       "previous_blob": "980f8c8f5106341851d22cb84fa39201d461d25e",
@@ -247,9 +247,9 @@
       "reason": "Owner authorized repair of stale Public WeatherNext data on 2026-12-08. Verified TLS, durable API reservations, existing storage/Gateway and LAB isolation remain enforced; targeted manual refresh only."
     },
     ".github/workflows/pages.yml": {
-      "previous_blob": "1c39592f16ab824a8f59b122b42a440b3362b44a",
-      "approved_blob": "f28b745eeaf40bd94f59e39ee97d4b9bc71e2e2b",
-      "reason": "Owner requested ordered exclusive data/air/model presets with opt-in overlays, a shared left air catalogue, white map details and clocks, restored layer counts, and hide/minimize/close controls for the ET location card on every device."
+      "previous_blob": "87fb71e00f1a9e4f228c0b8b47443242737c5d26",
+      "approved_blob": "e848121ed3d7a631ec384ee6ebe79d706d739ad8",
+      "reason": "Owner requested Google WeatherNext in Dev Beta. Adds an attributed historical forecast and browser-only CSV import alongside the protected ECMWF feed."
     },
     "README.md": {
       "previous_blob": "d307201eff9b0dc4fda96663f71f618100f4c690",

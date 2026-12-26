@@ -58,6 +58,7 @@ jobs:
       - run: node --check assets/app-update.js
       - run: node --check assets/lab-access.js
       - run: node --check assets/lab-data.js
+      - run: node --check assets/lab-weathernext.js
       - run: node --check service-worker.js
       - run: node --check assets/lab.js
       - run: node --test tests/*.test.js
