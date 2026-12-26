@@ -9,7 +9,9 @@ import re
 from tempfile import NamedTemporaryFile
 
 MODEL = "weathernext_3_0_0_0p1deg"
-REGION = "POLYGON((97.49999 5.49999,103.00001 5.49999,103.00001 10.50001,97.49999 10.50001,97.49999 5.49999))"
+# Allow for the curvature of the geodesic polygon edges used for cluster
+# pruning. The coordinate predicates below keep precisely the requested cells.
+REGION = "POLYGON((97.47 5.47,103.03 5.47,103.03 10.53,97.47 10.53,97.47 5.47))"
 GIB = 1024 ** 3
 CEILING = GIB
 SIZE = 56 * 51 * 25
@@ -31,6 +33,8 @@ SELECT
 FROM `{dataset}.{MODEL}` AS t, UNNEST(t.forecast) AS f
 WHERE t.init_time = @init_time
   AND ST_INTERSECTS(t.geography, ST_GEOGFROMTEXT(@region))
+  AND ST_X(t.geography) BETWEEN 97.49999 AND 103.00001
+  AND ST_Y(t.geography) BETWEEN 5.49999 AND 10.50001
   AND f.time >= @start_hour AND f.time <= @end_hour
 ORDER BY valid_time, latitude DESC, longitude
 """
