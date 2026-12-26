@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from scripts.package_public import package
 from scripts.development_storage import RETIRED, TOMBSTONE, validate
+from scripts.lab_fixture import fixture
+from scripts.publish_ecmwf import public_forecast
 
 
 class PrivatePackageTests(unittest.TestCase):
@@ -66,3 +68,18 @@ class PrivatePackageTests(unittest.TestCase):
             validate(files)
         files[name] = {'data': base64.b64encode(TOMBSTONE).decode()}
         self.assertEqual(validate(files)[name], TOMBSTONE)
+
+    def test_public_ecmwf_publishes_only_approved_real_forecast_fields(self):
+        snapshot = fixture(1_800_000_000)
+        with self.assertRaises(ValueError):
+            public_forecast(snapshot)
+        snapshot["provenance"] = "provider-response"
+        snapshot["private_status"] = {"approval": "example private field"}
+        snapshot["frames"][0]["notes"] = "example private frame field"
+        public = public_forecast(snapshot)
+        self.assertEqual(public["scope"], "public")
+        self.assertEqual(len(public["frames"]), 72)
+        self.assertEqual(public["frames"][-1], snapshot["frames"][-1])
+        self.assertEqual(set(public["frames"][0]), {"start", "time", "rain", "probability"})
+        self.assertNotIn("private_status", public)
+        self.assertEqual(snapshot["scope"], "lab")

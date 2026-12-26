@@ -23,8 +23,8 @@ const LabData=(()=>{
   });
   return {ticks:['mm',...accumulationTicks.slice(1)],gradient:`linear-gradient(90deg,${positions.join(',')})`};
  }
- function validate(model){
-  if(model?.scope!=='lab'||model.schema_version!==3||model.model_id!=='ecmwf_ifs'||model.rain_unit!=='mm'||model.rain_statistic!=='preceding_hour_sum'||model.interval_hours!==1)throw Error('ชนิดข้อมูล LAB ไม่ถูกต้อง');
+ function validate(model,scope='lab'){
+  if(model?.scope!==scope||model.schema_version!==3||model.model_id!=='ecmwf_ifs'||model.rain_unit!=='mm'||model.rain_statistic!=='preceding_hour_sum'||model.interval_hours!==1)throw Error('ชนิดข้อมูลพยากรณ์ไม่ถูกต้อง');
   const g=model.grid;if(g?.nx!==22||g.ny!==20||g.west!==97.5||g.east!==103||g.north!==10.5||g.south!==5.5||Math.abs(g.dx-5.5/21)>1e-12||Math.abs(g.dy-5/19)>1e-12)throw Error('กริด LAB ไม่ตรงกัน');
   if(g.longitude?.length!==22||g.latitude?.length!==20||g.longitude.some((x,i)=>Math.abs(x-(97.5+i*g.dx))>1e-10)||g.latitude.some((x,i)=>Math.abs(x-(10.5-i*g.dy))>1e-10))throw Error('พิกัดกริดไม่ตรงกัน');
   if(!Array.isArray(model.frames)||model.frames.length!==72||model.forecast_frames!==72||model.forecast_horizon!==72)throw Error('ต้องมี 72 ช่วงเวลาพยากรณ์');

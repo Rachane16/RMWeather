@@ -3,9 +3,11 @@
 (()=>{
  const gateway='https://rmweather-development-access.rachane-16.chatgpt.site/public/data/';
  const jsonFile=/^(?:manifest|health|ecmwf_ifs|best_match|ecmwf_aifs025_single|icon_global|gfs_global|ukmo_global_deterministic_10km|meteofrance_arpege_world|jma_gsm|cma_grapes_global)\.json$/;
+ const publicHourly='ecmwf-ifs-72h.json';
  async function request(file){
-  if(!jsonFile.test(file))throw Error('ชื่อชุดข้อมูลไม่ถูกต้อง');
-  const response=await fetch(gateway+file,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(25000)});
+  const hourly=file===publicHourly;
+  if(!hourly&&!jsonFile.test(file))throw Error('ชื่อชุดข้อมูลไม่ถูกต้อง');
+  const response=await fetch(hourly?'data/live/'+publicHourly:gateway+file,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(25000)});
   if(!response.ok)throw Error('ชุดข้อมูลยังไม่พร้อม กรุณาลองใหม่');
   return response;
  }

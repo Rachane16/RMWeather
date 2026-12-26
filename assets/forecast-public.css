@@ -149,6 +149,41 @@
   margin-top:3px;
 }
 .workspace .ecmwf-legend .development-colour-key>span{font-size:10px;line-height:12px}
+.workspace .development-map-legend .development-colour-key[hidden]{display:none}
+.workspace .ecmwf-legend[data-legend-style=accumulation] .development-scale-labels,
+.workspace .ecmwf-legend[data-legend-style=probability] .development-scale-labels {
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  text-align:center;
+}
+.workspace .ecmwf-legend[data-legend-style=accumulation] .development-scale-labels {
+  min-height:21px;
+  align-items:center;
+  border-radius:999px;
+  color:white;
+  text-shadow:0 1px 3px #000,0 0 4px #0009;
+}
+.workspace .ecmwf-legend[data-legend-style=probability] .development-scale-labels {
+  gap:3px;
+  font-size:clamp(9px,3vw,11px);
+}
+.ecmwf-legend[data-legend-style=probability] .development-scale-labels i {
+  display:block;
+  height:6px;
+  border-radius:3px;
+  margin-bottom:2px;
+}
+.ecmwf-timeline #ecmwf-accum-controls:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);
+  gap:6px;
+}
+.ecmwf-timeline #ecmwf-accum-controls .development-time-model-row {
+  display:block;
+  min-width:0;
+}
+.ecmwf-timeline #ecmwf-accum-controls select{display:block;margin-top:2px}
 @media(max-width:700px){
   .workspace #development-timeline.ecmwf-timeline{width:min(350px,calc(100% - 40px))}
   .workspace #development-timeline.ecmwf-timeline.is-minimized{width:min(320px,calc(100% - 92px))}

@@ -163,6 +163,27 @@ jobs:
         run: python scripts/development_storage.py
         env:
           DEVELOPMENT_UPLOAD_TOKEN: ${{ secrets.DEVELOPMENT_UPLOAD_TOKEN }}
+      - name: Select the public hourly ECMWF cache interval
+        id: ecmwf_slot
+        run: echo "key=public-ecmwf-hourly-v1-$(( $(date -u +%s) / 1800 ))" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: ecmwf_cache
+        with:
+          path: data/live/ecmwf-ifs-72h.json
+          key: ${{ steps.ecmwf_slot.outputs.key }}
+          restore-keys: public-ecmwf-hourly-v1-
+      - name: Prepare the public ECMWF 72-hour forecast
+        id: ecmwf_publish
+        if: steps.ecmwf_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          LAB_UPLOAD_TOKEN: ${{ secrets.LAB_UPLOAD_TOKEN }}
+        run: python scripts/publish_ecmwf.py
+      - uses: actions/cache/save@v4
+        if: steps.ecmwf_publish.outcome == 'success'
+        with:
+          path: data/live/ecmwf-ifs-72h.json
+          key: ${{ steps.ecmwf_slot.outputs.key }}
       - uses: actions/configure-pages@v5
       - name: Package public files only
         run: python scripts/package_public.py
