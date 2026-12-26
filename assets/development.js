@@ -8,9 +8,9 @@
  const data={model:null},indices={model:0};
  const hourly={kind:'rain',hours:24,startOptionsKey:null};
  const hourlyModes={
-  rain:{title:'Rain Forecast',unit:'mm/h',detail:'ฝนรายชั่วโมง'},
-  accumulation:{title:'Rain Accumulation',unit:'mm',detail:'ฝนสะสม'},
-  probability:{title:'Rain Probability',unit:'%',detail:'โอกาสฝน > 0.1 มม. · ECMWF ENS'}
+  rain:'ฝนรายชั่วโมง',
+  accumulation:'ฝนสะสม',
+  probability:'โอกาสฝน > 0.1 มม. · ECMWF ENS'
  };
  const isHourly=model=>model?.id==='ecmwf_9km';
  let source='model',timer=null,modelRequest=0,popup=null;
@@ -21,6 +21,7 @@
   gfs_global:['GFS','โมเดลหลัก · NOAA','ประมาณ 25 กม.','6 ชั่วโมง',3,'gfs-api','แบบจำลองสหรัฐฯ สำหรับเทียบแนวโน้มฝน'],
   icon_global:['ICON','โมเดลหลัก · DWD','ประมาณ 11 กม.','6 ชั่วโมง',3,'dwd-api','แบบจำลองเยอรมนี ครอบคลุมไทยและทะเลรอบข้าง'],
   ukmo_global_deterministic_10km:['UK Met Office','โมเดลหลัก · UKMO','10 กม.','6 ชั่วโมง',3,'ukmo-api','ข้อมูลเปิดมีความหน่วงเพิ่มเติมประมาณ 4 ชั่วโมง'],
+  google_weathernext3_ensemble_mean:['Google WeatherNext 3','แบบจำลอง AI · ค่าเฉลี่ย Ensemble','ประมาณ 11 กม.','6 ชั่วโมง',1.2,'google-weathernext3-api','อัตราฝนเฉลี่ย 3 ชม. จากชุดพยากรณ์ Google WeatherNext 3'],
   ecmwf_aifs025_single:['ECMWF AIFS','แบบจำลอง AI · ECMWF','ประมาณ 28 กม.','6 ชั่วโมง',3,'ecmwf-api','ต้นทางช่วงละ 6 ชั่วโมง แทรกค่าเป็นรายชั่วโมงโดย Open-Meteo'],
   jma_gsm:['JMA GSM','โมเดลเปรียบเทียบ · ญี่ปุ่น','ประมาณ 55 กม.','6 ชั่วโมง',3,'jma-api','ใช้ดูความแตกต่างของแนวโน้มจากโมเดลอื่น'],
   meteofrance_arpege_world:['ARPEGE','โมเดลเปรียบเทียบ · Météo-France','ประมาณ 25 กม.','6 ชั่วโมง',3,'meteofrance-api','รุ่น Global สำหรับพื้นที่ไทย ไม่ใช่ AROME ความละเอียดสูงของยุโรป'],
@@ -115,7 +116,7 @@
  document.querySelectorAll('[data-development]').forEach(input=>input.addEventListener('change',()=>activate(input.dataset.development,input.checked)));
  async function changeModel(id){
   $('development-model').value=id;$('development-time-model').value=id;
-  ++modelRequest;stop();data.model=null;render();
+  ++modelRequest;stop();popup?.remove();data.model=null;render();
   if(state.modelRain){try{await loadModel();}catch(e){status(e.message);}}
  }
  $('development-model').addEventListener('change',e=>selectModel(e.target.value));
@@ -176,7 +177,7 @@
  function syncForecastCards(){
   document.querySelectorAll('[data-model-preset],[data-model-switch],[data-forecast-layer]').forEach(b=>{const id=b.dataset.modelPreset||b.dataset.modelSwitch,key=b.dataset.forecastLayer,on=id?state.modelRain&&$('development-model').value===id:Boolean(state[key]);if(b.type==='checkbox')b.checked=on;else b.setAttribute('aria-pressed',String(on));b.closest('.layer-card')?.classList.toggle('is-active',on);});
  }
- function showPopup(point,html){popup?.remove();popup=new maplibregl.Popup({className:'development-popup',maxWidth:'285px',closeOnClick:true}).setLngLat(point).setHTML(html).addTo(map.gl);return popup;}
+ function showPopup(point,html,className='development-popup'){popup?.remove();popup=new maplibregl.Popup({className,maxWidth:'285px',closeOnClick:true}).setLngLat(point).setHTML(html).addTo(map.gl);return popup;}
  function renderHourlyOptions(ecmwf,frames,frame){
   $('ecmwf-forecast-controls').hidden=!ecmwf;
   const accumulation=ecmwf&&hourly.kind==='accumulation',start=$('ecmwf-accum-start');
@@ -208,7 +209,7 @@
   $('development-mini-time').textContent=f?date(end):'—';if(f)$('development-mini-time').dateTime=new Date(end*1000).toISOString();else $('development-mini-time').removeAttribute('datetime');
   $('development-frame-count').textContent=f?`${index+1} / ${frames.length} เฟรม`:'ยังไม่มีเฟรม';
   if($('development-time-summary'))$('development-time-summary').textContent=f?`${data.model.name} · ${date(end)}`:'เลือกแบบจำลอง';
-  const detail=hres?hourlyModes[hourly.kind].detail+(hourly.kind==='accumulation'?' '+hourly.hours+' ชม.':''):'อัตราฝนเฉลี่ย 3 ชม.';
+  const detail=hres?hourlyModes[hourly.kind]+(hourly.kind==='accumulation'?' '+hourly.hours+' ชม.':''):'อัตราฝนเฉลี่ย 3 ชม.';
   $('development-time-info').textContent=!f?'เลือกแบบจำลองเพื่อเลือกช่วงเวลา':`${date(f.start)}–${date(end)} · ${detail}`;
   $('development-credit').textContent=data.model?hres?`Open-Meteo · ECMWF · ${data.model.license} · รายชั่วโมง 72 ชม. · ภาคใต้ตอนล่างและทะเล`
    :`${data.model.name} / Open-Meteo · ${data.model.license} · กริด ${data.model.grid.step}° · แคช 12 ชม.`:'';
@@ -232,8 +233,8 @@
   if(state.modelRain&&isHourly(data.model)){
    const f=forecastFrames()[indices.model],g=data.model.grid;
    if(f&&point.lng>=g.west&&point.lng<=g.east&&point.lat>=g.south&&point.lat<=g.north){
-    const value=LabData.sample(hourlyValues(f,data.model),g,point.lng,point.lat),kind=hourlyModes[hourly.kind];
-    showPopup(point,`<h3>${esc(data.model.name)}</h3><p>${esc(date(f.start))}–${esc(date(validEnd(f)))}</p><dl><dt>${kind.title}</dt><dd>${Number.isFinite(value)?number(value)+' '+kind.unit:'ไม่มีค่าพยากรณ์ ณ จุดนี้'}</dd></dl>`);
+    const value=LabData.sample(hourlyValues(f,data.model),g,point.lng,point.lat);
+    showPopup(point,ECMWFPoint.card({point,kind:hourly.kind,value,start:f.start,end:validEnd(f)}),'ecmwf-point-popup');
     return;
    }
    originalClick?.(point);return;

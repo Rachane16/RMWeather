@@ -11,21 +11,21 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data' / 'live' / 'development'
-PATTERN = re.compile(r'(?:manifest|health|ecmwf_ifs|best_match|ecmwf_aifs025_single|icon_global|gfs_global|ukmo_global_deterministic_10km|meteofrance_arpege_world|jma_gsm|cma_grapes_global)\.json')
-RETIRED = 'google_weathernext3_ensemble_mean.json'
+PATTERN = re.compile(r'(?:manifest|health|ecmwf_ifs|google_weathernext3_ensemble_mean|best_match|ecmwf_aifs025_single|icon_global|gfs_global|ukmo_global_deterministic_10km|meteofrance_arpege_world|jma_gsm|cma_grapes_global)\.json')
+WEATHERNEXT_FILE = 'google_weathernext3_ensemble_mean.json'
 TOMBSTONE = b'{"retired":true}'
 
 
 def validate(files, *, restoring=False):
     decoded = {}
     for name, item in files.items():
-        if restoring and name == RETIRED:
-            continue  # The previous gateway snapshot is needed for the other models.
-        if name != RETIRED and not PATTERN.fullmatch(name):
+        if not PATTERN.fullmatch(name):
             raise ValueError('Unexpected snapshot filename')
         content = base64.b64decode(item['data'], validate=True)
-        if name == RETIRED and content != TOMBSTONE:
-            raise ValueError('Unexpected content for retired model')
+        if name == WEATHERNEXT_FILE and content == TOMBSTONE:
+            if restoring:
+                continue  # Existing deployments can still contain the old retirement marker.
+            raise ValueError('WeatherNext retirement marker is not forecast data')
         if name.endswith('.png'):
             if not content.startswith(b'\x89PNG\r\n\x1a\n'):
                 raise ValueError('Invalid PNG')
@@ -52,9 +52,6 @@ def transfer(restore=False, folder=OUT, config=None):
     if not restore:
         files = {path.relative_to(folder).as_posix(): {'data': base64.b64encode(path.read_bytes()).decode('ascii')}
                  for path in folder.rglob('*') if path.is_file() and PATTERN.fullmatch(path.relative_to(folder).as_posix())}
-        # The deployed gateway does not delete omitted files from its direct
-        # read route. Keep the old filename devoid of forecast data.
-        files[RETIRED] = {'data': base64.b64encode(TOMBSTONE).decode('ascii')}
         validate(files)
         body = json.dumps({'files': files}, separators=(',', ':')).encode()
     request = urllib.request.Request(origin + '/admin/snapshot', headers=headers, data=body)

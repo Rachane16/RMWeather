@@ -1,0 +1,65 @@
+.ecmwf-point-popup .maplibregl-popup-content {
+  --ecmwf-card-radius:18px;
+  box-sizing:border-box;
+  width:min(258px,calc(100vw - 48px));
+  max-height:min(265px,44dvh);
+  overflow:auto;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:var(--ecmwf-card-radius);
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:0 10px 36px #12342d35;
+  font-family:Sarabun,sans-serif;
+}
+.ecmwf-point-card {padding:12px}
+.ecmwf-point-popup .maplibregl-popup-close-button {
+  z-index:1;
+  inset:8px 8px auto auto;
+  width:28px;
+  height:28px;
+  border:0;
+  border-radius:50%;
+  background:var(--soft);
+  color:var(--ink);
+  font:20px/1 Sarabun,sans-serif;
+}
+.ecmwf-point-popup .maplibregl-popup-close-button:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+.ecmwf-point-heading {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding-right:26px;
+}
+.ecmwf-point-icon {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:32px;
+  height:32px;
+  border-radius:11px;
+  background:var(--soft);
+  color:var(--accent);
+}
+.ecmwf-point-icon svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+.ecmwf-point-heading h3 {margin:0;font-size:16px;line-height:1.15}
+.ecmwf-point-heading p {margin:3px 0 0;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.ecmwf-point-reading {
+  margin:10px 0 9px;
+  padding:8px 10px;
+  border:1px solid color-mix(in srgb,var(--ecmwf-reading-colour) 30%,var(--line));
+  border-radius:12px;
+  background:color-mix(in srgb,var(--ecmwf-reading-colour) 14%,var(--surface));
+}
+.ecmwf-point-product {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:700}
+.ecmwf-point-product small {padding:1px 6px;border-radius:999px;background:var(--surface);font-size:10px}
+.ecmwf-point-value {display:flex;align-items:baseline;gap:6px;margin:3px 0 0;font-variant-numeric:tabular-nums}
+.ecmwf-point-value strong {font-size:32px;line-height:1.05}
+.ecmwf-point-value span {font-size:12px;font-weight:600}
+.ecmwf-point-unavailable {margin:5px 0 0;font-size:13px;font-weight:600}
+.ecmwf-point-time {padding-inline:2px}
+.ecmwf-point-time>span {color:var(--muted);font-size:10px}
+.ecmwf-point-time p {margin:2px 0 0;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}

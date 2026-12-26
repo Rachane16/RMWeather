@@ -46,7 +46,7 @@ if(typeof document!=='undefined')(()=>{
    <div id="split-panel-clock-details" hidden><header><strong>RainViewer · เรดาร์</strong><button id="split-panel-clock-min" aria-label="ย่อแถบเวลา RainViewer">−</button></header></div>
    <div class="split-panel-player"><button id="split-panel-prev" aria-label="เรดาร์เฟรมก่อนหน้า">‹</button><button id="split-panel-play" aria-label="เล่นเรดาร์ RainViewer">▶</button><button id="split-panel-next" aria-label="เรดาร์เฟรมถัดไป">›</button><input id="split-panel-slider" type="range" min="0" max="0" value="0" aria-label="เวลาเรดาร์ RainViewer"><time id="split-panel-time">กำลังโหลด</time></div>
   </section>
-   <div class="split-panel-legend"><span>RainViewer · สีเทียบเกณฑ์ TMD</span><div id="split-panel-gradient"></div><div class="split-panel-ticks"><span>ฝนอ่อน</span><span>ปานกลาง</span><span>ฝนหนัก</span><span>หนักมาก</span></div></div>
+   <div class="split-panel-legend"><span>RainViewer · สีเทียบเกณฑ์ TMD</span><div id="split-panel-gradient"></div><div class="split-panel-ticks map-gradient-scale"><span>ฝนอ่อน</span><span>ปานกลาง</span><span>ฝนหนัก</span><span>หนักมาก</span></div></div>
  </footer>`;
  document.body.append(dialog);
  let compareMap=null,frames=[],index=0,timer=null,revision=0,controller=null,observer=null,initial=null,mainWind=null,mainWindHidden=false,resumeRadar=false,resizeFrame=0,syncTimer=null,windyTimer=null;
@@ -118,7 +118,9 @@ if(typeof document!=='undefined')(()=>{
    compareMap.gl.on('movestart',()=>{clearTimeout(syncTimer);if(dialog.dataset.layout==='swipe'){dialog.dataset.windyLoading='true';byId('split-panel-windy-status').hidden=false;byId('split-panel-windy-status').textContent='หยุดเลื่อนเพื่อปรับตำแหน่ง Windy';}});
    compareMap.gl.on('moveend',finishMove);
    observer=new ResizeObserver(resize);observer.observe(byId('split-panel-map'));syncWindy();
-   const legend=RainViewerTMD.legend();byId('split-panel-gradient').style.background='linear-gradient(90deg,'+legend.stops.join(',')+')';
+   const legend=RainViewerTMD.legend(),gradient='linear-gradient(90deg,'+legend.stops.join(',')+')';
+   byId('split-panel-gradient').style.background=gradient;
+   dialog.querySelector('.split-panel-ticks').style.setProperty('--map-legend-gradient',gradient);
    loadData(version,controller.signal);
   }catch{byId('split-panel-map-error').hidden=false;byId('split-panel-map-error').textContent='เปิดแผนที่เปรียบเทียบไม่ได้ · ปิดแล้วลองใหม่';}
  }

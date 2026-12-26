@@ -1,0 +1,46 @@
+/* Remove data-map-legend-style from <html> to restore the classic scales. */
+:root[data-map-legend-style="gradient"] .map-gradient-scale {
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
+  align-items:stretch;
+  gap:0;
+  overflow:hidden;
+  min-height:21px;
+  border-radius:999px;
+  background-image:var(--map-legend-gradient);
+  color:#fff;
+  font-size:10px;
+  font-variant-numeric:tabular-nums;
+  font-weight:700;
+  text-align:center;
+  text-shadow:0 1px 2px #000,0 0 4px #000;
+}
+:root[data-map-legend-style="gradient"] .map-gradient-scale>span {
+  display:grid;
+  place-content:center;
+  padding:2px 1px;
+  border-radius:0;
+  color:inherit;
+  font-size:inherit;
+  line-height:1.2;
+}
+:root[data-map-legend-style="gradient"] #development-map-legend[data-legend-style="scale"] .development-colour-key,
+:root[data-map-legend-style="gradient"] .split-panel-legend #split-panel-gradient {
+  display:none;
+}
+:root[data-map-legend-style="gradient"] #development-map-legend[data-legend-style="scale"] .development-scale-labels {
+  width:100%;
+  margin-top:4px;
+}
+:root[data-map-legend-style="gradient"] #development-map-legend[data-legend-style="scale"] .development-scale-labels small {
+  margin-top:1px;
+  line-height:1.1;
+}
+:root[data-map-legend-style="gradient"] [data-legend-style="scale"] #development-legend-label[data-gradient-unit]:not([data-gradient-unit=""])::after {
+  content:" · " attr(data-gradient-unit);
+}
+:root[data-map-legend-style="gradient"] .split-panel-legend .map-gradient-scale {margin-top:4px}
+@media(max-width:430px){
+  :root[data-map-legend-style="gradient"] :is(.map-gradient-scale,.lab-air-map-legend.map-gradient-scale){font-size:9px}
+}

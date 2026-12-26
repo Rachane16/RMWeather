@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from scripts.package_public import package
-from scripts.development_storage import RETIRED, TOMBSTONE, validate
+from scripts.development_storage import TOMBSTONE, WEATHERNEXT_FILE, validate
 from scripts.lab_fixture import fixture
 from scripts.publish_ecmwf import public_forecast
 
@@ -58,16 +58,18 @@ class PrivatePackageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(files)
 
-    def test_retired_forecast_can_be_left_behind_when_restoring_other_models(self):
+    def test_weather_next_can_replace_the_old_retirement_marker(self):
         files = self.snapshot()
-        name = RETIRED
-        files[name] = {'data': base64.b64encode(b'{}').decode()}
+        name = WEATHERNEXT_FILE
+        files[name] = {'data': base64.b64encode(TOMBSTONE).decode()}
         self.assertIn('ecmwf_ifs.json', validate(files, restoring=True))
         self.assertNotIn(name, validate(files, restoring=True))
         with self.assertRaises(ValueError):
             validate(files)
-        files[name] = {'data': base64.b64encode(TOMBSTONE).decode()}
-        self.assertEqual(validate(files)[name], TOMBSTONE)
+        active = b'{"id":"google_weathernext3_ensemble_mean","schema_version":3}'
+        files[name] = {'data': base64.b64encode(active).decode()}
+        self.assertEqual(validate(files)[name], active)
+        self.assertEqual(validate(files, restoring=True)[name], active)
 
     def test_public_ecmwf_publishes_only_approved_real_forecast_fields(self):
         snapshot = fixture(1_800_000_000)

@@ -36,13 +36,14 @@ class DevelopmentDataTests(unittest.TestCase):
             self.assertLessEqual(g['step'], 3)
         self.assertNotIn('ecmwf_ifs025', MODELS)
         self.assertIn('ecmwf_ifs', MODELS)
-        self.assertNotIn('google_weathernext3_ensemble_mean', MODELS)
+        self.assertIn('google_weathernext3_ensemble_mean', MODELS)
+        self.assertEqual(model_grid('google_weathernext3_ensemble_mean'), model_grid('ecmwf_ifs'))
         self.assertIn('best_match', MODELS)
         self.assertIn('ukmo_global_deterministic_10km', MODELS)
-        self.assertEqual(len(MODELS), 9)
+        self.assertEqual(len(MODELS), 10)
         one_cycle = sum(model_grid(m)['nx']*model_grid(m)['ny'] for m in MODELS)
         self.assertLessEqual(one_cycle, 5000)
-        self.assertLessEqual(one_cycle*24/MODEL_CACHE_HOURS, 9000)
+        self.assertLessEqual(one_cycle*24/MODEL_CACHE_HOURS, 7584)
 
     def test_unavailable_forecast_tail_is_omitted_instead_of_a_blank_last_frame(self):
         row = self.row()

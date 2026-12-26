@@ -33,16 +33,22 @@ if(typeof window!=='undefined'){
   const key=precipitationKey(kind,null,forecast),root=$('development-map-legend');
   root.hidden=!key;root.classList.toggle('ecmwf-legend',Boolean(key?.compact));if(!key)return;
   root.dataset.legendStyle=key.style||'scale';
-  root.setAttribute('aria-label',key.label);$('development-legend-label').textContent=key.label;
-  $('development-scale').style.background=key.stops.length?`linear-gradient(90deg,${key.stops.join(',')})`:'none';
+  const scaleGradient=key.stops.length?`linear-gradient(90deg,${key.stops.join(',')})`:'none';
+  const title=$('development-legend-label');
+  root.setAttribute('aria-label',key.label);title.textContent=key.label;title.dataset.gradientUnit=key.unit;
+  $('development-scale').style.background=scaleGradient;
   if(kind==='rainviewer'){
    const bar=document.querySelector('.radar-gradient');
-   bar.style.background=`linear-gradient(90deg,${key.stops.join(',')})`;
+   const radar=rainViewerLegendPalette.legend();
+   bar.style.background=`linear-gradient(90deg,${radar.stops.join(',')})`;
    bar.title='RainViewer · สีเทียบช่วงการสะท้อน 10.5–66.5+ dBZ ตามเกณฑ์ TMD';
   }
   $('development-scale').parentElement.hidden=key.stops.length===0;
   $('development-scale-unit').textContent=key.unit;
   const labels=$('development-scale-labels');labels.style.backgroundImage=key.gradient||'';
+  labels.classList.toggle('map-gradient-scale',Boolean(key.stops.length));
+  const stops=key.stops.map((stop,i)=>key.stops.length===key.ticks.length?`${stop} ${(i+.5)*100/key.ticks.length}%`:stop);
+  labels.style.setProperty('--map-legend-gradient',stops.length?`linear-gradient(90deg,${stops.join(',')})`:'none');
   labels.replaceChildren(...key.ticks.map((t,i)=>{
    const span=document.createElement('span');
    span.textContent=t;

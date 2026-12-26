@@ -114,7 +114,7 @@ const LabObservations = (() => {
   async function air(signal){
    const title=element('h3','เช็คฝุ่น GISTDA'), rows=element('div'), detail=element('div','','lab-obs-detail');
    provinceDetail=detail;detail.setAttribute('aria-live','polite');
-   const legend=element('div','','lab-air-map-legend');
+   const legend=element('div','','lab-air-map-legend map-gradient-scale');
    ['0–15','15.1–25','25.1–37.5','37.6–75','>75'].forEach((label,i)=>{
     const item=element('span',label);item.style.backgroundColor=LabObservationMap.colors[i];legend.append(item);
    });

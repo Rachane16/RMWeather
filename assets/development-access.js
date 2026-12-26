@@ -2,7 +2,7 @@
 // Anonymous forecast reads; administrative uploads remain server-protected.
 (()=>{
  const gateway='https://rmweather-development-access.rachane-16.chatgpt.site/public/data/';
- const jsonFile=/^(?:manifest|health|ecmwf_ifs|best_match|ecmwf_aifs025_single|icon_global|gfs_global|ukmo_global_deterministic_10km|meteofrance_arpege_world|jma_gsm|cma_grapes_global)\.json$/;
+ const jsonFile=/^(?:manifest|health|ecmwf_ifs|google_weathernext3_ensemble_mean|best_match|ecmwf_aifs025_single|icon_global|gfs_global|ukmo_global_deterministic_10km|meteofrance_arpege_world|jma_gsm|cma_grapes_global)\.json$/;
  const publicHourly='ecmwf-ifs-72h.json';
  async function request(file){
   const hourly=file===publicHourly;

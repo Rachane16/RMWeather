@@ -21,10 +21,12 @@ except ImportError:
     from forecast_http import read_forecast_json, diagnose_network
 
 ROOT = Path(__file__).resolve().parents[1]
+WEATHERNEXT = 'google_weathernext3_ensemble_mean'
 # Practical display order, not an asserted skill/popularity ranking.
 MODELS = {
     'ecmwf_ifs': 'ECMWF IFS HRES', 'gfs_global': 'GFS',
     'icon_global': 'ICON', 'ukmo_global_deterministic_10km': 'UK Met Office',
+    WEATHERNEXT: 'Google WeatherNext 3',
     'ecmwf_aifs025_single': 'ECMWF AIFS', 'jma_gsm': 'JMA GSM',
     'meteofrance_arpege_world': 'ARPEGE', 'cma_grapes_global': 'CMA GRAPES',
     'best_match': 'Open-Meteo Best Match',
@@ -39,7 +41,7 @@ SCHEMA_VERSION = 3
 
 
 def model_grid(model):
-    return DETAIL_GRID if model == 'ecmwf_ifs' else GRID
+    return DETAIL_GRID if model in ('ecmwf_ifs', WEATHERNEXT) else GRID
 
 
 def read_url(url, binary=False):
@@ -112,6 +114,8 @@ def fetch_model(model, deadline=None):
                  for j in range(grid['ny']) for i in range(grid['nx'])]
     rows = []
     start_hour, end_hour = forecast_window(dt.datetime.now(dt.timezone.utc))
+    endpoint = ('https://ensemble-api.open-meteo.com/v1/ensemble' if model == WEATHERNEXT
+                else 'https://api.open-meteo.com/v1/forecast')
     for offset in range(0, len(locations), 27):
         if time.monotonic() >= deadline:
             raise TimeoutError('Forecast refresh runtime limit; retain complete cache')
@@ -123,7 +127,6 @@ def fetch_model(model, deadline=None):
             'models': model, 'start_hour': start_hour, 'end_hour': end_hour, 'timezone': 'UTC',
             'timeformat': 'unixtime', 'wind_speed_unit': 'ms', 'cell_selection': 'nearest',
         })
-        endpoint = 'https://api.open-meteo.com/v1/forecast'
         response = read_forecast_json(endpoint + '?' + query)
         if not isinstance(response, list) or len(response) != len(batch):
             raise ValueError('Unexpected Open-Meteo grid response')

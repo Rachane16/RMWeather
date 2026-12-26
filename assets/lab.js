@@ -35,7 +35,15 @@
   for(let y=0;y<192;y++){const lat=(2*Math.atan(Math.exp(top+(bottom-top)*y/191))-Math.PI/2)*180/Math.PI;for(let x=0;x<192;x++)p.data.set(LabData.colour(LabData.sample(v,g,g.west+(g.east-g.west)*x/191,lat),layer),(y*192+x)*4);}
   ctx.putImageData(p,0,0);return {image_url:c.toDataURL(),bounds:[[g.south,g.west],[g.north,g.east]]};
  }
- function showPoint(){if(!dataset||!labMap)return;const n=document.createElement('div'),h=document.createElement('strong'),t=document.createElement('p'),v=document.createElement('p'),amount=LabData.sample(values(),dataset.grid,point.lng,point.lat);h.textContent=layer==='probability'?'ECMWF IFS ENS 0.25°':modelName;t.textContent=layer==='accumulation'?date(start)+' – '+date(start+hours*3600):date(dataset.frames[index].start)+' – '+date(dataset.frames[index].time);v.textContent=Number.isFinite(amount)?amount.toFixed(2)+' '+(layer==='rain'?'mm/h':layer==='accumulation'?'mm':'%'):'Unavailable / นอกกริด';n.append(h,t,v);popup?.remove();popup=new maplibregl.Popup({maxWidth:'270px'}).setLngLat(point).setDOMContent(n).addTo(labMap.gl);}
+ function showPoint(){
+  if(!dataset||!labMap)return;
+  const frame=dataset.frames[index],accumulation=layer==='accumulation';
+  const value=LabData.sample(values(),dataset.grid,point.lng,point.lat);
+  const html=ECMWFPoint.card({point,kind:layer,value,start:accumulation?start:frame.start,end:accumulation?start+hours*3600:frame.time});
+  if(popup?.isOpen()){popup.setLngLat(point).setHTML(html);return;}
+  popup=new maplibregl.Popup({className:'ecmwf-point-popup',maxWidth:'285px',focusAfterOpen:false}).setLngLat(point).setHTML(html).addTo(labMap.gl);
+  popup.once('close',()=>{popup=null;});
+ }
  function renderLegend(){
   const row=document.createElement('div'), title=document.createElement('span');
   row.className='lab-legend-row';
