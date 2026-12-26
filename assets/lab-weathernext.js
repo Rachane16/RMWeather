@@ -69,7 +69,23 @@ const LabWeatherNext = (() => {
   };
  }
 
- return Object.freeze({parse, maxBytes});
+ function validateLive(value) {
+  const {model_id, model_run_at:run, collected_at:collected, grid, frames,
+   forecast_window_start:first, forecast_window_end:end}=value??{};
+  const expected={nx:56,ny:51,west:97.5,east:103,south:5.5,north:10.5,dx:step,dy:step};
+  if(model_id!==modelId||![run,collected,first,end].every(Number.isSafeInteger)||
+   run%hour||first%hour||run>first||run<first-24*hour||Math.floor(collected/hour)*hour!==first||
+   end!==first+25*hour||!grid||!Object.entries(expected).every(([key, amount])=>grid[key]===amount)||
+   !Array.isArray(frames)||frames.length!==25||!frames.every((frame,index)=>
+    frame?.start===first+index*hour&&frame.time===frame.start+hour&&Array.isArray(frame.rain)&&
+    frame.rain.length===expected.nx*expected.ny&&frame.rain.some(Number.isFinite)&&
+    frame.rain.every(amount=>amount===null||(Number.isFinite(amount)&&amount>=0)))) {
+   throw Error('ข้อมูล WeatherNext รอบอัตโนมัติไม่สมบูรณ์');
+  }
+  return {...value,live:true};
+ }
+
+ return Object.freeze({parse, validateLive, maxBytes});
 })();
 
 if (typeof module !== 'undefined') module.exports = LabWeatherNext;

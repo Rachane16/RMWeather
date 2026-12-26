@@ -1,5 +1,7 @@
 # Google WeatherNext 3 ใน Dev Beta
 
+ขั้นตอนตั้งอัปเดตอัตโนมัติผ่าน Earth Engine API ดูที่ [แหล่งข้อมูล Dev Beta](lab-live-sources.md#weathernext-3-ผ่าน-earth-engine)
+
 เลือก **WeatherNext 3 · ย้อนหลัง** เพื่อดูพยากรณ์ฝนจาก Google Earth Engine รอบ 24 ธันวาคม 2569 เวลา 07:00 น. ไทย มี 12 ช่วงรายชั่วโมง กริดตัวอย่าง 56 × 51 จุด ครอบคลุม 97.5–103°E, 5.5–10.5°N ใช้ค่าเฉลี่ย Ensemble ของ `total_precipitation_1hr_mean` จากชุด WeatherNext 3 Gridded 0.1° หน้าต่างแสดงเวลาของรอบแบบจำลองและช่วงที่พยากรณ์
 
 ที่มา Google LLC, [Google Earth Engine WeatherNext 3 Gridded](https://developers.google.com/weathernext/guides/earth-engine) ข้อมูลย้อนหลังใช้ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ตาม [เงื่อนไข WeatherNext](https://developers.google.com/weathernext/guides/disclaimers) RMWeather เลือกขอบเขตและ 12 ช่วงเวลา เก็บตัวอย่างที่จุดกริด 0.1° แปลงเมตรเป็นมิลลิเมตร และประมาณระหว่างจุดสำหรับการแสดงผล แฟ้มย้อนหลังที่เผยแพร่คือ `data/archive/weathernext-3-20261224.csv.gz`

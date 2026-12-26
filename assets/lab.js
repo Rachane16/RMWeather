@@ -1,28 +1,33 @@
 'use strict';
-// The existing protected ECMWF feed and private, session-only model imports.
+// Protected forecasts, historical data and session-only model imports.
 (()=>{
  const el=id=>document.getElementById(id),dialog=el('lab-dialog'),entry=el('lab-open'),form=el('lab-login-form'),access=createLabAccess();
- let revision=0,dataset=null,ecmwf=null,weatherNext=null,labMap=null,popup=null,timer=null,index=0,layer='rain',hours=24,start=null,point={lng:100.5,lat:7.5};
+ let revision=0,dataset=null,ecmwf=null,weatherNext=null,airRequest=null,labMap=null,popup=null,timer=null,index=0,layer='rain',hours=24,start=null,point={lng:100.5,lat:7.5};
  const isWeatherNext=()=>dataset?.model_id==='weathernext_3_0_0_0p1deg';
  const modelName=()=>isWeatherNext()?'Google WeatherNext 3':'ECMWF IFS HRES';
  const date=t=>Number.isFinite(t)?new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(t*1000)):'Unknown';
+ const modelOption=value=>value?.live?'live':value?.archive?'history':value?.model_id==='weathernext_3_0_0_0p1deg'?'weathernext':'ecmwf';
+ const hourIndex=value=>{const now=Date.now()/1000;const index=value.frames.findIndex(frame=>frame.time>now);return index<0?(value.live?value.frames.length-1:0):index;};
  const status=text=>{el('lab-status').textContent=text;if(el('lab-map-status'))el('lab-map-status').textContent=text;};
  const dashboard=document.createElement('section');dashboard.id='lab-dashboard';dashboard.hidden=true;dashboard.tabIndex=-1;dashboard.setAttribute('role','dialog');dashboard.setAttribute('aria-modal','true');dashboard.setAttribute('aria-label','RMWeather Dev Beta แผนที่ทดลอง');
  dashboard.innerHTML=`<div id="lab-map" aria-label="แผนที่ ECMWF IFS"></div>
  <header class="lab-topbar"><div><strong><img src="assets/rmweather-logo.png" alt="RMWeather"><span>Dev Beta</span></strong><small id="lab-map-subtitle">ภาคใต้ตอนล่างและทะเล</small></div><div class="lab-top-actions"><button id="lab-account">ข้อมูล / บัญชี</button><button id="lab-return">กลับหน้าเว็บ</button></div></header>
  <aside class="lab-controls"><div class="lab-control-title"><h2 id="lab-model-title">ECMWF IFS HRES</h2><button id="lab-controls-toggle" aria-expanded="true">−</button></div><div id="lab-control-body">
- <label>แบบจำลอง<select id="lab-model"><option value="ecmwf">ECMWF IFS HRES</option><option value="history">WeatherNext 3 · ย้อนหลัง</option><option value="weathernext" disabled>WeatherNext 3 · ไฟล์ของคุณ</option></select></label>
+ <label>แบบจำลอง<select id="lab-model"><option value="ecmwf">ECMWF IFS HRES</option><option value="live">WeatherNext 3 · รอบอัตโนมัติ</option><option value="history">WeatherNext 3 · ย้อนหลัง</option><option id="lab-model-file" value="weathernext" disabled>WeatherNext 3 · ไฟล์ของคุณ</option></select></label>
  <details id="lab-weathernext-import"><summary>นำเข้า WeatherNext 3</summary><label>ไฟล์ CSV จาก Earth Engine หรือ BigQuery<input id="lab-weathernext-file" type="file" accept=".csv,text/csv"></label><p id="lab-weathernext-status" role="status"></p><a href="https://github.com/Rachane16/RMWeather/blob/main/docs/lab-weathernext.md" target="_blank" rel="noopener">คำสั่งส่งออกและวิธีนำเข้า</a></details>
  <label>ข้อมูล<select id="lab-layer"><option value="rain">Rain Forecast · mm/h</option><option value="accumulation">Rain Accumulation · mm</option><option id="lab-probability" value="probability">Rain Probability · %</option></select></label>
  <div id="lab-accum-options" hidden><label>ระยะสะสม<select id="lab-duration">${[1,3,6,12,24,48,72].map(h=>`<option value="${h}" ${h===24?'selected':''}>${h} ชั่วโมง</option>`).join('')}</select></label><label>เวลาเริ่มสะสม<select id="lab-accum-start"></select></label><small>ผลรวมช่วงเวลาที่เลือก ไม่ใช่ยอดสะสมตั้งแต่ต้น forecast ทุกครั้ง</small></div>
- <p id="lab-model-meta"></p><p id="lab-map-status" role="status"></p><a id="lab-model-source" href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener">Open-Meteo · ECMWF · CC BY 4.0</a></div></aside>
+ <p id="lab-model-meta"></p><p id="lab-map-status" role="status"></p><a id="lab-model-source" href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener">Open-Meteo · ECMWF · CC BY 4.0</a>
+ <details id="lab-extra-sources"><summary>แหล่งข้อมูลเพิ่มเติม</summary><button id="lab-gistda" class="lab-secondary" type="button">เช็คฝุ่น GISTDA ณ จุดที่เลือก</button><p id="lab-gistda-status" role="status"></p><details id="lab-gistda-history" hidden><summary>ย้อนหลัง 24 ชม.</summary><ul id="lab-gistda-values"></ul></details>
+ <p><a href="https://air.gistda.or.th/service" target="_blank" rel="noopener noreferrer">เช็คฝุ่น GISTDA</a> · <a href="https://namsai.dwr.go.th/open-data" target="_blank" rel="noopener noreferrer">DWR Open Data</a> · <a href="https://cctv.disaster.go.th/" target="_blank" rel="noopener noreferrer">กล้อง ปภ.</a></p></details></div></aside>
  <div class="lab-map-zoom"><button id="lab-region" aria-label="กลับขอบเขต Dev Beta">⌖</button><button id="lab-zoom-in" aria-label="ขยายแผนที่ Dev Beta">+</button><button id="lab-zoom-out" aria-label="ย่อแผนที่ Dev Beta">−</button></div>
  <footer class="lab-bottom"><section id="lab-clock"><div id="lab-clock-details"><div><strong id="lab-clock-model">ECMWF IFS · 72 ชั่วโมง</strong><button id="lab-clock-min" aria-label="ย่อแถบเวลา Dev Beta">−</button></div><p id="lab-valid-time"></p><p id="lab-interval"></p><label>วันและเวลา (Bangkok)<select id="lab-time-select"></select></label><label>ความเร็ว<select id="lab-speed"><option value="1400">ช้า</option><option value="900" selected>ปกติ</option><option value="450">เร็ว</option></select></label><button id="lab-now">ช่วงปัจจุบัน</button></div>
  <div class="lab-playback"><button id="lab-prev" aria-label="เฟรมก่อนหน้า">‹</button><button id="lab-play" aria-label="เล่นข้อมูล Dev Beta">▶</button><button id="lab-next" aria-label="เฟรมถัดไป">›</button><input id="lab-slider" type="range" min="0" max="71" value="0" aria-label="เวลาพยากรณ์ Dev Beta"><time id="lab-mini-time"></time><button id="lab-clock-expand" hidden aria-label="ขยายแถบเวลา Dev Beta">+</button></div></section><section id="lab-legend" aria-label="เกณฑ์สี Dev Beta"></section></footer>`;
  document.body.append(dashboard);
  function stop(){clearInterval(timer);timer=null;el('lab-play').textContent='▶';el('lab-play').setAttribute('aria-label','เล่นข้อมูล Dev Beta');}
- function exit(){stop();popup?.remove();popup=null;labMap?.wind?.destroy();labMap?.gl.remove();labMap=null;dashboard.hidden=true;document.body.classList.remove('lab-active');document.querySelectorAll('[data-lab-inert]').forEach(n=>{n.inert=false;delete n.dataset.labInert;});if(typeof map!=='undefined'&&map.wind)map.wind.canvas.hidden=false;}
- function clear(){revision++;dataset=ecmwf=weatherNext=null;el('lab-model').lastElementChild.disabled=true;el('lab-weathernext-file').value='';el('lab-weathernext-status').textContent='';exit();el('lab-private-content').replaceChildren();form.hidden=false;el('lab-workspace').hidden=true;el('lab-password').value='';entry.classList.remove('active');entry.setAttribute('aria-pressed','false');}
+ function clearAir(){airRequest?.abort();airRequest=null;el('lab-gistda').disabled=false;el('lab-gistda-status').textContent='';el('lab-gistda-values').replaceChildren();el('lab-gistda-history').hidden=true;}
+ function exit(){stop();clearAir();popup?.remove();popup=null;labMap?.wind?.destroy();labMap?.gl.remove();labMap=null;dashboard.hidden=true;document.body.classList.remove('lab-active');document.querySelectorAll('[data-lab-inert]').forEach(n=>{n.inert=false;delete n.dataset.labInert;});if(typeof map!=='undefined'&&map.wind)map.wind.canvas.hidden=false;}
+ function clear(){revision++;dataset=ecmwf=weatherNext=null;point={lng:100.5,lat:7.5};el('lab-model-file').disabled=true;el('lab-weathernext-file').value='';el('lab-weathernext-status').textContent='';exit();el('lab-private-content').replaceChildren();form.hidden=false;el('lab-workspace').hidden=true;el('lab-password').value='';entry.classList.remove('active');entry.setAttribute('aria-pressed','false');}
  access.onChange(identity=>{if(identity){form.hidden=true;el('lab-workspace').hidden=false;entry.classList.add('active');entry.setAttribute('aria-pressed','true');}else clear();});
  function values(){const f=dataset.frames[index];return layer==='rain'?f.rain:layer==='probability'?f.probability:LabData.accumulate(dataset,start,hours);}
  function texture(v){
@@ -37,9 +42,10 @@
   el('lab-accum-options').hidden=layer!=='accumulation';el('lab-slider').value=index;el('lab-time-select').value=index;
   el('lab-mini-time').textContent=date(f.time)+' · '+(index+1)+'/'+dataset.frames.length;el('lab-valid-time').textContent=date(f.start)+' – '+date(f.time)+' น. · Bangkok';
   el('lab-interval').textContent=layer==='accumulation'?date(start)+' – '+date(start+hours*3600)+` · ผลรวม ${hours} ชั่วโมง`:layer==='probability'?'IFS ENS 0.25° · โอกาส >0.1 mm ในชั่วโมงก่อนหน้า':'ปริมาณในชั่วโมงก่อนหน้า ÷ 1h · mm/h';
-  const state=isWeatherNext()?(dataset.archive?'พยากรณ์ย้อนหลังจาก Earth Engine':'นำเข้าจาก CSV'):LabData.freshness(dataset);
+  const outdated=dataset.live&&(dataset.forecast_window_end<=Date.now()/1000||Date.now()/1000-dataset.collected_at>6*3600);
+  const state=isWeatherNext()?(dataset.live?(outdated?'WeatherNext · รอบเดิม เกินเวลาอัปเดต':'WeatherNext · พยากรณ์จาก Earth Engine'):dataset.archive?'พยากรณ์ย้อนหลังจาก Earth Engine':'นำเข้าจาก CSV'):LabData.freshness(dataset);
   el('lab-model-meta').textContent=isWeatherNext()
-   ?`ฝนรายชั่วโมง · ค่าเฉลี่ย Ensemble · กริด 0.1°\nรอบแบบจำลอง ${date(dataset.model_run_at)} น.\n${date(dataset.forecast_window_start)} – ${date(dataset.forecast_window_end)}\nแปลงหน่วยเป็นมม. และประมาณระหว่างจุดกริดสำหรับแผนที่`
+   ?`ฝนรายชั่วโมง · ค่าเฉลี่ย Ensemble · กริด 0.1°\nรอบแบบจำลอง ${date(dataset.model_run_at)} น.${dataset.live?' · ดึงข้อมูล '+date(dataset.collected_at)+' น.':''}\n${date(dataset.forecast_window_start)} – ${date(dataset.forecast_window_end)}\nแปลงหน่วยเป็นมม. และประมาณระหว่างจุดกริดสำหรับแผนที่`
    :`${dataset.provenance==='synthetic-fixture'?'ข้อมูลสังเคราะห์เพื่อทดสอบ — ไม่ใช่พยากรณ์จริง\n':''}${state} · เก็บ ${date(dataset.collected_at)}\nModel run: Unknown · ต้นทาง IFS ≈9 km / Probability ENS 0.25°\nSampling 22×20, dx ${dataset.grid.dx.toFixed(6)}°, dy ${dataset.grid.dy.toFixed(6)}° ≈30 km\n72 เฟรมรายชั่วโมง · ${date(dataset.forecast_window_start)} – ${date(dataset.forecast_window_end)}\nAPI รายชั่วโมง; exact run/temporal interpolation ไม่ได้รับการยืนยัน`;
   const ticks=layer==='rain'?[0,.6,3,12,50,200]:layer==='probability'?[0,20,40,60,80,100]:[0,10,25,50,100,200,400],row=document.createElement('div');row.className='lab-legend-row';const title=document.createElement('span');title.textContent=layer==='rain'?'Rain Forecast · mm/h':layer==='accumulation'?'Rain Accumulation · mm':'Rain Probability · %';const bar=document.createElement('div');bar.className='lab-gradient';bar.style.background='linear-gradient(90deg,'+ticks.map(x=>`rgb(${LabData.colour(x||1e-8,layer,ModelRainPalettes).slice(0,3)})`).join(',')+')';const labels=document.createElement('div');labels.className='lab-legend-ticks';ticks.forEach(x=>{const s=document.createElement('span');s.textContent=x;labels.append(s);});row.append(title,bar,labels);el('lab-legend').replaceChildren(row);
   status(v?.some(Number.isFinite)?state+' · ทดลอง · Sampling ไม่เพิ่มความละเอียดต้นทาง':layer==='accumulation'?'Unavailable — ข้อมูลไม่ครบช่วงสะสม':'Unavailable — ไม่มีข้อมูลจริงของชั้นนี้');if(popup)showPoint();
@@ -48,14 +54,14 @@
   dashboard.hidden=false;document.body.classList.add('lab-active');for(const n of document.body.children)if(n!==dashboard&&n!==dialog&&!['SCRIPT','STYLE','SVG'].includes(n.tagName)&&!n.inert){n.inert=true;n.dataset.labInert='true';}
   if(typeof map!=='undefined'&&map.wind)map.wind.canvas.hidden=true;labMap=new WeatherMap('lab-map',{isolated:true});
   const style=JSON.parse(JSON.stringify(map.gl.getStyle()));style.layers=style.layers.filter(l=>!l.id.startsWith('rm-'));for(const id of Object.keys(style.sources))if(id.startsWith('rm-'))delete style.sources[id];delete style.terrain;labMap.gl.setStyle(style);
-  const fit=()=>{const g=dataset.grid;labMap.gl.fitBounds([[g.west,g.south],[g.east,g.north]],{padding:innerWidth<700?35:{top:80,bottom:150,left:330,right:40},duration:0});};labMap.gl.on('style.load',()=>{fit();render();});labMap.onMapClick=p=>{point=p;showPoint();};
+  const fit=()=>{const g=dataset.grid;labMap.gl.fitBounds([[g.west,g.south],[g.east,g.north]],{padding:innerWidth<700?35:{top:80,bottom:150,left:330,right:40},duration:0});};labMap.gl.on('style.load',()=>{fit();render();});labMap.onMapClick=p=>{clearAir();point=p;showPoint();};
   el('lab-region').onclick=fit;el('lab-zoom-in').onclick=()=>labMap.gl.zoomIn();el('lab-zoom-out').onclick=()=>labMap.gl.zoomOut();if(innerWidth<700){el('lab-control-body').hidden=true;el('lab-controls-toggle').textContent='+';el('lab-controls-toggle').setAttribute('aria-expanded','false');}fit();dashboard.focus();render();
  }
  function useDataset(next){
   stop();dataset=next;
   const count=next.frames.length, imported=isWeatherNext();
-  index=Math.max(0,next.frames.findIndex(f=>f.time>Date.now()/1000));start=next.frames[index].start;
-  el('lab-model').value=imported?(next.archive?'history':'weathernext'):'ecmwf';el('lab-probability').disabled=imported;
+  index=hourIndex(next);start=next.frames[index].start;
+  el('lab-model').value=modelOption(next);el('lab-probability').disabled=imported;
   if(imported&&layer==='probability'){layer='rain';el('lab-layer').value=layer;}
   el('lab-slider').max=count-1;
   el('lab-model-title').textContent=modelName();el('lab-map-subtitle').textContent=modelName()+' · ภาคใต้ตอนล่างและทะเล';
@@ -69,21 +75,32 @@
   el('lab-accum-start').value=start;
   if(labMap){el('lab-region').click();render();}
  }
+ async function readLive(){return LabWeatherNext.validateLive(await access.json('forecast/weathernext_3.json'));}
  async function load(){const version=++revision;await ModelRainPalettes.ready();await access.validate();const manifest=await access.json('manifest.json');if(manifest.scope!=='lab'||manifest.datasets?.length!==1||manifest.datasets[0].id!=='ecmwf_ifs')throw Error('LAB simplified dataset ยังไม่พร้อม');const d=LabData.validate(await access.json('forecast/ecmwf_ifs.json',manifest.snapshot,manifest.datasets[0].sha256));if(version!==revision||!access.current())return;
-  ecmwf=d;const next=dataset?.archive?dataset:isWeatherNext()&&weatherNext?weatherNext:ecmwf;dialog.close();exit();useDataset(next);openMap();}
+  let next=dataset?.archive?dataset:isWeatherNext()&&weatherNext?weatherNext:d, notice='';
+  if(dataset?.live){
+   try{next=await readLive();}catch{next=dataset;notice='เชื่อมต่อ WeatherNext ไม่สำเร็จ · แสดงรอบล่าสุดที่โหลดไว้';}
+  }
+  if(version!==revision||!access.current())return;
+  ecmwf=d;dialog.close();exit();useDataset(next);openMap();if(notice)status(notice);}
  function select(i){if(!dataset)return;stop();const count=dataset.frames.length;index=(i+count)%count;start=dataset.frames[index].start;el('lab-accum-start').value=start;render();}
  el('lab-model').onchange=async e=>{
   if(!access.current())return;
   const version=++revision, model=e.target.value;
-  if(model!=='history'){useDataset(model==='weathernext'?weatherNext:ecmwf);return;}
-  status('กำลังโหลด WeatherNext 3 ย้อนหลัง…');
+  if(model==='ecmwf'||model==='weathernext'){useDataset(model==='weathernext'?weatherNext:ecmwf);return;}
+  status(model==='live'?'กำลังโหลด WeatherNext 3 รอบอัตโนมัติ…':'กำลังโหลด WeatherNext 3 ย้อนหลัง…');
   try{
+   if(model==='live'){
+    const next=await readLive();
+    if(version===revision&&access.current())useDataset(next);
+    return;
+   }
    const response=await fetch('data/archive/weathernext-3-20261224.csv.gz',{signal:AbortSignal.timeout(15000)});
    if(!response.ok||!response.body)throw Error('โหลดข้อมูล WeatherNext ย้อนหลังไม่สำเร็จ');
    const csv=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
    const next=LabWeatherNext.parse(csv);
    if(version===revision&&access.current())useDataset({...next,archive:true});
-  }catch(error){if(version===revision&&access.current()){el('lab-model').value=dataset.archive?'history':isWeatherNext()?'weathernext':'ecmwf';status(error.message);}}
+  }catch(error){if(version===revision&&access.current()){el('lab-model').value=modelOption(dataset);status(model==='live'?'WeatherNext 3 รอบอัตโนมัติยังไม่มีข้อมูลที่เปิดดูได้':error.message);}}
  };
  el('lab-weathernext-file').onchange=async e=>{
   const file=e.target.files?.[0];e.target.value='';if(!file||!access.current())return;
@@ -92,14 +109,46 @@
    if(file.size>LabWeatherNext.maxBytes)throw Error('ไฟล์ WeatherNext ต้องไม่เกิน 30 MB');
    const next=LabWeatherNext.parse(await file.text());
    if(version!==revision||!access.current())return;
-   weatherNext=next;el('lab-model').lastElementChild.disabled=false;useDataset(next);message.textContent=`เปิด ${next.frames.length} ช่วงเวลาในเซสชันนี้`;
+   weatherNext=next;el('lab-model-file').disabled=false;useDataset(next);message.textContent=`เปิด ${next.frames.length} ช่วงเวลาในเซสชันนี้`;
   }catch(error){if(version===revision&&access.current())message.textContent=error.message;}
+ };
+ el('lab-gistda').onclick=async()=>{
+  if(!access.current())return;
+  clearAir();
+  const request=new AbortController();
+  airRequest=request;
+  const message=el('lab-gistda-status'), coordinates=`${point.lat.toFixed(3)}, ${point.lng.toFixed(3)}`;
+  el('lab-gistda').disabled=true;message.textContent='กำลังโหลดเช็คฝุ่น GISTDA…';
+  const query=new URLSearchParams({lat:point.lat.toFixed(3),lon:point.lng.toFixed(3),pollutant:'pm25'});
+  try{
+   const response=await fetch('https://api.air.gistda.or.th/api/v1/admin?'+query,
+    {credentials:'omit',redirect:'error',signal:AbortSignal.any([request.signal,AbortSignal.timeout(10000)])});
+   if(!response.ok)throw Error();
+   const result=await response.json(),data=result.data;
+   const measured=Date.parse(data?.source?.latestDatetime)/1000;
+   if(result.status!==200||!Number.isFinite(data?.value)||data.value<0||!Number.isFinite(measured))throw Error();
+   if(airRequest!==request||!access.current())return;
+   const valid=entry=>Array.isArray(entry)&&Number.isFinite(entry[0])&&entry[0]>=0&&Number.isFinite(Date.parse(entry[1]));
+   const describe=entry=>date(Date.parse(entry[1])/1000)+' '+entry[0].toFixed(1)+' µg/m³';
+   const history=(Array.isArray(data.graphHistory24hrs)?data.graphHistory24hrs:[]).filter(valid).slice(-24);
+   const predicted=(Array.isArray(data.prediction)?data.prediction:[]).filter(valid).slice(0,3);
+   const area=data.location?.locationNameTh||coordinates;
+   message.textContent=[area,`PM₂.₅ ${data.value.toFixed(1)} µg/m³ · ${date(measured)} น.`+
+    (Date.now()/1000-measured>3*3600?' · ข้อมูลเกิน 3 ชม.':''),
+    predicted.length?'คาดการณ์\n'+predicted.map(describe).join('\n'):''].filter(Boolean).join('\n');
+   el('lab-gistda-values').replaceChildren(...history.map(entry=>{const item=document.createElement('li');item.textContent=describe(entry);return item;}));
+   el('lab-gistda-history').hidden=!history.length;
+  }catch{
+   if(airRequest===request)message.textContent='เช็คฝุ่นยังไม่มีข้อมูลสำหรับจุดนี้ หรือเชื่อมต่อไม่ได้ · '+coordinates;
+  }finally{
+   if(airRequest===request){airRequest=null;el('lab-gistda').disabled=false;}
+  }
  };
  entry.addEventListener('click',()=>{dialog.showModal();el('lab-password').value='';if(access.current())load().catch(e=>status(e.message));else{status('');el('lab-username').focus();}});
  el('lab-close').onclick=()=>dialog.close();form.addEventListener('submit',async e=>{e.preventDefault();const username=el('lab-username').value,password=el('lab-password').value;el('lab-password').value='';el('lab-login').disabled=true;try{await access.login(username,password);await load();}catch(e){status(e.message);}finally{el('lab-login').disabled=false;}});
  el('lab-refresh').onclick=()=>load().catch(e=>status(e.message));const logout=async()=>{try{await access.logout();dialog.close();entry.focus();}catch(e){status(e.message);}};el('lab-logout').onclick=logout;el('lab-return').onclick=logout;el('lab-account').onclick=()=>{dialog.showModal();status('ECMWF IFS · Model run Unknown · เวลาไทย · เก็บข้อมูลเฉพาะ Dev Beta');};
  el('lab-layer').onchange=e=>{layer=e.target.value;render();};el('lab-duration').onchange=e=>{hours=Number(e.target.value);render();};el('lab-accum-start').onchange=e=>{start=Number(e.target.value);render();};el('lab-slider').oninput=e=>select(Number(e.target.value));el('lab-time-select').onchange=e=>select(Number(e.target.value));
- el('lab-prev').onclick=()=>select(index-1);el('lab-next').onclick=()=>select(index+1);el('lab-now').onclick=()=>select(Math.max(0,dataset.frames.findIndex(f=>f.time>Date.now()/1000)));
+ el('lab-prev').onclick=()=>select(index-1);el('lab-next').onclick=()=>select(index+1);el('lab-now').onclick=()=>select(hourIndex(dataset));
  function play(){if(timer){stop();return;}el('lab-play').textContent='Ⅱ';timer=setInterval(()=>{if(!document.hidden&&access.current()){index=(index+1)%dataset.frames.length;start=dataset.frames[index].start;el('lab-accum-start').value=start;render();}},Number(el('lab-speed').value));}el('lab-play').onclick=play;el('lab-speed').onchange=()=>{if(timer){stop();play();}};
  el('lab-clock-min').onclick=()=>{el('lab-clock').classList.add('is-mini');el('lab-clock-expand').hidden=false;};el('lab-clock-expand').onclick=()=>{el('lab-clock').classList.remove('is-mini');el('lab-clock-expand').hidden=true;};el('lab-controls-toggle').onclick=e=>{el('lab-control-body').hidden=!el('lab-control-body').hidden;e.target.textContent=el('lab-control-body').hidden?'+':'−';e.target.setAttribute('aria-expanded',String(!el('lab-control-body').hidden));};
  dashboard.addEventListener('keydown',e=>{if(e.key==='Escape')el('lab-account').click();if(e.key==='Tab'){const items=[...dashboard.querySelectorAll('button,input,select,a')].filter(n=>!n.disabled&&n.getClientRects().length);if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus();}}});
